@@ -176,7 +176,7 @@ const TRACKS = [
   {cam: [-30, 66, 182], tgt: [14, 0, -14], fov: 46, fogFar: 460, shift: .22, shiftY: .04, lit: 0, tunnel: .2, trucks: .45, truckN: 22, flow: 0, density: 14, city: .45, vans: 0, hub: 0, dots: 1, hero: 0, shape: 0},
   {cam: [-16, 70, 170], tgt: [10, 0, -8], fov: 46, fogFar: 460, shift: .22, shiftY: .04, lit: 1, tunnel: .55, trucks: 0, truckN: 22, flow: 1.2, density: 48, city: .45, vans: 0, hub: 0, dots: 1, hero: 0, shape: 1},
   {cam: [-34, 64, 118], tgt: [8, 0, 44], fov: 44, fogFar: 420, shift: .2, shiftY: .02, lit: .8, tunnel: .4, trucks: 0, truckN: 22, flow: .8, density: 30, city: .5, vans: 0, hub: 1, dots: 1, hero: 0, shape: 2},
-  {cam: [13, 5.5, -26], tgt: [-5, 2.6, -62], fov: 38, shift: .33, shiftY: .12, clipZ: -46, lit: 1, tunnel: .85, trucks: 0, truckN: 22, flow: 1, density: 26, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, ret: 1, shape: 2},
+  {cam: [9, 4.6, -30], tgt: [-4, 2.4, -66], fov: 40, shift: .28, shiftY: .16, clipZ: -42, lit: 1, tunnel: .85, trucks: 0, truckN: 22, flow: 1, density: 26, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, ret: 1, shape: 2},
   {cam: [-6, 150, 70], tgt: [-6, 0, 30], fov: 44, fogFar: 420, lit: .5, tunnel: 0, trucks: 0, truckN: 22, flow: .5, density: 0, city: .5, vans: 0, hub: 1, dots: .25, hero: 0, shape: 2},
   {cam: [-19, 7.5, -2], tgt: [9, 2.2, -22], lit: 1, tunnel: .9, trucks: 0, truckN: 22, flow: 1.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, shape: 2},
   {cam: [40, 110, -60], tgt: [0, 0, -20], lit: .25, tunnel: .25, trucks: 0, truckN: 22, flow: .4, density: 30, city: .3, vans: 0, hub: 0, dots: .18, hero: 0, shape: 1},
@@ -237,11 +237,12 @@ function frame(now) {
     if (!c.visible) return;
     const z = TUNNEL_END + ((i * sp + flowOffset) % L);
     c.position.z = i === 0 && state.flow < .5 ? MOUTH - 4 : z;
+    c.position.x = -state.ret * 1.05; c.scale.setScalar(1 - state.ret * .28);
     c.visible = c.position.z < state.clipZ;
   });
   mBoxRet.opacity = state.ret;
   retContainers.forEach((c, i) => {
-    c.visible = state.ret > .01;
+    c.visible = state.ret > .01; c.position.x = state.ret * 1.05; c.scale.setScalar(.72);
     const sp2 = L / retContainers.length;
     c.position.z = MOUTH - ((i * sp2 + sp2 / 2 + flowOffset) % L);
     c.visible = c.visible && c.position.z < state.clipZ;

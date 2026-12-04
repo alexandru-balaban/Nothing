@@ -120,3 +120,12 @@ body.presenter #stage,body.presenter #deck,body.presenter .footer{display:none}
 .tiles.three{grid-template-columns:repeat(3,1fr);width:680px}
 .tiles.three b{font-size:38px}
 .tiles.three span{font-size:14px}
+
+h2 em.blue{color:#7fb6ff}
+.legend2{display:flex;gap:22px;margin-top:30px;font-size:20px;color:#dbe6e0;font-weight:600}
+.legend2 i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px;vertical-align:1px}
+.bigstats{display:flex;gap:56px;margin-top:34px}
+.bigstats b{display:block;font-size:66px;font-weight:850;letter-spacing:-.04em;line-height:1;color:#fff}
+.bigstats b.acc{color:var(--accent)}
+.bigstats span{display:block;font-size:18px;color:#a9bdb2;margin-top:10px;line-height:1.35}
+.shift strong{margin:0}
