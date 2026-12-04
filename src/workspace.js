@@ -1,5 +1,5 @@
 const pages = {
-  overview: ['Zürich freight planner', 'Estimate your hub’s earnings and its effect on road traffic.'],
+  overview: ['Zürich freight planner', 'Hub cost, tunnel price and road traffic.'],
   designs: ['Hub and tunnel designs', 'Compare sites, change an alignment and choose a design to replay.'],
   replay: ['Traffic replay', 'Compare the same deliveries with and without the tunnel.'],
 };

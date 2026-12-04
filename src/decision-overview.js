@@ -59,7 +59,7 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
         <div class="decision-volume-value"><strong data-part="vol"></strong><span>pallets / day<br>through the tunnel</span></div>
         <input type="range" class="decision-slider" data-part="slider" min="0" max="1000" step="1" aria-labelledby="decision-volume-title">
         <p class="decision-capacity" data-part="capacity"></p>
-        <label class="decision-returns"><input type="checkbox" data-part="returns"> Count return flow: PET &amp; cardboard back through the tunnel <span data-part="returns-note"></span></label>
+        <label class="decision-returns" data-part="returns-label"><input type="checkbox" data-part="returns"> Count return flow (PET &amp; cardboard)</label>
         <div class="decision-prices">
           <div><small>With tunnel</small><b data-part="p-hub"></b><em>CHF / pallet</em></div>
           <div><small>Direct truck</small><b data-part="p-road"></b><em>CHF / pallet</em></div>
@@ -71,44 +71,46 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
     </div>
     <div class="decision-grid" data-part="content2" hidden>
       <article class="decision-cost" aria-labelledby="decision-title">
-        <p class="decision-label">Estimated annual operator result at this hub</p>
+        <p class="decision-label" data-part="result-label">Yearly result</p>
         <h2 id="decision-title" aria-live="polite"></h2>
-        <p class="decision-difference" data-part="margin"></p>
         <dl class="decision-accounts">
-          <div><dt>Annual revenue</dt><dd data-part="revenue"></dd></div>
-          <div><dt>Annual cost</dt><dd data-part="cost"></dd></div>
+          <div><dt>Revenue</dt><dd data-part="revenue"></dd></div>
+          <div><dt>Cost</dt><dd data-part="cost"></dd></div>
         </dl>
         <div class="decision-rate">
-          <label for="decision-price">Customer price per delivered pallet</label>
+          <label for="decision-price">Price per pallet</label>
           <div class="decision-price-input"><span aria-hidden="true">CHF</span><input type="number" min="0" step="0.01" inputmode="decimal" id="decision-price" aria-label="Customer price in CHF per delivered pallet"></div>
-          <div class="decision-price-help"><span data-part="pricing-basis"></span><button type="button" class="decision-link" data-part="use-road" hidden>Use truck price</button></div>
+          <button type="button" class="decision-link" data-part="use-road" hidden>Use truck price</button>
         </div>
-        <p class="decision-note" data-part="reason"></p>
         <details class="decision-breakdown"><summary>Cost breakdown</summary>
           <dl><div><dt>Last-mile delivery</dt><dd data-part="last-mile"></dd></div>
           <div><dt>Handling</dt><dd data-part="handling"></dd></div>
           <div><dt>Hub space and equipment</dt><dd data-part="space"></dd></div>
           <div><dt>Allocated tunnel costs</dt><dd data-part="allocation"></dd></div></dl>
           <p data-part="volume"></p>
+          <p class="decision-note" data-part="reason"></p><p class="decision-note" data-part="margin"></p><p class="decision-note" data-part="pricing-basis"></p>
         </details>
       </article>
       <article class="decision-impact" data-part="traffic" hidden aria-labelledby="decision-traffic-title">
-        <div class="decision-impact-head"><div><p class="decision-label">Grocery deliveries per modeled day</p><h2 id="decision-traffic-title">Change in road traffic</h2></div><button type="button" class="decision-action" data-part="compare">See traffic comparison</button></div>
+        <div class="decision-impact-head"><div><p class="decision-label">Per day, all grocery deliveries</p><h2 id="decision-traffic-title">Road traffic</h2></div><button type="button" class="decision-action" data-part="compare">Compare</button></div>
         <p class="decision-traffic-status" data-part="traffic-status"></p>
         <div data-part="traffic-data" hidden>
           <dl class="decision-traffic-grid">
-            <div><dt>Motor travel, full route</dt><dd data-part="motor-delta"></dd><p data-part="motor-pair"></p></div>
-            <div><dt>Motor travel inside Zürich</dt><dd data-part="city-delta"></dd><p data-part="city-pair"></p></div>
-            <div><dt>Freight time lost to congestion</dt><dd data-part="delay-delta"></dd><p data-part="delay-pair"></p></div>
+            <div data-part="motor-box"><dt>Driving, total</dt><dd data-part="motor-delta"></dd></div>
+            <div data-part="city-box"><dt>Driving in Zürich</dt><dd data-part="city-delta"></dd></div>
+            <div data-part="delay-box"><dt>Stuck in traffic</dt><dd data-part="delay-delta"></dd></div>
           </dl>
           <p class="decision-trips" data-part="trips"></p>
         </div>
       </article>
     </div>
     <article class="decision-message" data-part="message" aria-live="polite"><h2 data-part="state-title"></h2><p data-part="state-description"></p><button type="button" class="decision-action" data-part="review" hidden>Review designs</button></article>`;
-  const part=key=>container.querySelector('[data-part="'+key+'"]');
+  const slot=document.createElement('div');slot.className='decision-location-slot';slot.dataset.workspace='overview';
+  const part=key=>container.querySelector('[data-part="'+key+'"]')||slot.querySelector('[data-part="'+key+'"]');
+  const headerActions=document.querySelector('.page-intro .actions');
+  if(headerActions){document.querySelector('.decision-location-slot')?.remove();slot.append(part('location'));headerActions.prepend(slot);}
   const title=container.querySelector('#decision-title');
-  const selector=container.querySelector('#decision-location');
+  const selector=part('location').querySelector('#decision-location');
   const input=container.querySelector('#decision-price');
   let ranking=null,row=null,selectedSite=null,selectedDesign=null,map,picking=false;
   let priceOverride=null,priceValid=true,perDay=null,inspected=null;
@@ -198,10 +200,10 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
     part('vol').textContent=count.format(perDay);
     const sl=part('slider');sl.value=sliderFromDay(perDay);sl.style.setProperty('--p',(sl.value/10)+'%');
     const lineDay=row.annualLineCapacity?row.annualLineCapacity/days(row):null;
-    part('capacity').textContent=(lineDay?decimal.format(perDay/lineDay*100)+'% of one-direction line capacity · ':'')+decimal.format(perDay/60000*100)+'% of the 60,000/day system';
+    part('capacity').textContent=lineDay?decimal.format(perDay/lineDay*100)+'% of line capacity':decimal.format(perDay/60000*100)+'% of system capacity';
     part('p-hub').textContent=cents.format(r.totalPerEup);
     part('p-road').textContent=cents.format(r.directPerEup);
-    part('returns-note').textContent=returnsOn?'(−'+currency(r.returnCredit)+' per pallet · '+count.format(Math.round(row.dailyEup*RETURN_FLOW.share))+' return pallets/day, ~'+count.format(Math.round(row.dailyEup*RETURN_FLOW.share/16))+' truck trips out of the city saved · hypothesis)':'(hypothesis, off)';
+    part('returns-label').title=returnsOn?'(−'+currency(r.returnCredit)+' per pallet · '+count.format(Math.round(row.dailyEup*RETURN_FLOW.share))+' return pallets/day, ~'+count.format(Math.round(row.dailyEup*RETURN_FLOW.share/16))+' truck trips out of the city saved · hypothesis)':'(hypothesis, off)';
     const gap=r.directPerEup-r.totalPerEup,v=part('verdict');
     v.className='decision-verdict '+(gap>=0?'ok':'bad');
     v.textContent=gap>=0?'The tunnel chain is '+currency(gap)+' per pallet cheaper than the truck.':'The truck is '+currency(-gap)+' per pallet cheaper. The tunnel costs '+currency(r.tunnelPerEup)+' of that.';
@@ -242,12 +244,14 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
     part('allocation').textContent=currency(row.tunnelPerEup);
     part('cost').textContent=annualMoney(annualCost);
     part('cost').title=currency(annualCost)+' per year including allocated capital recovery';
+    part('result-label').textContent='Yearly result at '+count.format(perDay)+' pallets / day';
     part('reason').textContent='At '+count.format(row.annualSiteEup)+' pallets per year, this hub needs '+currency(fullCost)+' per pallet to break even. The tunnel contributes '+currency(row.tunnelPerEup)+' per pallet at an assumed network volume of '+annualVolume.format(row.annualNetworkEup)+' pallets per year.';
     if(!priceValid){
       title.textContent='Enter a valid customer price';part('margin').textContent='Use a price of CHF 0 or more to estimate revenue.';
       part('revenue').textContent='—';part('revenue').removeAttribute('title');return;
     }
     title.textContent=Math.abs(profit)<.5?'Break-even':annualMoney(profit)+' '+(profit<0?'loss':'profit');
+    title.classList.toggle('loss',profit<-.5);
     const difference=price-fullCost;
     part('margin').textContent=Math.abs(profit)<.5?'Annual revenue covers the modeled costs.':
       'The customer price is '+currency(Math.abs(difference))+' per pallet '+(difference<0?'below':'above')+' the full delivery cost.';
@@ -327,14 +331,15 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
       const saved=before-after;
       const precision=unit==='km'?1:.1;
       const amount=saved!==0&&Math.abs(saved)<precision?'<'+precision:fmt.format(Math.abs(saved));
-      part(prefix+'-delta').textContent=amount==='0'?'No change':amount+' '+unit+' '+(saved>0?'less':'more');
-      part(prefix+'-pair').textContent=fmt.format(before)+' '+unit+' direct · '+fmt.format(after)+' '+unit+' with tunnel';
+      const dd=part(prefix+'-delta');
+      dd.textContent=amount==='0'?'±0 '+unit:(saved>0?'−':'+')+amount+' '+unit;
+      dd.className=saved>0?'good':saved<0?'bad':'';
+      part(prefix+'-box').title=fmt.format(before)+' '+unit+' by direct truck · '+fmt.format(after)+' '+unit+' with the tunnel';
     }
     setChange('motor',direct.motorKm,tunnel.motorKm,'km',count);
     setChange('city',direct.cityMotorKm,tunnel.cityMotorKm,'km',count);
     setChange('delay',direct.congestionMinutes/60,tunnel.congestionMinutes/60,'h',decimal);
-    const tours=(n,vehicle)=>count.format(n)+' '+vehicle+(n===1?' tour':' tours');
-    part('trips').textContent=tours(direct.truckTours,'direct truck')+(direct.truckTours===1?' is replaced by ':' are replaced by ')+tours(tunnel.truckTours,'local truck')+', '+tours(tunnel.vanTours,'van')+' and '+tours(tunnel.bikeTours,'cargo-bike')+'.';
+    part('trips').innerHTML='<b>'+count.format(direct.truckTours)+' trucks</b> → <b>'+count.format(tunnel.truckTours)+' trucks</b> · '+count.format(tunnel.vanTours)+' vans · '+count.format(tunnel.bikeTours)+' cargo bikes';
   }
   selector.onchange=()=>{
     selectedDesign=null;selectedSite=selector.value;

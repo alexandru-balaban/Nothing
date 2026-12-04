@@ -134,3 +134,22 @@
 @media(max-width:980px){.decision-top{grid-template-columns:1fr}}
 @media(max-width:600px){.decision-inspect{position:static;width:auto;margin:8px;box-shadow:none}.decision-top .decision-map{min-height:300px}}
 .decision-returns{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:#2f4639;cursor:pointer;line-height:1.4}.decision-returns input{accent-color:#2f5fd0;width:15px;height:15px}.decision-returns span{color:#5a6b60;font-size:12px}
+
+/* header: hub location as a pill beside Retailer */
+.decision-location-slot .decision-location{margin:0;gap:8px;padding:0 6px 0 13px;min-height:40px;border:1px solid #cfd7ce;border-radius:7px;background:#fff;flex-wrap:nowrap}
+.decision-location-slot .decision-location label{font-size:12px;font-weight:400;color:#627266}
+.decision-location-slot .decision-location select{border:0;min-height:38px;padding:0 4px;font-size:14px;font-weight:580;background:transparent}
+.decision-location-slot .decision-link{font-size:12px;padding:0 8px;border-left:1px solid #e1e7e0;margin-left:2px}
+/* calmer cost and traffic cards */
+.decision-accounts{grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.decision-accounts div{flex-direction:column;justify-content:flex-start;gap:2px}
+.decision-accounts dt{font-size:12px;color:#627266}
+.decision-accounts dd{font-size:20px;letter-spacing:-.02em;color:#263b2e}
+.decision-rate{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--decision-rule)}
+.decision-breakdown .decision-note{padding-top:8px}
+.decision-traffic-grid dd{font-size:clamp(22px,2vw,30px)}
+.decision-traffic-grid dd.good{color:#2f7a57}.decision-traffic-grid dd.bad{color:#c2412d}
+.decision-traffic-grid div{cursor:help}
+.decision-trips{font-size:14px;color:#41544a}.decision-trips b{color:#263b2e}
+@media(max-width:780px){.decision-location-slot{width:100%}.decision-location-slot .decision-location{width:100%}}
+.decision-cost h2.loss{color:#c2412d}
