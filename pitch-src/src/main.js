@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {LineSegments2} from 'three/examples/jsm/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
-import {createParticles} from './particles.js';
+import {createParticles, createDotModel} from './particles.js';
 
 const params = new URLSearchParams(location.search);
 const STILL = params.has('still');
@@ -101,6 +101,8 @@ const CONT_GEO = (() => {const g = new LineSegmentsGeometry(); g.setPositions(co
 const containers = [];
 const contGroup = new THREE.Group(); scene.add(contGroup);
 for (let i = 0; i < 64; i++) {const l = new LineSegments2(CONT_GEO, mBox); l.position.set(0, CY + 1.9 - 1.75, 0); contGroup.add(l); containers.push(l);}
+const mBoxRet = mat('#5aa2ff', 2.8, 0), retContainers = [];
+for (let i = 0; i < 26; i++) {const l = new LineSegments2(CONT_GEO, mBoxRet); l.position.set(0, CY + 1.9 - 1.75, 0); contGroup.add(l); retContainers.push(l);}
 
 // trucks on the motorway, parallel to the tunnel
 const ROAD_X = 13;
@@ -118,7 +120,7 @@ const trucks = [];
 const truckGroup = new THREE.Group(); scene.add(truckGroup);
 for (let i = 0; i < 22; i++) {
   const l = new LineSegments2(TRUCK_GEO, mTruck);
-  l.userData = {lane: i % 2 ? 2.2 : -2.2, z0: 30 - i * 10.5 + (i % 2) * 4};
+  l.userData = {lane: i % 2 ? 2.2 : -2.2, z0: 30 - i * 10.5 + (i % 2) * 4, keep: i === 9 || i === 14};
   truckGroup.add(l); trucks.push(l);
 }
 {
@@ -155,22 +157,34 @@ for (let i = 0; i < 18; i++) {
 
 
 const particles = createParticles(scene, REDUCED ? 2600 : 5200);
+// cover hero: one CST container, built from dots, then drawn in lines
+const HERO_POS = new THREE.Vector3(70, 6, -40);
+const hero = new THREE.Group(); hero.position.copy(HERO_POS); hero.scale.setScalar(3.4); scene.add(hero);
+const mHero = mat(ACCENT, 3.2, 0);
+hero.add(new LineSegments2(CONT_GEO, mHero));
+{ // floor tile under the hero
+  const a = []; for (let i = -3; i <= 3; i++) a.push(i * .5, 0, -1.5, i * .5, 0, 1.5, -1.5, 0, i * .5, 1.5, 0, i * .5);
+  hero.add(lines(a, mat('#2a3a46', 1, .9)));
+  hero.add(lines([-2.6, 1.75, 0, 2.6, 1.75, 0], mat('#8c99a6', 1.6, .8)));
+}
+const heroDots = createDotModel(scene, containerEdges(), REDUCED ? 1400 : 2800);
 
 /* ------------------------------------------------------------------ choreography */
 // cam, tgt, lit (container glow), tunnel (opacity), trucks (opacity), collapse, flow (speed), density (containers), city, vans, hub
-const MAP_CAM = [-58, 92, -168], MAP_TGT = [8, 0, 6];
 const TRACKS = [
-  {cam: [-22, 74, 178], tgt: [12, 0, -10], fov: 46, fogFar: 460, shift: .22, shiftY: .04, lit: .8, tunnel: .45, trucks: 0, flow: .5, density: 40, city: .55, vans: 0, hub: 0, dots: 1, shape: 1},
-  {cam: [-30, 66, 182], tgt: [14, 0, -14], fov: 46, fogFar: 460, shift: .22, shiftY: .04, lit: 0, tunnel: .2, trucks: .45, flow: 0, density: 14, city: .45, vans: 0, hub: 0, dots: 1, shape: 0},
-  {cam: [-16, 70, 170], tgt: [10, 0, -8], fov: 46, fogFar: 460, shift: .22, shiftY: .04, lit: 1, tunnel: .55, trucks: 0, flow: 1.2, density: 48, city: .45, vans: 0, hub: 0, dots: 1, shape: 1},
-  {cam: [-2, 74, 62], tgt: [-22, 0, 40], lit: .6, tunnel: .35, trucks: 0, flow: .8, density: 30, city: .7, vans: 1, hub: 1, dots: .2, shape: 1},
-  {cam: [-19, 7.5, -2], tgt: [9, 2.2, -22], lit: 1, tunnel: .9, trucks: 0, flow: 1.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, shape: 1},
-  {cam: [40, 110, -60], tgt: [0, 0, -20], lit: .25, tunnel: .25, trucks: 0, flow: .4, density: 30, city: .3, vans: 0, hub: 0, dots: .18, shape: 1},
-  {cam: [-30, 96, 160], tgt: [6, 0, 18], fov: 44, fogFar: 420, shift: .24, shiftY: .02, lit: .7, tunnel: .35, trucks: 0, flow: .8, density: 36, city: .35, vans: 0, hub: 0, dots: .8, shape: 1},
-  {cam: [2.2, 3.1, 24], tgt: [-.8, 2.7, -20], shift: .32, shiftY: .16, lit: 1, tunnel: .8, trucks: 0, flow: 2.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, shape: 1},
-  {cam: [60, 140, -40], tgt: [10, 0, -10], lit: .35, tunnel: .3, trucks: 0, flow: .3, density: 24, city: .35, vans: 0, hub: 0, dots: .4, shape: 1}
+  {cam: [88, 14, -21], tgt: [70, 8.5, -40], fov: 30, shift: .23, shiftY: .06, lit: 0, tunnel: 0, trucks: 0, truckN: 0, flow: 0, density: 0, city: 0, vans: 0, hub: 0, dots: 0, hero: 1, shape: 1},
+  {cam: [-30, 66, 182], tgt: [14, 0, -14], fov: 46, fogFar: 460, shift: .22, shiftY: .04, lit: 0, tunnel: .2, trucks: .45, truckN: 22, flow: 0, density: 14, city: .45, vans: 0, hub: 0, dots: 1, hero: 0, shape: 0},
+  {cam: [-16, 70, 170], tgt: [10, 0, -8], fov: 46, fogFar: 460, shift: .22, shiftY: .04, lit: 1, tunnel: .55, trucks: 0, truckN: 22, flow: 1.2, density: 48, city: .45, vans: 0, hub: 0, dots: 1, hero: 0, shape: 1},
+  {cam: [-34, 64, 118], tgt: [8, 0, 44], fov: 44, fogFar: 420, shift: .2, shiftY: .02, lit: .8, tunnel: .4, trucks: 0, truckN: 22, flow: .8, density: 30, city: .5, vans: 0, hub: 1, dots: 1, hero: 0, shape: 2},
+  {cam: [13, 5.5, -26], tgt: [-5, 2.6, -62], fov: 38, shift: .33, shiftY: .12, clipZ: -46, lit: 1, tunnel: .85, trucks: 0, truckN: 22, flow: 1, density: 26, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, ret: 1, shape: 2},
+  {cam: [-6, 150, 70], tgt: [-6, 0, 30], fov: 44, fogFar: 420, lit: .5, tunnel: 0, trucks: 0, truckN: 22, flow: .5, density: 0, city: .5, vans: 0, hub: 1, dots: .25, hero: 0, shape: 2},
+  {cam: [-19, 7.5, -2], tgt: [9, 2.2, -22], lit: 1, tunnel: .9, trucks: 0, truckN: 22, flow: 1.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, shape: 2},
+  {cam: [40, 110, -60], tgt: [0, 0, -20], lit: .25, tunnel: .25, trucks: 0, truckN: 22, flow: .4, density: 30, city: .3, vans: 0, hub: 0, dots: .18, hero: 0, shape: 1},
+  {cam: [52, 26, -22], tgt: [4, 1, -112], fov: 38, shift: .3, shiftY: -.04, clipZ: -78, lit: 1, tunnel: .85, trucks: 1, truckN: 2, flow: 1.6, density: 64, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, shape: 1},
+  {cam: [2.2, 3.1, 24], tgt: [-.8, 2.7, -20], shift: .32, shiftY: .16, lit: 1, tunnel: .8, trucks: 0, truckN: 22, flow: 2.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, shape: 1},
+  {cam: [60, 140, -40], tgt: [10, 0, -10], lit: .35, tunnel: .3, trucks: 0, truckN: 22, flow: .3, density: 24, city: .35, vans: 0, hub: 0, dots: .4, hero: 0, shape: 1}
 ];
-TRACKS.forEach(t => {t.shift ??= 0; t.shiftY ??= 0; t.fov ??= 38; t.fogFar ??= 135;});
+TRACKS.forEach(t => {t.ret ??= 0; t.clipZ ??= 40; t.shift ??= 0; t.shiftY ??= 0; t.fov ??= 38; t.fogFar ??= 135;});
 const KEYS = Object.keys(TRACKS[0]).filter(k => !['cam', 'tgt', 'shape'].includes(k));
 const state = {cam: new THREE.Vector3(...TRACKS[0].cam), tgt: new THREE.Vector3(...TRACKS[0].tgt)};
 KEYS.forEach(k => state[k] = TRACKS[0][k]);
@@ -192,6 +206,7 @@ function resize() {
   document.documentElement.style.setProperty('--scale', s);
   mats.forEach(m => m.resolution.set(W * renderer.getPixelRatio(), H * renderer.getPixelRatio()));
   particles?.setScale(H * renderer.getPixelRatio() * .9);
+  heroDots?.setScale(H * renderer.getPixelRatio() * .9);
 }
 addEventListener('resize', resize); resize();
 
@@ -211,7 +226,7 @@ function frame(now) {
   // glow
   mBox.color.copy(OFF).lerp(ACCENT, state.lit); mBox.linewidth = 2 + state.lit * 1.4;
   mHub.color.copy(OFF).lerp(ACCENT, state.lit * .6); mHub.opacity = state.hub;
-  mTunnel.opacity = state.tunnel; mStripe.opacity = .3 + state.lit * .7;
+  mTunnel.opacity = state.tunnel * (state.clipZ < -60 ? .35 : 1); mStripe.opacity = .3 + state.lit * .7;
   mTruck.opacity = state.trucks; mRoad.opacity = state.trucks * .85;
   mCity.opacity = state.city * .7; mCity.visible = state.city > .01; mHub.visible = state.hub > .01; mVan.opacity = state.vans;
   // containers: flow toward the city (+z), spacing set by density
@@ -222,10 +237,18 @@ function frame(now) {
     if (!c.visible) return;
     const z = TUNNEL_END + ((i * sp + flowOffset) % L);
     c.position.z = i === 0 && state.flow < .5 ? MOUTH - 4 : z;
+    c.visible = c.position.z < state.clipZ;
+  });
+  mBoxRet.opacity = state.ret;
+  retContainers.forEach((c, i) => {
+    c.visible = state.ret > .01;
+    const sp2 = L / retContainers.length;
+    c.position.z = MOUTH - ((i * sp2 + sp2 / 2 + flowOffset) % L);
+    c.visible = c.visible && c.position.z < state.clipZ;
   });
   trucks.forEach(tr => {
     const d = tr.userData, z = ((d.z0 + clock * 4 + 160) % 170) - 140;
-    tr.position.set(ROAD_X + d.lane, 0, z); tr.visible = state.trucks > .01;
+    tr.position.set(ROAD_X + d.lane, 0, z); tr.visible = state.trucks > .01 && (state.truckN > 12 || d.keep) && (state.clipZ > 0 || z < state.clipZ + 12);
   });
   // vans shuttle between the hub and city blocks
   vans.forEach(v => {
@@ -234,7 +257,10 @@ function frame(now) {
     v.lookAt(v.userData.to.x, 0, v.userData.to.z);
     v.visible = state.vans > .01;
   });
-  particles.update(clock, state.dots);
+  particles.update(clock, Math.pow(state.dots, 2.5));
+  hero.rotation.y = .5 + clock * .22; hero.visible = state.hero > .01; hero.updateMatrixWorld();
+  const k = heroDots.update(state.hero, hero.matrixWorld);
+  mHero.opacity = state.hero * Math.min(1, Math.max(0, (k - .62) / .3));
   renderer.render(scene, camera);
   if (!STILL) requestAnimationFrame(frame);
 }
@@ -331,7 +357,7 @@ function go(n, opts = {}) {
   requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('in')));
   goTrack(n, jump && !opts.first);
   particles.setShape(TRACKS[n].shape, !STILL && !REDUCED && !opts.first && !jump);
-  if (n === 0) particles.resolveFromGrid(!STILL && !REDUCED);
+  if (n === 0) heroDots.play(STILL || REDUCED);
   Object.values(reveals).forEach(r => r.clear());
   s.querySelectorAll('canvas[data-reveal]').forEach(c => setTimeout(() => reveals[c.dataset.reveal].play(), STILL ? 0 : 250));
   if (s.dataset.counter !== undefined) runCounter();

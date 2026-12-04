@@ -15,11 +15,16 @@ const sliderFromDay=d=>Math.round(1000*Math.log(d/DAY_MIN)/Math.log(DAY_MAX/DAY_
 const days=r=>r.operatingDays||300;
 function tunnelFixed(r){const v=r.tunnelVariablePerEup??0;return Math.max(0,r.annualTunnelCost-r.annualNetworkEup*v);}
 function tunnelAt(r,perDay){const v=r.tunnelVariablePerEup??0;return tunnelFixed(r)/(perDay*days(r))+v;}
+// Return flow (hypothesis): share of inbound pallets that go back out as clean cardboard/PET in otherwise empty containers.
+// Saved: the truck run out of the city (CST data-pack rates, 18 t diesel, ~50 km each way, 16 pallets) minus two extra handling moves.
+export const RETURN_FLOW={share:.4,roadPerPallet:25.63,handling:14};
+export const returnCredit=()=>RETURN_FLOW.share*Math.max(0,RETURN_FLOW.roadPerPallet-RETURN_FLOW.handling);
+let returnsOn=false;
 export function atVolume(r,perDay){
   if(!r||!perDay)return r;
-  const t=tunnelAt(r,perDay);
+  const t=tunnelAt(r,perDay),credit=returnsOn?returnCredit():0;
   const n=perDay*days(r),fixed=tunnelFixed(r),v=r.tunnelVariablePerEup??0;
-  return {...r,tunnelPerEup:t,totalPerEup:r.totalPerEup-r.tunnelPerEup+t,annualNetworkEup:n,annualTunnelCost:fixed+n*v};
+  return {...r,tunnelPerEup:t,totalPerEup:r.totalPerEup-r.tunnelPerEup+t-credit,returnCredit:credit,annualNetworkEup:n,annualTunnelCost:fixed+n*v};
 }
 function breakEvenDay(r){
   const v=r.tunnelVariablePerEup??0,room=r.directPerEup-(r.totalPerEup-r.tunnelPerEup)-v;
@@ -54,6 +59,7 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
         <div class="decision-volume-value"><strong data-part="vol"></strong><span>pallets / day<br>through the tunnel</span></div>
         <input type="range" class="decision-slider" data-part="slider" min="0" max="1000" step="1" aria-labelledby="decision-volume-title">
         <p class="decision-capacity" data-part="capacity"></p>
+        <label class="decision-returns"><input type="checkbox" data-part="returns"> Count return flow: PET &amp; cardboard back through the tunnel <span data-part="returns-note"></span></label>
         <div class="decision-prices">
           <div><small>With tunnel</small><b data-part="p-hub"></b><em>CHF / pallet</em></div>
           <div><small>Direct truck</small><b data-part="p-road"></b><em>CHF / pallet</em></div>
@@ -195,11 +201,12 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
     part('capacity').textContent=(lineDay?decimal.format(perDay/lineDay*100)+'% of one-direction line capacity · ':'')+decimal.format(perDay/60000*100)+'% of the 60,000/day system';
     part('p-hub').textContent=cents.format(r.totalPerEup);
     part('p-road').textContent=cents.format(r.directPerEup);
+    part('returns-note').textContent=returnsOn?'(−'+currency(r.returnCredit)+' per pallet · '+count.format(Math.round(row.dailyEup*RETURN_FLOW.share))+' return pallets/day, ~'+count.format(Math.round(row.dailyEup*RETURN_FLOW.share/16))+' truck trips out of the city saved · hypothesis)':'(hypothesis, off)';
     const gap=r.directPerEup-r.totalPerEup,v=part('verdict');
     v.className='decision-verdict '+(gap>=0?'ok':'bad');
     v.textContent=gap>=0?'The tunnel chain is '+currency(gap)+' per pallet cheaper than the truck.':'The truck is '+currency(-gap)+' per pallet cheaper. The tunnel costs '+currency(r.tunnelPerEup)+' of that.';
-    const be=breakEvenDay(row);
-    part('be').textContent=be?'Break-even at '+count.format(be)+' pallets/day'+(lineDay?' ('+decimal.format(be/lineDay*100)+'% of line capacity)':'')+'. Above that, the tunnel may cost up to '+currency(row.ceiling)+' per pallet in total.':'At this site no tunnel volume beats the truck: the hub, handling and last mile alone cost more than direct delivery.';
+    const be=breakEvenDay(atVolume(row,perDay));
+    part('be').textContent=be?'Break-even at '+count.format(be)+' pallets/day'+(lineDay?' ('+decimal.format(be/lineDay*100)+'% of line capacity)':'')+'. Above that, the tunnel may cost up to '+currency(r.directPerEup-(r.totalPerEup-r.tunnelPerEup))+' per pallet in total.':'At this site no tunnel volume beats the truck: the hub, handling and last mile alone cost more than direct delivery.';
     // curve
     const W=420,H=170,m={l:34,r:8,t:10,b:24},xs=d=>m.l+Math.log(d/DAY_MIN)/Math.log(DAY_MAX/DAY_MIN)*(W-m.l-m.r);
     const pts=[];for(let i=0;i<=60;i++){const d=DAY_MIN*Math.pow(DAY_MAX/DAY_MIN,i/60);pts.push([d,atVolume(row,d).totalPerEup]);}
@@ -344,6 +351,7 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
   part('edit').onclick=()=>{setPicking(false);onDesigns?.(row);};
   part('review').onclick=()=>onDesigns?.(row);
   part('compare').onclick=()=>{if(row&&row.replayable!==false)onTraffic?.(row);};
+  part('returns').onchange=e=>{returnsOn=e.target.checked;renderVolume();renderEconomics();if(inspected)inspect(inspected);else renderMap(row);};
   part('slider').oninput=e=>{perDay=Math.round(dayFromSlider(+e.target.value)/50)*50;renderVolume();renderEconomics();if(inspected)inspect(inspected);else renderMap(row);};
   update(null);
   return {
