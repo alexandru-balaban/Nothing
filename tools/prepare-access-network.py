@@ -22,6 +22,8 @@ THROUGH = 'motorway|trunk|primary|secondary|tertiary|unclassified|motorway_link|
 CITY = THROUGH + '|residential|living_street|service|cycleway'
 REGION_BOX = '47.10,7.50,47.65,8.80'
 CITY_BOX = '47.302,8.391,47.449,8.632'
+WEST_BOX = '47.32,7.98,47.47,8.409'
+LOCAL = 'residential|living_street|service|cycleway'
 SCALE = np.array([75330, 111170])
 LICENSE = 'https://www.openstreetmap.org/copyright'
 
@@ -56,6 +58,7 @@ def permissions(tags):
 
 
 ways = {w['id']: w for w in extract('cst-regional-access-ways.json', THROUGH, REGION_BOX)}
+ways.update({w['id']: w for w in extract('cst-access-west-locals.json', LOCAL, WEST_BOX)})
 ways.update({w['id']: w for w in extract('cst_drive_ways.json', CITY, CITY_BOX)})
 ways = [(w, permissions(w['tags'])) for w in ways.values()]
 ways = [(w, masks) for w, masks in ways if masks[0] or masks[1]]
@@ -133,7 +136,7 @@ for mode in [1,2]:
 # Integer centimetre-scale coordinates and CSR adjacency keep the offline archive small.
 coords_int = np.rint((xy - np.array([7.50,47.10]))*1e6).astype(int)
 result = dict(source='© OpenStreetMap contributors',license=LICENSE,provider=SOURCE,fetched=date.today().isoformat(),
-              region=REGION_BOX,city=CITY_BOX,regionClasses=THROUGH,cityClasses=CITY,nodes=size,edges=len(source),
+              region=REGION_BOX,city=CITY_BOX,west=WEST_BOX,regionClasses=THROUGH,cityClasses=CITY,westClasses=LOCAL,nodes=size,edges=len(source),
               origin=[7.5,47.1],units=1000000,coords=coords_int.ravel().tolist(),snap=snappable.tolist(),
               degree=counts.tolist(),edgesWithMode=(target.astype(np.int64)*4+flags).tolist(),anchorNodes=anchor_nodes)
 with gzip.GzipFile(DATA/'access-network.gz','wb',compresslevel=8,mtime=0) as output:

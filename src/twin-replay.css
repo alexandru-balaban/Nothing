@@ -43,4 +43,12 @@
 .twin-example p{font-size:13px;line-height:1.5;color:#4e6353;margin:3px 0 0}
 .twin-example button{border:1px solid #b3c3b7;border-radius:6px;white-space:nowrap;font:550 13px Inter,Arial,sans-serif;padding:6px 9px;background:#fff;color:#30573b}
 .twin-example button[aria-pressed=true]{background:#345c42;color:white;border-color:#345c42}
+.twin-counter{margin:12px 0;padding:12px 15px;border:1px solid #d7dfd5;border-radius:8px;background:white;color:#273f30}
+.twin-counter-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.twin-counter-head span{font-size:12px;color:#59685f}
+.twin-counter-head h3{font-size:18px;line-height:1.25;margin:3px 0 0;letter-spacing:-.035em}
+.twin-counter p{font-size:13px;line-height:1.45;margin:6px 0;color:#526055}
+.twin-counter summary{cursor:pointer;font-size:12px;color:#365442;font-weight:590}
+.twin-counter details{margin-top:8px}
+.twin-counter-seek{border:1px solid #c1cdc2;border-radius:5px;padding:6px 9px;background:#fff;color:#34583b;font:550 12px Inter,Arial,sans-serif}
 @media(max-width:535px){.twin-example{align-items:flex-start;flex-direction:column;gap:8px}}

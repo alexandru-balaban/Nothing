@@ -1,5 +1,6 @@
 import {passengerTrainsAt} from './rail.js';
 import {sampleTraffic} from './traffic.js';
+import {estimateTrafficResponse,gateTolerance} from './traffic-response.js';
 import './twin-replay.css';
 
 const number = new Intl.NumberFormat('en-CH', {maximumFractionDigits:1});
@@ -49,7 +50,7 @@ function totalsText(stats) {
   return types.filter(([key])=>stats[key]>0).map(([key,name])=>integer.format(stats[key])+' '+name+' tour'+(stats[key]===1?'':'s')).join(' · ')||'0 delivery tours';
 }
 
-export function createTwinReplay(container) {
+export function createTwinReplay(container,{onSeek}={}) {
   container.innerHTML=`
     <div class="twin-status" role="status">Calculating both delivery scenarios…</div>
     <div class="twin-content" hidden>
@@ -62,6 +63,11 @@ export function createTwinReplay(container) {
         <p class="twin-tours"></p></article>`).join('')}</div>
       <div class="twin-legend" aria-label="Map symbols"><span><i class="twinc-freight"></i>Delivery vehicle</span><span><i class="twinc-tunnel"></i>Tunnel</span><span><i class="twinc-delay"></i>Peak road delay</span><span><i class="twinc-background"></i><b class="twin-traffic-count">Other road traffic</b></span><span><i class="twinc-rail"></i><b class="twin-train-count">Passenger trains</b></span></div>
       <section class="twin-example" hidden><div><h3 class="twin-store"></h3><p class="twin-store-result"></p></div><button type="button" aria-pressed="false">Trace these tours</button></section>
+      <section class="twin-counter" aria-label="Modeled traffic at measured road counters">
+        <div class="twin-counter-head"><div><span>Largest modeled change at a road counter</span><h3 class="twin-counter-title"></h3></div><button type="button" class="twin-counter-seek" hidden></button></div>
+        <p class="twin-counter-outcome"></p>
+        <details><summary>Coverage and assumptions</summary><p class="twin-counter-coverage"></p><p class="twin-counter-assumptions"></p></details>
+      </section>
       <details class="twin-breakdown"><summary>Daily traffic and delivery times</summary><div class="twin-table-scroll"><table><thead><tr><th>For these orders</th><th>Direct trucks</th><th>With tunnel</th><th>Change</th></tr></thead><tbody></tbody></table></div>
         <p class="twin-method"></p><p class="twin-sources"><a href="https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031">Zürich road counters</a> · <a href="https://geolion.zh.ch/geodatensatz/2850">Cantonal travel times</a> · <a href="https://data.opentransportdata.swiss/dataset/ist-daten-v2">Swiss operating archive</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p></details>
     </div>`;
@@ -75,6 +81,38 @@ export function createTwinReplay(container) {
   let trace=false,example=null,storePoint=null;
   const examplePanel=container.querySelector('.twin-example'),traceButton=examplePanel.querySelector('button');
   let corridors=[],segments=[],cityBorder=[],trackLines=[],bounds=null,atlas=null,cityAtlas=null,cityRequested=false;
+  let counterResponse=null,counterSnapshot=null,counterTraffic=null;
+  const counterTitle=container.querySelector('.twin-counter-title'),counterOutcome=container.querySelector('.twin-counter-outcome');
+  const counterCoverage=container.querySelector('.twin-counter-coverage'),counterMethod=container.querySelector('.twin-counter-assumptions');
+  const counterSeek=container.querySelector('.twin-counter-seek');
+  counterSeek.onclick=()=>{
+    if(!counterResponse?.largest)return;
+    extent.value='city';
+    loadCityMap();
+    onSeek?.(counterResponse.largest.hour*60);
+    queue(true);
+  };
+  function updateCounters(){
+    if(counterSnapshot===data&&counterTraffic===context.traffic)return;
+    counterSnapshot=data;counterTraffic=context.traffic;
+    counterResponse=estimateTrafficResponse(context.traffic,data);
+    const peak=counterResponse?.largest;
+    counterSeek.hidden=!peak;
+    container.querySelector('.twin-counter details').hidden=!counterResponse;
+    if(!counterResponse){counterTitle.textContent='Road counts unavailable';counterOutcome.textContent='';return;}
+    if(peak){
+      const magnitude=Math.abs(peak.change);
+      counterTitle.textContent=peak.change?integer.format(magnitude)+' '+(peak.change>0?'more':'fewer')+' vehicle passage'+(magnitude===1?'':'s'):'No change at matched counters';
+      counterOutcome.textContent=peak.stationName+' · '+peak.direction+' · '+clock(peak.hour*60)+'–'+clock((peak.hour+1)*60)+'. The counter recorded '+integer.format(peak.observed)+' passages. The tunnel scenario gives '+integer.format(peak.modeled)+' after replacing '+peak.direct+' direct freight crossings with '+peak.tunnel+' hub freight crossings.';
+      counterSeek.textContent='Show at '+clock(peak.hour*60);
+    }else{
+      counterTitle.textContent='No comparable counter-hour';
+      counterOutcome.textContent='The modeled freight trajectories produced no usable crossings at the monitored locations.';
+    }
+    const r=counterResponse;
+    counterCoverage.textContent=r.matchedSites+' sites matched across both scenarios. '+r.eligibleSites+' of '+r.observedSites+' measured sites have sufficiently close, directional geometry. '+r.direct.matchedTours+' of '+r.direct.motorTours+' direct motor tours and '+r.tunnel.matchedTours+' of '+r.tunnel.motorTours+' hub motor tours crossed an eligible detector.'+(r.inconsistentHours?' '+r.inconsistentHours+' direction-hours were excluded because the modeled direct freight exceeded the observed count.':'');
+    counterMethod.textContent='Assumes the observed road count already includes the modeled direct freight. Both maps sample other vehicles from the same residual count after subtracting those crossings. We use directional road sections within '+gateTolerance.maxSnapMetres+' m of a detector. Each motor tour counts when it crosses that section within '+gateTolerance.halfWidthMetres+' m of the projected detector and '+gateTolerance.headingDegrees+'° of its modeled heading. Estimated access links are excluded. One vehicle can cross several counters. Changes apply only to the matched location, direction and hour.';
+  }
   function queue(invalidate=false){
     if(invalidate)dirty=true;
     if(!visible||!data||frame)return;
@@ -193,11 +231,14 @@ export function createTwinReplay(container) {
   }
   function draw(){
     if(!cards[0].canvas.clientWidth||!bounds)return;
+    updateCounters();
     const trainData=context.rail?passengerTrainsAt(context.rail,minute):[];
     const trainPoints=trainData.map(t=>({p:project([t.lon,t.lat]),bearing:t.bearing}));
     const cars=[];
     for(const seg of segments){
-      const sampled=sampleTraffic(seg.input,context.traffic,minute,8,context.scenario);
+      const residual=counterResponse?.adjustmentByDirection.get(seg.input.id);
+      const section=residual?{...seg.input,series:residual}:seg.input;
+      const sampled=sampleTraffic(section,context.traffic,minute,8,context.scenario);
       for(const car of sampled){const point=along(seg,car.progress);if(point)cars.push(point);}
     }
     const dpr=Math.min(window.devicePixelRatio||1,2);
@@ -211,10 +252,16 @@ export function createTwinReplay(container) {
       const v=card.v;
       for(const p of cars)dot(ctx,v,p,'#555e66a8',1.65);
       for(const t of trainPoints)train(ctx,v,t);
+      const peak=counterResponse?.largest;
+      if(peak&&Math.floor(minute/60)===peak.hour){
+        const p=project([peak.lon,peak.lat]),x=p[0]*v.scale+v.x,y=p[1]*v.scale+v.y;
+        ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke();
+        ctx.strokeStyle='#a25b1a';ctx.lineWidth=2;ctx.stroke();
+      }
       if(card.key==='direct'){
         const inView=([x,y])=>x*v.scale+v.x>=0&&x*v.scale+v.x<=w&&y*v.scale+v.y>=0&&y*v.scale+v.y<=h;
-        container.querySelector('.twin-traffic-count').textContent=context.traffic?cars.filter(inView).length+' road markers (1∶8)':'Road observations unavailable';
-        container.querySelector('.twin-train-count').textContent=context.rail?trainPoints.filter(t=>inView(t.p)).length+' passenger trains in view':'Rail observations unavailable';
+        container.querySelector('.twin-traffic-count').textContent=minute>=1440?'Outside road archive':context.traffic?cars.filter(inView).length+' road markers (1∶8)':'Road observations unavailable';
+        container.querySelector('.twin-train-count').textContent=minute>=1440?'Outside rail archive':context.rail?trainPoints.filter(t=>inView(t.p)).length+' passenger trains in view':'Rail observations unavailable';
       }
       let active=0,waves=0;
       for(const r of routes[card.key]){
@@ -236,7 +283,13 @@ export function createTwinReplay(container) {
     traceButton.textContent=active?'Show all tours':'Trace these tours';
     queue(true);
   }
-  traceButton.onclick=()=>setTrace(!trace);
+  traceButton.onclick=()=>{
+    setTrace(!trace);
+    if(trace&&example&&onSeek){
+      const arrival=Math.min(example.directArrivalMinute,example.tunnelArrivalMinute);
+      if(Number.isFinite(arrival))onSeek(Math.max(0,Math.floor(arrival)-3));
+    }
+  };
   extent.onchange=()=>{if(extent.value==='city')loadCityMap();queue(true);};
   new ResizeObserver(()=>queue(true)).observe(container);
   return {
@@ -244,7 +297,7 @@ export function createTwinReplay(container) {
       data=snapshot?.impact?.direct&&snapshot?.impact?.tunnel?snapshot:null;
       row=selected;
       content.hidden=!data;status.hidden=!!data;
-      if(!data){status.textContent=statusName==='error'?'The delivery comparison could not be calculated.':statusName==='empty'||statusName==='infeasible'||statusName==='unavailable'?'Select a feasible design to compare delivery routes.':'Calculating both delivery scenarios…';return;}
+      if(!data){status.textContent=statusName==='error'?'The delivery comparison could not be calculated.':statusName==='empty'||statusName==='infeasible'||statusName==='unavailable'?'Choose a design with freight demand and distinct tunnel endpoints to compare delivery routes.':'Calculating both delivery scenarios…';return;}
       const exploratory=selected.feasible===false;
       const reason=selected.reasons?.join('. ')||'Design requirements unmet';
       scope.classList.toggle('twin-exploratory',exploratory);

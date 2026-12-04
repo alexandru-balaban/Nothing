@@ -44,7 +44,7 @@ function probes(hub){
 function accessDescription(entry) {
   if(!entry)return 'Unavailable';
   const kinds={'reference':'Reference access','regional-road':'Mapped regional roads','estimated-connector':'Estimated connector'};
-  const gap=Number.isFinite(entry.connectorKm)?price(entry.connectorKm)+' km to road':'';
+  const gap=Number.isFinite(entry.connectorKm)?price(entry.connectorKm)+' km access gap':'';
   return [kinds[entry.kind]||'Road access',gap,entry.anchorName].filter(Boolean).join(' · ');
 }
 function numberInput(label,key,value,attributes=''){

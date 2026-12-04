@@ -1,5 +1,6 @@
 import {loadData,runScenario} from './engine.js';
-let dataPromise, infrastructurePromise, corridorsPromise, boundaryPromise, accessPromise;
+let dataPromise, infrastructurePromise, corridorsPromise, boundaryPromise;
+const accessArchives=new Map();
 
 async function readPlanningData(name) {
   const base = new URL(import.meta.env?.BASE_URL || '/', self.location.origin);
@@ -12,16 +13,21 @@ async function readPlanningData(name) {
   return new Response(decoded).json();
 }
 
-async function accessData() {
-  if(!accessPromise){
-    accessPromise=Promise.all([
-      readPlanningData('access-network.gz').catch(()=>null),
-      readPlanningData('regional-road.json').catch(()=>null),
-    ]).then(([accessNetwork,regionalRoad])=>({accessNetwork,regionalRoad}));
+function accessArchive(name) {
+  if(!accessArchives.has(name)){
+    const request=readPlanningData(name).catch(()=>{
+      accessArchives.delete(name);
+      return null;
+    });
+    accessArchives.set(name,request);
   }
-  return accessPromise;
+  return accessArchives.get(name);
 }
 
+async function accessData() {
+  const [accessNetwork,regionalRoad]=await Promise.all([accessArchive('access-network.gz'),accessArchive('regional-road.json')]);
+  return {accessNetwork,regionalRoad};
+}
 function cityBoundary() {
   if(!boundaryPromise)boundaryPromise=readPlanningData('rail.json').then(d=>d.boundary)
     .catch(error=>{boundaryPromise=null;throw error;});

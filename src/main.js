@@ -397,7 +397,11 @@ async function loadTwin(){
   const modules=import.meta.glob('./twin-replay.js');
   if(!modules['./twin-replay.js'])return;
   const {createTwinReplay}=await modules['./twin-replay.js']();
-  twin=createTwinReplay($('#paired-replay'));
+  twin=createTwinReplay($('#paired-replay'),{onSeek:minute=>{
+    const end=result?.simulationEnd??1439;
+    fraction=Math.max(0,Math.min(end,minute))/end;
+    playing=false;resetPlayButton();syncClock();
+  }});
   updateTwinContext();
   twin.setData(impactResult,selectedRow,impactStatus);
   twin.setTime(currentMinute());

@@ -141,11 +141,18 @@ function facilityAccess(data, position, origin = false) {
   const endpoint = pair(anchor);
   if (defaultOrigin) {
     const archive = data.regionalRoad;
-    return {anchor, motor: {
-      kind:'reference', connectorKm:archive?.originSnapKm ?? 0.01466725,
-      roadKm:archive ? (archive.outbound.mappedKm + archive.inbound.mappedKm) / 2 : null,
-      outboundKm:39, inboundKm:39, outbound:archive?.outbound.path || [position,endpoint],
-      inbound:archive?.inbound.path || [endpoint,position],
+    if (archive) {
+      return {anchor, motor: {
+        kind:'reference', pricing:'reference-distance', connectorKm:archive.originSnapKm,
+        roadKm:(archive.outbound.mappedKm + archive.inbound.mappedKm) / 2,
+        outboundKm:39, inboundKm:39, outbound:archive.outbound.path, inbound:archive.inbound.path,
+      }};
+    }
+    const alternate=routedAccess(data.accessNetwork,position,anchor);
+    if(alternate)return {anchor,motor:{...alternate,pricing:'reference-distance',outboundKm:39,inboundKm:39}};
+    return {anchor,motor:{
+      kind:'estimated-connector', pricing:'reference-distance', connectorKm:km(position,endpoint),
+      roadKm:0, outboundKm:39, inboundKm:39, outbound:[position,endpoint], inbound:[endpoint,position],
     }};
   }
   if (access.connectorKm < 1e-8) {
@@ -162,7 +169,8 @@ function facilityAccess(data, position, origin = false) {
 }
 function accessReport(access, limitKm) {
   const {kind,connectorKm,roadKm,outboundKm,inboundKm}=access.motor;
-  return {kind,connectorKm,roadKm,outboundKm,inboundKm,limitKm,anchorName:access.anchor.name};
+  const pricing=access.motor.pricing||(kind==='estimated-connector'?'estimated-distance':'routed-distance');
+  return {kind,pricing,connectorKm,roadKm,outboundKm,inboundKm,limitKm,anchorName:access.anchor.name};
 }
 function directGateway(origin,access){
   return {...access.anchor,directOrigin:origin,trunk:access.motor};
@@ -235,6 +243,7 @@ export function optimizeInfrastructure(data,scenario,plan,corridors){
   for(const site of plan.sites){
     const access=facilityAccess(data,pair(site));
     const accessInfo={hub:accessReport(access,p.maxConnectorKm),origin:accessReport(originAccess,p.maxConnectorKm)};
+    const accessSources={graph:Boolean(data.accessNetwork),reference:Boolean(data.regionalRoad)};
     for(const alignment of makeAlignments(plan.origin,site,grid,p.outsidePenaltyPct)){
       const {km:routeKm,outsideKm}=alignment;
       const hub=siteHub(alignment,site,plan.origin,access);
@@ -267,7 +276,7 @@ export function optimizeInfrastructure(data,scenario,plan,corridors){
           annualHubCost,annualTunnelCost,hubPerEup,tunnelPerEup,roadPerEup,handlingPerEup,totalPerEup,
           totalCapex:hubCapex+tunnelCapex,directPerEup:direct.costPerPallet,ceiling:direct.costPerPallet-roadPerEup-handlingPerEup-hubPerEup,
           onTimePct:ops.onTimePct,leadMinutes:ops.leadMinutes,tours:ops.tours,roadKm:ops.km,delayMinutes:ops.delayMinutes,
-          connectorKm:accessInfo.hub.connectorKm,access:accessInfo,accessName:access.anchor.name,replayable:dailyEup>0&&km(pair(plan.origin),pair(site))>=0.05,feasible:reasons.length===0,reasons,
+          connectorKm:accessInfo.hub.connectorKm,access:accessInfo,accessSources,accessName:access.anchor.name,replayable:dailyEup>0&&km(pair(plan.origin),pair(site))>=0.05,feasible:reasons.length===0,reasons,
           operatingDays:p.operatingDays,annualSiteEup,annualNetworkEup:p.annualNetworkEup,dailyEup,rentPerM2:site.rentPerM2});
       }
     }
@@ -285,6 +294,13 @@ function operationsReplay(day,ops,baseline) {
 
 function evaluateDesign(data,scenario,row,includeDirectRoutes,exploratory=false) {
   if(!row?.feasible&&!(exploratory&&row?.replayable))throw new Error('Choose a feasible design or preview a computable excluded design.');
+  // A recovered archive is used by the next ranking. A preview must replay
+  // exactly the same graph or offline fallback that produced the selected row.
+  if(row.accessSources){
+    const {graph,reference}=row.accessSources;
+    if((graph&&!data.accessNetwork)||(reference&&!data.regionalRoad))throw new Error('Recalculate the design after its road archive becomes available.');
+    data={...data,accessNetwork:graph?data.accessNetwork:null,regionalRoad:reference?data.regionalRoad:null};
+  }
   const day=preparePlanningDay(data,scenario);
   const site={id:row.siteId,name:row.siteName,lon:row.lon,lat:row.lat,rentPerM2:row.rentPerM2};
   const hub=siteHub(row,site,row.origin,facilityAccess(data,pair(site)));

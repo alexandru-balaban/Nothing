@@ -11,6 +11,7 @@ const file = name => readFileSync(new URL('../public/data/'+name,import.meta.url
 const read = name => JSON.parse(file(name+'.json'));
 const data = {stores:read('stores'),hubs:read('hubs'),distances:read('distances'),model:read('surrogate'),
   context:read('demand-context'),congestionLinks:read('congestion-links'),geometry:JSON.parse(gunzipSync(file('street-paths.gz'))),
+  regionalRoad:read('regional-road'),accessNetwork:JSON.parse(gunzipSync(file('access-network.gz'))),
   origin:{id:'origin',lon:8.035,lat:47.392}};
 const corridors = read('planning-corridors');
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-6,`${a} differs from ${b}`);
