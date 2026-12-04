@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#f5f6f4">
 <meta name="description" content="Explore Zürich’s freight network. Compare hubs, follow vehicles, and model delivery costs in an interactive citywide simulation.">
 <link rel="icon" href="/mark.svg" type="image/svg+xml">
-<title>Subterra — Zürich transport estimator</title>
+<title>nothing. — Zürich freight tunnel estimator</title>
 </head>
 <body>
 <header class="topbar">
   <div class="nav-inner">
-    <a href="#simulator" class="brand" aria-label="Subterra simulator"><img src="/mark.svg" alt="">Subterra</a>
+    <a href="#simulator" class="brand" aria-label="nothing. home"><img src="/mark.svg" alt=""><span>nothing<span class="brand-dot">.</span></span></a>
     <span class="nav-divider"></span>
     <nav aria-label="Workspace"><a class="nav-item active" href="#simulator" data-nav="simulator">Estimates</a><a class="nav-item" href="#infrastructure-planner" data-nav="plan">Network planner</a><a class="nav-item" href="#network" data-nav="network">Network replay</a><button class="nav-item" id="open-notes">Sources &amp; assumptions</button></nav>
     <span class="city-tag"><span class="swiss-flag" aria-hidden="true"></span>Zürich, CH</span>
@@ -83,7 +83,7 @@
   <article class="analysis-card model-check"><div class="card-head"><div class="head-inline"><i class="panel-icon" data-lucide="waypoints"></i><h2>Neural model check</h2></div><span class="unit-label">Simulated data</span></div>
     <div class="model-metrics"><div><small>Network estimate</small><strong><span id="nn-prediction">–</span> <em>CHF / pallet</em></strong></div><div><small>Routing result</small><strong><span id="nn-observed">–</span> <em>CHF / pallet</em></strong></div><div><small>Held-out mean error</small><strong><span id="nn-fit">–</span> <em>CHF / pallet</em></strong></div><div><small>Best-hub agreement</small><strong id="nn-agree">–</strong></div></div>
     <p class="table-note" id="nn-note"></p></article>
-  <footer><span>Subterra <b> / </b> Zürich transport estimator</span><button id="source-button"><i data-lucide="database"></i>Data &amp; assumptions</button></footer>
+  <footer><span>nothing. <b> / </b> Cargo sous terrain · START Hack League Zürich 2026</span><button id="source-button"><i data-lucide="database"></i>Data &amp; assumptions</button></footer>
 </main>
 <dialog id="settings-dialog"><form method="dialog" class="dialog-body" id="settings-form"><div class="dialog-head"><div><span class="dialog-icon"><i data-lucide="sliders-horizontal"></i></span><h2>Scenario settings</h2></div><button type="button" class="icon-btn" data-close="settings-dialog" aria-label="Close settings"><i data-lucide="x"></i></button></div>
 <p class="dialog-intro">Apply the same modeled day to every hub and the direct-road alternative.</p>
