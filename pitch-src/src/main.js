@@ -100,9 +100,11 @@ function containerEdges() {
 const CONT_GEO = (() => {const g = new LineSegmentsGeometry(); g.setPositions(containerEdges()); return g;})();
 const containers = [];
 const contGroup = new THREE.Group(); scene.add(contGroup);
-for (let i = 0; i < 64; i++) {const l = new LineSegments2(CONT_GEO, mBox); l.position.set(0, CY + 1.9 - 1.75, 0); contGroup.add(l); containers.push(l);}
+const own = m => {const c = m.clone(); c.fog = true; mats.push(c); return c;};
+const ramp = (v, w) => Math.min(1, Math.max(0, v / w));
+for (let i = 0; i < 64; i++) {const l = new LineSegments2(CONT_GEO, own(mBox)); l.position.set(0, CY + 1.9 - 1.75, 0); contGroup.add(l); containers.push(l);}
 const mBoxRet = mat('#5aa2ff', 2.8, 0), retContainers = [];
-for (let i = 0; i < 26; i++) {const l = new LineSegments2(CONT_GEO, mBoxRet); l.position.set(0, CY + 1.9 - 1.75, 0); contGroup.add(l); retContainers.push(l);}
+for (let i = 0; i < 26; i++) {const l = new LineSegments2(CONT_GEO, own(mBoxRet)); l.position.set(0, CY + 1.9 - 1.75, 0); contGroup.add(l); retContainers.push(l);}
 
 // trucks on the motorway, parallel to the tunnel
 const ROAD_X = 13;
@@ -119,7 +121,7 @@ const TRUCK_GEO = (() => {const g = new LineSegmentsGeometry(); g.setPositions(t
 const trucks = [];
 const truckGroup = new THREE.Group(); scene.add(truckGroup);
 for (let i = 0; i < 22; i++) {
-  const l = new LineSegments2(TRUCK_GEO, mTruck);
+  const l = new LineSegments2(TRUCK_GEO, own(mTruck));
   l.userData = {lane: i % 2 ? 2.2 : -2.2, z0: 30 - i * 10.5 + (i % 2) * 4, keep: i === 9 || i === 14};
   truckGroup.add(l); trucks.push(l);
 }
@@ -238,18 +240,24 @@ function frame(now) {
     const z = TUNNEL_END + ((i * sp + flowOffset) % L);
     c.position.z = i === 0 && state.flow < .5 ? MOUTH - 4 : z;
     c.position.x = -state.ret * 1.05; c.scale.setScalar(1 - state.ret * .28);
-    c.visible = c.position.z < state.clipZ;
+    const f = ramp(state.clipZ - c.position.z, 7) * ramp(c.position.z - TUNNEL_END, 14) * ramp(MOUTH - c.position.z, 4);
+    c.material.color.copy(mBox.color); c.material.linewidth = mBox.linewidth; c.material.opacity = f;
+    c.visible = f > .003;
   });
   mBoxRet.opacity = state.ret;
   retContainers.forEach((c, i) => {
     c.visible = state.ret > .01; c.position.x = state.ret * 1.05; c.scale.setScalar(.72);
     const sp2 = L / retContainers.length;
     c.position.z = MOUTH - ((i * sp2 + sp2 / 2 + flowOffset) % L);
-    c.visible = c.visible && c.position.z < state.clipZ;
+    const f = ramp(state.clipZ - c.position.z, 7) * ramp(c.position.z - TUNNEL_END, 14) * ramp(MOUTH - c.position.z, 4);
+    c.material.opacity = state.ret * f;
+    c.visible = c.visible && f > .003;
   });
   trucks.forEach(tr => {
     const d = tr.userData, z = ((d.z0 + clock * 4 + 160) % 170) - 140;
-    tr.position.set(ROAD_X + d.lane, 0, z); tr.visible = state.trucks > .01 && (state.truckN > 12 || d.keep) && (state.clipZ > 0 || z < state.clipZ + 12);
+    tr.position.set(ROAD_X + d.lane, 0, z); const f = (state.clipZ > 0 ? 1 : ramp(state.clipZ + 12 - z, 10)) * ramp(z + 140, 12) * ramp(30 - z, 10);
+    tr.material.opacity = state.trucks * f;
+    tr.visible = state.trucks > .01 && (state.truckN > 12 || d.keep) && f > .003;
   });
   // vans shuttle between the hub and city blocks
   vans.forEach(v => {
