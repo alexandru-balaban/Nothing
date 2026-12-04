@@ -277,7 +277,8 @@ export function optimizeInfrastructure(data,scenario,plan,corridors){
           totalCapex:hubCapex+tunnelCapex,directPerEup:direct.costPerPallet,ceiling:direct.costPerPallet-roadPerEup-handlingPerEup-hubPerEup,
           onTimePct:ops.onTimePct,leadMinutes:ops.leadMinutes,tours:ops.tours,roadKm:ops.km,delayMinutes:ops.delayMinutes,
           connectorKm:accessInfo.hub.connectorKm,access:accessInfo,accessSources,accessName:access.anchor.name,replayable:dailyEup>0&&km(pair(plan.origin),pair(site))>=0.05,feasible:reasons.length===0,reasons,
-          operatingDays:p.operatingDays,annualSiteEup,annualNetworkEup:p.annualNetworkEup,dailyEup,rentPerM2:site.rentPerM2});
+          operatingDays:p.operatingDays,annualSiteEup,annualNetworkEup:p.annualNetworkEup,dailyEup,rentPerM2:site.rentPerM2,
+          tunnelVariablePerEup:p.tunnelVariablePerEup,annualLineCapacity});
       }
     }
   }

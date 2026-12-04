@@ -10,7 +10,7 @@ function unproject([x,y]){
   return [360*x/earthPixels-180,Math.atan(Math.sinh(Math.PI*(1-2*y/earthPixels)))*180/Math.PI].map(v=>Number(v.toFixed(6)));
 }
 
-export function createPlannerMap(host, onClick){
+export function createPlannerMap(host, onClick, onSite){
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-label','Regional map of tunnel alignment alternatives and hub sites. The editor also accepts longitude and latitude.');
   host.prepend(canvas);
@@ -36,9 +36,11 @@ export function createPlannerMap(host, onClick){
   function pin(p,origin=false,selected=false){
     const [x,y]=view([p.lon,p.lat]);
     if(x < -10 || y < -10 || x>w+10 || y>h+10) return;
-    ctx.fillStyle=origin?'#24392b':selected?'#a24d2c':'#415b64';
-    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,selected?6:4.6,0,Math.PI*2);ctx.fill();ctx.stroke();
-    if(selected||origin) label(x,y,origin?'Consolidation origin':p.name,'#243b32',origin?8:-24);
+    const r=selected?8:p.color?6.5:4.6;
+    if(p.inspected){ctx.strokeStyle=p.color||'#a24d2c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);ctx.stroke();}
+    ctx.fillStyle=origin?'#24392b':p.color||(selected?'#a24d2c':'#415b64');
+    ctx.strokeStyle='#fff';ctx.lineWidth=selected?3:2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+    if(selected||origin||p.inspected) label(x,y,origin?'Consolidation origin':p.name,'#243b32',origin?8:-26);
   }
   function paint(){
     if(!ctx||!w||!h)return;
@@ -94,7 +96,13 @@ export function createPlannerMap(host, onClick){
     if(!drag)return;const [x,y]=local(e),dx=x-drag.x,dy=y-drag.y;
     if(drag.moved||Math.hypot(dx,dy)>4){drag.moved=true;zoomed=true;center=[drag.c[0]-dx/scale,drag.c[1]-dy/scale];paint();}
   });
-  canvas.addEventListener('pointerup',e=>{if(!drag)return;const clicked=!drag.moved;drag=null;if(clicked){const [x,y]=local(e);onClick(unproject(world(x,y)));}});
+  function siteAt(x,y){
+    if(!model)return null;let best=null,bd=14;
+    for(const s of model.sites){const [sx,sy]=view([s.lon,s.lat]);const d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;best=s;}}
+    return best;
+  }
+  canvas.addEventListener('pointerup',e=>{if(!drag)return;const clicked=!drag.moved;drag=null;if(clicked){const [x,y]=local(e);const hit=onSite&&!host.classList.contains('decision-picking')?siteAt(x,y):null;if(hit)onSite(hit.id);else onClick(unproject(world(x,y)));}});
+  canvas.addEventListener('mousemove',e=>{if(drag||!onSite)return;const [x,y]=local(e);canvas.style.cursor=host.classList.contains('decision-picking')?'crosshair':siteAt(x,y)?'pointer':'grab';});
   canvas.addEventListener('pointercancel',()=>drag=null);
   canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,...local(e))},{passive:false});
   const observer=new ResizeObserver(resize);observer.observe(host);loadBase();
