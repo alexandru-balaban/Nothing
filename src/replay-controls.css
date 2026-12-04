@@ -1,0 +1,120 @@
+#network .replay-choice-slot {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+#network .map-heading {
+  height: auto;
+  min-height: 56px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 6px;
+  padding-block: 8px;
+}
+
+#network .fleet-card .replay-choice-slot {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 16px;
+  align-self: stretch;
+  border-bottom: 1px solid var(--border, #dce3df);
+}
+
+#network .replay-choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  color: #46594d;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+#network .replay-choice select {
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 7px 28px 7px 10px;
+  border: 1px solid #bdcbbf;
+  border-radius: 6px;
+  background: #fff;
+  color: #243e31;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#network .replay-choice::after {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border: solid #526a5b;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+  content: '';
+}
+
+#network .replay-choice select:focus-visible {
+  outline: 2px solid #336849;
+  outline-offset: 2px;
+}
+
+#network .map-popover {
+  max-height: calc(100% - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 3px;
+  color: #293d30;
+}
+
+#network .map-popover label {
+  min-height: 26px;
+  cursor: pointer;
+}
+
+@media (max-width: 530px) {
+  #network .replay-choice {
+    font-size: 14px;
+    gap: 6px;
+  }
+
+  #network .replay-choice select {
+    min-height: 42px;
+  }
+
+  #network .map-tools button,
+  #network .layer-control {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  #network .map-popover label {
+    min-height: 32px;
+  }
+}
+
+@media (forced-colors: active) {
+  #network .replay-choice select {
+    appearance: auto;
+    padding-right: 6px;
+  }
+
+  #network .replay-choice::after {
+    display: none;
+  }
+}

@@ -41,6 +41,12 @@ function probes(hub){
   }
   return chosen;
 }
+function accessDescription(entry) {
+  if(!entry)return 'Unavailable';
+  const kinds={'reference':'Reference access','regional-road':'Mapped regional roads','estimated-connector':'Estimated connector'};
+  const gap=Number.isFinite(entry.connectorKm)?price(entry.connectorKm)+' km to road':'';
+  return [kinds[entry.kind]||'Road access',gap,entry.anchorName].filter(Boolean).join(' · ');
+}
 function numberInput(label,key,value,attributes=''){
  return '<label class="pl-field"><span>'+esc(label)+'</span><input type="number" step="any" data-k="'+esc(key)+'" value="'+esc(value)+'" '+attributes+'></label>';
 }
@@ -68,30 +74,60 @@ export function initPlannerUI(container,options={}){
   if(!container)throw new Error('Missing infrastructure planner element');
   container.classList.add('pl-card');
   container.innerHTML=`
-  <header class="pl-header"><div><h2>Hub &amp; tunnel planner</h2><p>Compare site, tunnel and floor-area combinations for the current demand scenario.</p></div><button type="button" data-a="edit" class="pl-btn pl-primary" aria-expanded="false">Edit network</button></header>
+  <header class="pl-header">
+    <div><span class="pl-label">Selected design</span><h2 data-role="design-title">Comparing designs…</h2><p data-role="design-context"></p></div>
+    <div class="pl-header-actions"><button type="button" data-a="run" class="pl-btn">Run full simulation</button><button type="button" data-a="edit" class="pl-btn" aria-expanded="false" aria-controls="plan-editor">Edit sites and tunnels</button>
+    <button type="button" data-a="apply" class="pl-btn pl-primary" disabled>Replay this design</button></div>
+  </header>
   <div class="pl-kpis" data-role="kpis"></div>
   <div class="pl-body">
-    <div class="pl-map-wrap"><div class="pl-map" data-role="map"><div class="pl-map-btns"><button data-a="zoom-in" aria-label="Zoom planning map in">+</button><button data-a="zoom-out" aria-label="Zoom planning map out">−</button><button data-a="fit" aria-label="Fit all planning sites">Fit</button></div><a class="pl-credit" target="_blank" rel="noreferrer" href="https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices">©swisstopo</a></div>
-      <div class="pl-map-caption"><span><b class="pl-zone"></b>Federal planning area</span><span><b class="pl-line"></b>Inspected alignment</span></div>
+    <div class="pl-map-wrap"><div class="pl-map" data-role="map">
+      <div class="pl-map-prompt" data-role="map-prompt" hidden><span></span><button type="button" class="pl-link" data-a="finish-pick">Done</button></div>
+      <div class="pl-map-btns"><button type="button" data-a="zoom-in" aria-label="Zoom planning map in">+</button><button type="button" data-a="zoom-out" aria-label="Zoom planning map out">−</button><button type="button" data-a="fit" aria-label="Fit all planning sites">Fit</button></div>
+      <a class="pl-credit" target="_blank" rel="noreferrer" href="https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices">©swisstopo</a></div>
+      <div class="pl-map-caption"><span><b class="pl-line"></b>Selected tunnel</span><span><b class="pl-zone"></b>Federal planning area</span></div>
     </div>
-    <div class="pl-ranking"><div class="pl-rank-head"><h3>Alternatives</h3><div class="pl-inline"><button type="button" data-a="export-results" class="pl-link">Export results</button><label><select data-role="rank-filter" aria-label="Alternative status"><option value="all">All</option><option value="feasible">Feasible</option><option value="excluded">Excluded</option></select></label></div></div>
-      <div data-role="ranking" class="pl-rank-scroll"></div><div data-role="apply-bar" class="pl-applybar"></div>
+    <div class="pl-ranking"><div class="pl-rank-head"><h3>Compare designs</h3><label><select data-role="rank-filter" aria-label="Designs shown"><option value="sites">One per site</option><option value="all">All designs</option><option value="feasible">Feasible only</option><option value="excluded">Excluded only</option></select></label></div>
+      <p class="pl-table-hint" data-role="table-hint">Select a design to inspect its route and costs.</p>
+      <div data-role="ranking" class="pl-rank-scroll"></div>
+      <div class="pl-table-foot"><span data-role="count"></span><button type="button" data-a="export-results" class="pl-link">Download comparison</button></div>
     </div>
   </div>
   <div class="pl-result-details" data-role="detail"></div>
-  <div data-role="editor" class="pl-editor" hidden>
-   <div class="pl-tools"><h3>Design alternatives</h3><div><button type="button" data-a="generate-sites" class="pl-btn">Search within areas</button><button type="button" data-a="add-site" class="pl-btn">Add site</button><button type="button" data-a="export" class="pl-btn">Export inputs</button><button type="button" data-a="import" class="pl-btn">Import</button><input data-role="file" type="file" accept="application/json,.json" hidden></div></div>
-   <div class="pl-editor-grid"><section class="pl-box"><h4>Surface site</h4><div data-role="site-fields"></div></section><section class="pl-box"><h4>Tunnel alignment</h4><div data-role="route-fields"></div></section></div>
-   <details class="pl-fold"><summary>Shared infrastructure assumptions</summary><div data-role="global-fields" class="pl-parameters"></div></details>
-   <div class="pl-save"><small>Edits are saved in this browser. Export the inputs to reproduce a comparison.</small><button type="button" data-a="reset" class="pl-btn">Restore defaults</button><button type="button" data-a="run" class="pl-btn pl-primary">Run comparison</button></div>
+  <div id="plan-editor" data-role="editor" class="pl-editor" hidden>
+    <div class="pl-tools"><h3>Edit sites and tunnels</h3><div><button type="button" data-a="generate-sites" class="pl-btn">Search within areas</button><button type="button" data-a="add-site" class="pl-btn">Add site</button></div></div>
+    <div class="pl-editor-grid"><section class="pl-box"><h4>Hub site</h4><div data-role="site-fields"></div></section><section class="pl-box"><h4>Tunnel route</h4><div data-role="route-fields"></div></section></div>
+    <details class="pl-fold"><summary>Shared construction and financing assumptions</summary><div data-role="global-fields" class="pl-parameters"></div></details>
+    <details class="pl-fold"><summary>Save, load or reset a plan</summary><div class="pl-inline pl-files"><button type="button" data-a="export" class="pl-btn">Download plan</button><button type="button" data-a="import" class="pl-btn">Load plan</button><button type="button" data-a="reset" class="pl-link">Restore defaults</button><input data-role="file" type="file" accept="application/json,.json" hidden></div></details>
+    <div class="pl-save"><small>Edits are saved here and rerun the freight simulation automatically.</small><button type="button" data-a="finish-edit" class="pl-btn pl-primary">Done editing</button></div>
   </div>
-  <div class="pl-bottom"><span data-role="status" role="status" aria-live="polite">Preparing inputs…</span><details class="pl-sources"><summary>Sources &amp; limits</summary><div data-role="sources"></div></details></div>`;
+  <div class="pl-bottom"><span data-role="status" role="status" aria-live="polite">Preparing inputs…</span><details class="pl-sources"><summary>Planning sources and limits</summary><div data-role="sources"></div></details></div>`;
   const get=k=>container.querySelector('[data-role="'+k+'"]');
   let base=null,plan=null,results=null,context=null,siteId='',chosenId=null,mode='pan',pending=false,revision=0,timer=0,editing=false,disposed=false;
-  let filter='all',applyPending=false,appliedId=null;
+  let filter='sites',applyPending=false;
   const msg=t=>get('status').textContent=t;
   const current=()=>plan?.sites.find(s=>s.id===siteId)||plan?.sites[0];
-  const inspected=()=>results?.alternatives?.find(a=>a.id===chosenId)||results?.best||results?.alternatives?.[0];
+  const inspected=()=>results?.alternatives.find(a=>a.id===chosenId);
+  function visibleRows(){
+    const rows=results?.alternatives||[];
+    if(filter==='all')return rows;
+    if(filter==='sites'){
+      // The optimizer ranks feasible designs first, then by delivered cost.
+      const sites=new Set();
+      return rows.filter(row=>{
+        if(sites.has(row.siteId))return false;
+        sites.add(row.siteId);return true;
+      });
+    }
+    return rows.filter(row=>row.feasible===(filter==='feasible'));
+  }
+  function chooseRow(row){
+    chosenId=row?.id??null;
+    if(row)siteId=row.siteId;
+  }
+  function reveal(el){
+    el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
   function setStore(){try{localStorage.setItem(localKey,JSON.stringify(plan))}catch{/* Inputs remain available in this session. */}}
   function overlay(){
     if(!plan)return;
@@ -135,61 +171,131 @@ export function initPlannerUI(container,options={}){
   }
   function editor(){
     get('editor').hidden=!editing;
-    const btn=container.querySelector('[data-a="edit"]');btn.textContent=editing?'Close editor':'Edit network';btn.setAttribute('aria-expanded',String(editing));
+    const btn=container.querySelector('[data-a="edit"]');btn.textContent=editing?'Close editor':'Edit sites and tunnels';btn.setAttribute('aria-expanded',String(editing));
+    get('map').classList.toggle('pl-picking',editing&&mode!=='pan');
+    const prompt=get('map-prompt');
+    prompt.hidden=!editing||mode==='pan';
+    if(!prompt.hidden)prompt.querySelector('span').textContent=mode==='site'?'Click to place the hub':mode==='origin'?'Click to place the origin':'Click to add tunnel waypoints';
     if(!plan||!editing)return;
     const s=current();
-    const siteCostOpen=!!get('site-fields').querySelector('details[open]');
+    const openFolds=[...get('editor').querySelectorAll('details[data-fold][open]')].map(el=>el.dataset.fold);
     get('site-fields').innerHTML='<label class="pl-field"><span>Candidate site</span><select data-k="site-id">'+plan.sites.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===s.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>'+
-      '<label class="pl-field"><span>Site name</span><input type="text" maxlength="100" data-k="name" value="'+esc(s.name)+'"></label>'+
-      '<div class="pl-pair">'+numberInput('Longitude','lon',s.lon,'min="-180" max="180"')+numberInput('Latitude','lat',s.lat,'min="-84.9" max="84.9"')+'</div>'+
-      '<div class="pl-inline"><button type="button" data-a="pick-site" class="pl-btn '+(mode==='site'?'pl-active':'')+'">Place site on map</button><button type="button" data-a="remove-site" class="pl-link" '+(plan.sites.length<2?'disabled':'')+'>Remove site</button></div>'+
-      '<label class="pl-field"><span>Floor sizes to test (m², comma-separated)</span><input type="text" inputmode="text" data-k="areas" value="'+esc(s.areas.join(', '))+'"></label>'+
-      '<label class="pl-field"><span>Occupancy</span><select data-k="tenure"><option value="lease" '+(s.tenure==='lease'?'selected':'')+'>Lease floor space</option><option value="build" '+(s.tenure==='build'?'selected':'')+'>Buy land and build</option></select></label>'+
-      '<details class="pl-fold"><summary>Site cost and size inputs</summary>'+parameterHTML(s,SITE_PARAMETER_INFO,'site')+'</details>';
-    const siteFold=get('site-fields').querySelector('details');if(siteFold)siteFold.open=siteCostOpen;
-    get('route-fields').innerHTML='<p class="pl-hint">Enable the alternatives to compare. Choose only your alignment to replace the generated routes.</p><div class="pl-checks">'+Object.entries(routeNames).map(([k,v])=>'<label><input type="checkbox" data-route="'+k+'" '+(s.routes.includes(k)?'checked':'')+'> '+v+'</label>').join('')+'</div>'+
-      '<div class="pl-pair">'+numberInput('Origin longitude','origin-lon',plan.origin.lon)+numberInput('Origin latitude','origin-lat',plan.origin.lat)+'</div>'+
-      '<div class="pl-inline"><button type="button" class="pl-btn '+(mode==='origin'?'pl-active':'')+'" data-a="pick-origin">Place origin</button><button type="button" class="pl-btn '+(mode==='waypoint'?'pl-active':'')+'" data-a="pick-waypoint">'+(mode==='waypoint'?'Finish drawing':'Draw waypoints')+'</button></div>'+
-      '<label class="pl-field"><span>Intermediate waypoints [longitude, latitude], one per line</span><textarea data-k="waypoints" rows="3" placeholder="8.205, 47.392">'+esc(s.customPath.map(p=>p.join(', ')).join('\n'))+'</textarea></label><div class="pl-inline"><button type="button" class="pl-link" data-a="undo-point" '+(s.customPath.length?'':'disabled')+'>Remove last point</button><button type="button" class="pl-link" data-a="clear-points" '+(s.customPath.length?'':'disabled')+'>Clear waypoints</button></div>'+
-      '<p class="pl-hint">The origin and selected site are always the endpoints. Inputs are horizontal planning traces in WGS84.</p>';
+      '<label class="pl-field"><span>Floor areas to test (m², comma-separated)</span><input type="text" data-k="areas" value="'+esc(s.areas.join(', '))+'"></label>'+
+      '<label class="pl-field"><span>Site tenure</span><select data-k="tenure"><option value="lease" '+(s.tenure==='lease'?'selected':'')+'>Lease floor space</option><option value="build" '+(s.tenure==='build'?'selected':'')+'>Buy land and build</option></select></label>'+
+      '<div class="pl-inline"><button type="button" data-a="pick-site" class="pl-btn '+(mode==='site'?'pl-active':'')+'">Place site on map</button></div>'+
+      '<details class="pl-fold" data-fold="site-location"><summary>Site name and coordinates</summary><label class="pl-field"><span>Site name</span><input type="text" maxlength="100" data-k="name" value="'+esc(s.name)+'"></label>'+
+      '<div class="pl-pair">'+numberInput('Longitude','lon',s.lon,'min="-180" max="180"')+numberInput('Latitude','lat',s.lat,'min="-84.9" max="84.9"')+'</div><button type="button" data-a="remove-site" class="pl-link" '+(plan.sites.length<2?'disabled':'')+'>Remove site</button></details>'+
+      '<details class="pl-fold" data-fold="site-cost"><summary>Land, building and site constraints</summary>'+parameterHTML(s,SITE_PARAMETER_INFO,'site')+'</details>';
+    get('route-fields').innerHTML='<p class="pl-hint">Select the routes to test for this site.</p><div class="pl-checks">'+Object.entries(routeNames).map(([k,v])=>'<label><input type="checkbox" data-route="'+k+'" '+(s.routes.includes(k)?'checked':'')+'> '+v+'</label>').join('')+'</div>'+
+      '<div class="pl-inline"><button type="button" class="pl-btn '+(mode==='waypoint'?'pl-active':'')+'" data-a="pick-waypoint">'+(mode==='waypoint'?'Finish drawing':'Draw waypoints')+'</button><button type="button" class="pl-btn '+(mode==='origin'?'pl-active':'')+'" data-a="pick-origin">Place origin</button></div>'+
+      '<details class="pl-fold" data-fold="coords"><summary>Origin and waypoint coordinates</summary><div class="pl-pair">'+numberInput('Origin longitude','origin-lon',plan.origin.lon)+numberInput('Origin latitude','origin-lat',plan.origin.lat)+'</div>'+
+      '<label class="pl-field"><span>Waypoints in WGS84 (longitude, latitude per line)</span><textarea data-k="waypoints" rows="3" placeholder="8.205, 47.392">'+esc(s.customPath.map(p=>p.join(', ')).join('\n'))+'</textarea></label><div class="pl-inline"><button type="button" class="pl-link" data-a="undo-point" '+(s.customPath.length?'':'disabled')+'>Remove last point</button><button type="button" class="pl-link" data-a="clear-points" '+(s.customPath.length?'':'disabled')+'>Clear waypoints</button></div></details>';
+    for(const fold of get('editor').querySelectorAll('details[data-fold]'))fold.open=openFolds.includes(fold.dataset.fold);
     get('global-fields').innerHTML=parameterHTML(plan.parameters,PARAMETER_INFO,'global');
-    get('map').classList.toggle('pl-picking',mode!=='pan');
   }
   function summary(){
-    const best=results?.best,selected=inspected();
-    if(!results||!best){get('kpis').innerHTML='<div class="pl-empty">'+(pending?'Comparing site, route and size alternatives…':results?'No design meets the current feasibility constraints. Select an excluded row to see the reason.':'Waiting for the current demand scenario.')+'</div>';}
-    else{get('kpis').innerHTML=
-      '<div><small>Lowest feasible modeled cost</small><strong>'+price(best.totalPerEup)+' <em>CHF / EUP</em></strong><span>'+esc(best.siteName)+'</span></div>'+
-      '<div><small>Hub floor area</small><strong>'+display(best.areaM2)+' <em>m²</em></strong><span>'+display(best.requiredAreaM2)+' m² required by scenario</span></div>'+
-      '<div><small>Tunnel length</small><strong>'+Number(best.km).toFixed(1)+' <em>km</em></strong><span>'+esc(best.routeName)+'</span></div>'+
-      '<div><small>Initial investment</small><strong>'+shortCapital(best.tunnelCapex+best.hubCapex)+' <em>CHF</em></strong><span>Tunnel and selected hub</span></div>';}
-    const rows=(results?.alternatives||[]).filter(a=>filter==='all'||(filter==='feasible'?a.feasible:!a.feasible));
-    const body=get('ranking');body.innerHTML=rows.length?'<table><thead><tr><th>Site and alignment</th><th>Floor m²</th><th>CHF / EUP</th></tr></thead><tbody>'+rows.map(a=>'<tr '+(a.id===selected?.id?'class="pl-selected"':'')+'><td><button type="button" data-alt="'+esc(a.id)+'">'+esc(a.siteName)+'</button><small>'+esc(a.routeName)+(a.feasible?'':' · excluded')+'</small></td><td>'+display(a.areaM2)+'</td><td>'+price(a.totalPerEup)+'</td></tr>').join('')+'</tbody></table>':'<p class="pl-hint">'+(results?'No alternatives in this group.':'Waiting for comparison.')+'</p>';
-    get('apply-bar').innerHTML=selected?'<span>'+display(results.feasibleCount)+' feasible / '+display(results.testedCount)+' tested</span><button type="button" data-a="apply" class="pl-btn pl-primary" '+(!selected.feasible||pending||applyPending?'disabled':'')+'>'+(applyPending?'Applying…':appliedId===selected.id?'Apply again':'Apply to replay')+'</button>':'';
+    const best=results?.best,selected=inspected(),rows=visibleRows();
+    const selectedStatus=selected?.id===best?.id?'Lowest-cost feasible design':selected?.feasible?'Feasible design':'Excluded design';
+    get('design-title').textContent=selected?.siteName||(pending?'Comparing designs…':'No design selected');
+    get('design-context').textContent=selected?selectedStatus+' · '+selected.routeName:
+      results&&!best?'No design meets the current constraints. Inspect an excluded design or edit the inputs.':
+      results?'Choose a different filter to inspect a design.':'';
+    const apply=container.querySelector('[data-a="apply"]');
+    apply.disabled=!selected||selected.replayable===false||pending||applyPending;
+    container.querySelector('[data-a="run"]').disabled=pending;
+    apply.textContent=applyPending?'Opening replay…':selected&&!selected.feasible?'Replay excluded design':'Replay this design';
+    const kpis=get('kpis');kpis.hidden=!selected;
+    if(selected){
+      const a=selected;
+      kpis.innerHTML=
+        '<div><small>Delivered cost</small><strong>'+price(a.totalPerEup)+' <em>CHF / pallet</em></strong><span>Direct truck CHF '+price(a.directPerEup)+'</span></div>'+
+        '<div><small>Hub floor area</small><strong>'+display(a.areaM2)+' <em>m²</em></strong><span>'+display(a.plotM2)+' m² plot</span></div>'+
+        '<div><small>Tunnel length</small><strong>'+Number(a.km).toFixed(1)+' <em>km</em></strong><span>'+Number(a.outsideKm).toFixed(1)+' km outside corridor</span></div>'+
+        '<div><small>Initial investment</small><strong>'+shortCapital(a.totalCapex)+' <em>CHF</em></strong><span>Tunnel and hub construction</span></div>';
+    }
+    const bestBySite=filter==='sites';
+    get('table-hint').textContent=bestBySite?'Lowest-cost feasible option per site, or its least-cost excluded option.':'Select a design to see its route and costs.';
+    get('count').textContent=results?display(results.feasibleCount)+' feasible of '+display(results.testedCount)+' tested':'';
+    const body=get('ranking');
+    body.innerHTML=rows.length?'<table><thead><tr><th>Site and route</th><th>Floor m²</th><th>CHF / pallet</th></tr></thead><tbody>'+rows.map(a=>{
+      const active=a.id===selected?.id;
+      const identity=a.siteName+' · '+a.routeName+' · '+display(a.areaM2)+' m²';
+      return '<tr class="'+(active?'pl-selected':'')+'" data-row="'+esc(a.id)+'"><td><button type="button" data-alt="'+esc(a.id)+'" aria-label="'+esc(identity)+'" aria-pressed="'+active+'">'+esc(a.siteName)+'</button><small>'+esc(a.routeName)+(a.feasible?'':' · excluded')+'</small></td><td>'+display(a.areaM2)+'</td><td>'+price(a.totalPerEup)+'</td></tr>';
+    }).join('')+'</tbody></table>':'<p class="pl-hint">'+(results?'No designs match this filter.':'Loading the comparison…')+'</p>';
     const detail=get('detail');if(!selected){detail.innerHTML='';return;}
+    const breakdownOpen=!!detail.querySelector('details[open]');
     const a=selected;
-    detail.innerHTML='<details class="pl-fold pl-breakdown"><summary>Inspect '+esc(a.siteName)+' · '+esc(a.routeName)+' · '+display(a.areaM2)+' m²</summary>'+
-      '<div class="pl-facts">'+[['Hub capital',shortCapital(a.hubCapex)+' CHF'],['Hub building',shortCapital(a.buildingCapex)+' CHF'],['Land',shortCapital(a.landCapex)+' CHF'],['Equipment',shortCapital(a.equipmentCapex)+' CHF'],['Plot required',display(a.plotM2)+' m²'],['Annual rent',shortCapital(a.annualRent)+' CHF'],['Tunnel shell & disposal',shortCapital(a.shellCapex)+' CHF'],['Tunnel fit-out allowance',shortCapital(a.fitoutCapex)+' CHF'],['Connections',shortCapital(a.connectionsCapex)+' CHF'],['Tunnel capital',shortCapital(a.tunnelCapex)+' CHF'],['Annual hub cost',shortCapital(a.annualHubCost)+' CHF'],['Annual tunnel cost',shortCapital(a.annualTunnelCost)+' CHF'],['Last mile',price(a.roadPerEup)+' CHF/EUP'],['Handling',price(a.handlingPerEup)+' CHF/EUP'],['Hub space & equipment',price(a.hubPerEup)+' CHF/EUP'],['Tunnel allocation',price(a.tunnelPerEup)+' CHF/EUP'],['Direct road alternative',price(a.directPerEup)+' CHF/EUP'],['Tunnel charge ceiling',price(a.ceiling)+' CHF/EUP'],['Mean lead time',display(a.leadMinutes)+' min'],['On time',price(a.onTimePct)+'%'],['Site access connector',Number(a.connectorKm).toFixed(2)+' km'],['Outside planning corridor',Number(a.outsideKm).toFixed(1)+' km']].map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>'+
-      '<p class="pl-hint">Annual hub costs use '+display(a.annualSiteEup)+' site EUP. Shared tunnel costs use '+display(plan.parameters.annualNetworkEup)+' network EUP per year. Site lead times and delivery costs are recomputed for each alignment.</p></details>'+
-      (!a.feasible?'<p class="pl-reasons">Excluded · '+esc((a.reasons||[]).join(' · '))+'</p>':'');
+    detail.innerHTML='<details class="pl-fold pl-breakdown" '+(breakdownOpen?'open':'')+'><summary>Cost breakdown and service performance</summary>'+
+      '<div class="pl-facts">'+[['Hub capital',shortCapital(a.hubCapex)+' CHF'],['Hub building',shortCapital(a.buildingCapex)+' CHF'],['Land',shortCapital(a.landCapex)+' CHF'],['Equipment',shortCapital(a.equipmentCapex)+' CHF'],['Plot required',display(a.plotM2)+' m²'],['Annual rent',shortCapital(a.annualRent)+' CHF'],['Tunnel shell & disposal',shortCapital(a.shellCapex)+' CHF'],['Tunnel fit-out allowance',shortCapital(a.fitoutCapex)+' CHF'],['Connections',shortCapital(a.connectionsCapex)+' CHF'],['Tunnel capital',shortCapital(a.tunnelCapex)+' CHF'],['Annual hub cost',shortCapital(a.annualHubCost)+' CHF'],['Annual tunnel cost',shortCapital(a.annualTunnelCost)+' CHF'],['Last mile',price(a.roadPerEup)+' CHF/pallet'],['Handling',price(a.handlingPerEup)+' CHF/pallet'],['Hub space & equipment',price(a.hubPerEup)+' CHF/pallet'],['Tunnel allocation',price(a.tunnelPerEup)+' CHF/pallet'],['Direct road alternative',price(a.directPerEup)+' CHF/pallet'],['Tunnel charge ceiling',price(a.ceiling)+' CHF/pallet'],['Mean lead time',display(a.leadMinutes)+' min'],['On time',price(a.onTimePct)+'%'],['Hub road access',accessDescription(a.access?.hub)],['Origin road access',accessDescription(a.access?.origin)],['Maximum access gap',price(plan.parameters.maxConnectorKm)+' km'],['Outside planning corridor',Number(a.outsideKm).toFixed(1)+' km']].map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>'+
+      '<p class="pl-hint">Annual hub costs use '+display(a.annualSiteEup)+' pallets per year. Shared tunnel costs use '+display(plan.parameters.annualNetworkEup)+' network pallets per year. Site lead times and delivery costs are recomputed for each alignment.</p></details>'+
+      (!a.feasible?'<p class="pl-reasons">'+esc((a.reasons||[]).join(' · '))+'. '+(a.replayable===false?'Edit the inputs to generate delivery tours.':'This design is excluded from the recommendation. You can replay its modeled deliveries.')+'</p>':'');
   }
-  function dirty(){
-    revision++;clearTimeout(timer);results=null;chosenId=null;appliedId=null;pending=true;setStore();summary();overlay();msg('Inputs changed · recalculating…');
+  function beginRun(){
+    revision++;clearTimeout(timer);results=null;pending=true;
+    options.onRankingChange?.(null,'pending');summary();overlay();
+    msg('Generating the delivery day and routing the reference fleets…');
   }
-  function changed(){dirty();editor();timer=setTimeout(runNow,340);}
+  function failRun(reason){
+    revision++;clearTimeout(timer);pending=false;results=null;summary();
+    msg('Simulation failed · '+reason+'. Use Run full simulation to retry.');
+  }
+  function fullRun(){
+    if(options.onRerun)options.onRerun();else runNow();
+  }
+  function changed(){
+    setStore();beginRun();editor();timer=setTimeout(fullRun,340);
+  }
+  function reportReplay(row,stage){
+    if(!results||!row||inspected()?.id!==row.id)return;
+    const count=display(results.testedCount)+' designs tested. ';
+    if(stage==='pending')msg(count+'Tracing direct trucks and tunnel deliveries for '+row.siteName+'…');
+    if(stage==='ready')msg(count+'Both delivery days simulated for '+row.siteName+' using '+row.dailyEup.toLocaleString('en-CH')+' pallets per day.');
+    if(stage==='error')msg(count+'Traffic replay failed for '+row.siteName+'. Use Run full simulation to retry.');
+  }
   async function runNow(){
     if(!plan||!options.run||disposed)return;
-    clearTimeout(timer);const request=++revision;pending=true;results=null;chosenId=null;summary();msg('Calculating comparable delivery days and infrastructure costs…');
+    clearTimeout(timer);const request=++revision;pending=true;results=null;options.onRankingChange?.(null,'pending');summary();msg('Calculating comparable delivery days and infrastructure costs…');
     try{
       const data=await options.run(clone(plan));if(disposed||request!==revision)return;
-      results=data;pending=false;chosenId=data.best?.id||data.alternatives?.[0]?.id||null;
-      if(!editing&&data.best)siteId=data.best.siteId;
-      summary();overlay();msg('Compared '+display(data.testedCount)+' combinations under the current assumptions.');
+      results=data;pending=false;
+      const rows=visibleRows();
+      chooseRow(editing?rows.find(r=>r.id===chosenId&&r.siteId===siteId)||rows.find(r=>r.siteId===siteId):
+        rows.find(r=>r.id===chosenId)||rows[0]);
+      summary();overlay();msg('Compared '+display(data.testedCount)+' designs.');
+      options.onRankingChange?.(data,'ready','',inspected());
     }catch(e){
-      if(disposed||request!==revision)return;pending=false;results=null;summary();msg('Comparison unavailable · '+(e?.message||e));
+      if(disposed||request!==revision)return;pending=false;results=null;options.onRankingChange?.(null,'error',e?.message);summary();msg('Comparison unavailable · '+(e?.message||e));
     }
   }
   function render(){editor();summary();overlay();}
+  function openEditor(open){
+    editing=open;mode='pan';editor();overlay();
+    if(editing){reveal(get('editor'));get('site-fields').querySelector('select')?.focus({preventScroll:true});}
+    else{const toggle=container.querySelector('[data-a="edit"]');reveal(toggle);toggle.focus({preventScroll:true});}
+  }
+  function selectDesign(id,{edit=false}={}){
+    const row=results?.alternatives.find(r=>r.id===id);
+    if(!row)return false;
+    if(!visibleRows().some(r=>r.id===id)){filter='all';get('rank-filter').value=filter;}
+    mode='pan';chooseRow(row);render();
+    if(edit)openEditor(true);
+    return true;
+  }
+
+  function addSiteAt([lon,lat]){
+    if(!plan||!base||!Number.isFinite(lon)||!Number.isFinite(lat))throw new Error('The planning map is still loading.');
+    if(plan.sites.length>=24)throw new Error('The plan already has 24 sites. Remove a site in Designs to test a new location.');
+    const distance=site=>Math.hypot((lon-site.lon)*75.33,(lat-site.lat)*111.17);
+    const nearest=base.sites.reduce((a,b)=>distance(a)<distance(b)?a:b);
+    const site={...clone(nearest),id:'site-'+crypto.randomUUID().slice(0,8),lon,lat,customPath:[]};
+    let number=1;
+    while(plan.sites.some(s=>s.name==='Map site '+number))number++;
+    site.name='Map site '+number;
+    plan.sites.push(site);siteId=site.id;mode='pan';chosenId=null;
+    changed();
+    return {id:site.id,name:site.name,assumptionsFrom:nearest.name};
+  }
+
   function setContext(value){
     if(!value?.hubs?.length||!value.origin)return;
     context=value;
@@ -201,7 +307,12 @@ export function initPlannerUI(container,options={}){
   }
   container.addEventListener('change',async e=>{
     const el=e.target;
-    if(el===get('rank-filter')){filter=el.value;summary();return;}
+    if(el===get('rank-filter')){
+      const before=chosenId;
+      filter=el.value;const rows=visibleRows();chooseRow(rows.find(r=>r.id===chosenId)||rows[0]);mode='pan';render();
+      if(chosenId&&chosenId!==before)options.onInspect?.(inspected());
+      return;
+    }
     if(el===get('file')){
       try{const f=el.files?.[0];if(!f)return;if(f.size>300000)throw new Error('Plan file exceeds 300 kB.');plan=safeLoad(base,JSON.parse(await f.text()));siteId=plan.sites[0].id;mode='pan';changed();}
       catch(err){msg('Import failed · '+err.message);}finally{el.value='';}return;
@@ -210,7 +321,11 @@ export function initPlannerUI(container,options={}){
     const s=current(),k=el.dataset.k;
     if(el.dataset.route){const r=el.dataset.route;if(el.checked){if(!s.routes.includes(r))s.routes.push(r)}else s.routes=s.routes.filter(x=>x!==r);changed();return;}
     if(!k)return;
-    if(k==='site-id'){siteId=el.value;mode='pan';chosenId=results?.alternatives?.find(a=>a.siteId===siteId)?.id;render();return;}
+    if(k==='site-id'){
+      siteId=el.value;mode='pan';chooseRow(visibleRows().find(a=>a.siteId===siteId));render();
+      if(inspected())options.onInspect?.(inspected());
+      return;
+    }
     try{
       if(k==='name'){const name=el.value.trim();if(!name)throw new Error('Enter a site name.');s.name=name;}
       else if(k==='areas'){const a=[...new Set(el.value.split(',').map(x=>Number(x.trim())))];if(a.length>14||a.some(v=>!Number.isFinite(v)||v<=0))throw new Error('Enter 1–14 positive areas in m².');s.areas=a.sort((a,b)=>a-b);}
@@ -228,22 +343,31 @@ export function initPlannerUI(container,options={}){
     }catch(err){el.setCustomValidity(err.message);el.reportValidity();el.setCustomValidity('');msg(err.message);}
   });
   container.addEventListener('click',async e=>{
-    const button=e.target.closest('button');if(!button)return;
+    const button=e.target.closest('button'),row=e.target.closest('tr[data-row]');
+    if(row){
+      if(!selectDesign(row.dataset.row))return;
+      options.onInspect?.(inspected());
+      if(button) get('ranking').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+      return;
+    }
+    if(!button)return;
     const a=button.dataset.a;
-    if(button.dataset.alt){chosenId=button.dataset.alt;siteId=inspected()?.siteId||siteId;render();return;}
     if(a==='zoom-in'){map.zoomIn();return;}if(a==='zoom-out'){map.zoomOut();return;}if(a==='fit'){map.fit();return;}
-    if(a==='edit'){editing=!editing;mode='pan';editor();overlay();return;}
+    if(a==='edit'||a==='finish-edit'){
+      openEditor(a==='edit'&&!editing);return;
+    }
+    if(a==='finish-pick'){mode='pan';editor();reveal(get('editor'));return;}
     if(!plan)return;
-    if(a==='run'){runNow();return;}
+    if(a==='run'){fullRun();return;}
     if(a==='apply'){
-      const selected=inspected();if(!selected?.feasible||pending)return;
+      const selected=inspected();if(!selected||selected.replayable===false||pending||applyPending)return;
       applyPending=true;summary();
-      try{await options.applyWinner?.(clone(selected),clone(plan),results);appliedId=selected.id;msg('Applied '+selected.siteName+' · '+selected.routeName+' to the operational replay.');}
+      try{await options.applyWinner?.(clone(selected),clone(plan),results);msg('Applied '+selected.siteName+' · '+selected.routeName+' to the operational replay.');}
       catch(error){msg('Could not apply design · '+error.message);}finally{applyPending=false;summary();}return;
     }
     if(a==='pick-site'||a==='pick-origin'||a==='pick-waypoint'){
       const m=a==='pick-site'?'site':a==='pick-origin'?'origin':'waypoint';mode=mode===m?'pan':m;editor();
-      if(mode!=='pan'){msg('Click the regional map to '+(m==='waypoint'?'append a waypoint.':m==='site'?'place the site.':'place the origin.'));get('map').scrollIntoView({block:'nearest',behavior:'smooth'});}return;
+      if(mode!=='pan'){msg('Click the regional map to '+(m==='waypoint'?'append a waypoint.':m==='site'?'place the site.':'place the origin.'));reveal(get('map'));}return;
     }
     if(a==='undo-point'||a==='clear-points'){a==='undo-point'?current().customPath.pop():current().customPath=[];changed();return;}
     if(a==='generate-sites'){
@@ -259,16 +383,19 @@ export function initPlannerUI(container,options={}){
     }
     if(a==='add-site'){
       if(plan.sites.length>=24){msg('A plan supports 24 alternative sites.');return;}
-      const s=clone(current());s.id='site-'+crypto.randomUUID().slice(0,8);s.name='Additional site '+(plan.sites.length+1);s.customPath=[];plan.sites.push(s);siteId=s.id;mode='site';changed();msg('New site added · choose its map location.');return;
+      const s=clone(current());s.id='site-'+crypto.randomUUID().slice(0,8);s.name='Additional site '+(plan.sites.length+1);s.customPath=[];plan.sites.push(s);siteId=s.id;mode='site';changed();reveal(get('map'));msg('New site added · choose its map location.');return;
     }
     if(a==='remove-site'&&plan.sites.length>1){plan.sites=plan.sites.filter(s=>s.id!==siteId);siteId=plan.sites[0].id;mode='pan';changed();return;}
     if(a==='reset'){if(!window.confirm('Replace the saved network design with the original three sites and default costs?'))return;plan=clone(base);siteId=plan.sites[0].id;mode='pan';changed();return;}
     if(a==='import'){get('file').click();return;}
     if(a==='export-results'){
       if(!results?.alternatives?.length){msg('Run a comparison before exporting results.');return;}
-      const fields=['siteName','lon','lat','routeName','km','outsideKm','areaM2','requiredAreaM2','plotM2','feasible','reasons','totalPerEup','directPerEup','ceiling','annualNetworkEup','annualSiteEup','tunnelCapex','hubCapex','shellCapex','fitoutCapex','connectionsCapex','buildingCapex','landCapex','equipmentCapex','annualRent','annualHubCost','annualTunnelCost','onTimePct','leadMinutes','connectorKm'];
+      const fields=['siteName','lon','lat','routeName','km','outsideKm','areaM2','requiredAreaM2','plotM2','feasible','reasons','totalPerEup','directPerEup','ceiling','annualNetworkEup','annualSiteEup','tunnelCapex','hubCapex','shellCapex','fitoutCapex','connectionsCapex','buildingCapex','landCapex','equipmentCapex','annualRent','annualHubCost','annualTunnelCost','onTimePct','leadMinutes','connectorKm','hubAccessType','originAccessType','originConnectorKm','accessLimitKm'];
       const csv=v=>'"'+String(Array.isArray(v)?v.join(' | '):v??'').replaceAll('"','""')+'"';
-      const content=[fields,...results.alternatives.map(r=>fields.map(f=>r[f]))].map(row=>row.map(csv).join(',')).join('\r\n');
+      const content=[fields,...results.alternatives.map(r=>{
+        const withAccess={...r,hubAccessType:r.access?.hub?.kind,originAccessType:r.access?.origin?.kind,originConnectorKm:r.access?.origin?.connectorKm,accessLimitKm:plan.parameters.maxConnectorKm};
+        return fields.map(f=>withAccess[f]);
+      })].map(row=>row.map(csv).join(',')).join('\r\n');
       const url=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='zurich-site-tunnel-comparison.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
     }
     if(a==='export'){
@@ -280,5 +407,5 @@ export function initPlannerUI(container,options={}){
     '<p>Floor demand, throughput, financing, fit-out, land, upkeep, handling, endpoints and the cost multiplier outside planning areas are editable assumptions. The result ranks only the tested designs. Surveying, geology, groundwater, title, loading bays, detailed shaft geometry and permits require site-specific assessment. <a href="https://www.cst.ch/en/status/" target="_blank" rel="noreferrer">CST project status</a>.</p>';
   fetch('/data/planning-corridors.json').then(r=>r.ok?r.json():null).then(geo=>{if(geo&&!disposed)map.setRegions(geo)}).catch(()=>{});
   if(options.hubs&&options.origin)setContext(options);
-  return {setContext,refresh:runNow,getConfig:()=>plan?clone(plan):null,dispose(){disposed=true;clearTimeout(timer);map.dispose()}};
+  return {setContext,selectDesign,addSiteAt,beginRun,failRun,reportReplay,refresh:runNow,getConfig:()=>plan?clone(plan):null,dispose(){disposed=true;clearTimeout(timer);map.dispose()}};
 }

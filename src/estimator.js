@@ -17,12 +17,12 @@ async function jsonFile(name){
   return r.json();
 }
 
-export function createEstimatorUI({getScene,apply,inspect,notify}){
+export function createEstimatorUI({getScene,apply,inspect,notify,onSideChange}){
   let data=null,context=null,rankingFn=null,result=null,state={period:'am',chain:'all',eligibleShare:15},geo=null,district='all',selectedStore=null;
   const settings=key=>state[key];
   function setSide(value){
     $('places-panel').hidden=value!=='places';$('fleet-rows').hidden=value!=='fleet';$('trains-panel').hidden=value!=='trains';
-    document.querySelectorAll('[data-side]').forEach(n=>{n.classList.toggle('active',n.dataset.side===value);n.setAttribute('aria-pressed',String(n.dataset.side===value));});
+    onSideChange?.(value);
   }
   function ranked(){return data&&rankingFn?rankingFn(data,settings('period')):[]}
   function drawCorridors(){
@@ -90,7 +90,6 @@ export function createEstimatorUI({getScene,apply,inspect,notify}){
   $('retailer-filter').onchange=e=>apply({chain:e.target.value});
   $('eligible-share').onchange=e=>apply({eligibleShare:Number(e.target.value)});
   document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{state={...state,period:b.dataset.period};drawCorridors();getScene()?.setCongestionData?.(data,b.dataset.period);apply({period:b.dataset.period});});
-  document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>setSide(b.dataset.side));
   $('download-stores').onclick=()=>{
     const d=result?.demandEstimate;if(!d){notify('Store estimates are loading');return;}
     exportCSV('zurich-store-demand-'+state.chain+'.csv',['OSM id','Store','Banner group','District','Quarter','Longitude','Latitude','Allocated residents (model)','POIs within 500 m','Gross modeled EUP/day','Eligible share %','Low eligible EUP/day','Base eligible EUP/day','High eligible EUP/day','Demand scale %','Assumed deliveries/store/day','Routed EUP on selected seed','Demand seed'],d.stores.map(s=>[s.id,s.name,s.chain,s.district,s.quarter,s.lon,s.lat,s.residentsAllocated,s.nearbyPoiCount,s.gross,state.eligibleShare,s.low,s.eligible,s.high,state.demand,state.deliveriesPerDay||1,result.orders.find(o=>o.id===s.id)?.pallets||0,state.seed]));notify('Store estimates exported');

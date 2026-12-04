@@ -355,7 +355,7 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
   let lastCamera='',prevT=-1,lastMode='',lastResult=null,elapsed=0;
   function render(ms){
     if(killed)return;raf=requestAnimationFrame(render);
-    if(document.hidden)return;
+    if(document.hidden||element.clientWidth===0||element.clientHeight===0)return;
     const changed=t!==prevT||mode!==lastMode||current!==lastResult;
     const redrawTransport=ambientDirty;
     if(mode==='tunnel'){

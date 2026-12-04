@@ -1,8 +1,8 @@
-# Zürich transport estimator
+# Zürich freight planner
 
 Compare the cost, service and street traffic implications of serving Zürich supermarkets by direct truck or via a proposed Cargo sous terrain hub. The Three.js map replays the simulated deliveries alongside historical road counts and Swiss passenger train records. The editable Blender fleet is in [tools/Zurich freight fleet.blend](tools/Zurich%20freight%20fleet.blend).
 
-![Zürich passenger rail replay at 08:00, with 29 trains inside the city](docs/rail-replay.png)
+![Annual operator result, chosen tunnel and modeled road traffic for Zürich Zentrum](docs/overview.jpg)
 
 ## Run
 
@@ -18,10 +18,12 @@ Open the local address printed by Vite. Append `/?view=rail#network` to open the
 
 ## Run an experiment
 
-1. Select a retailer, eligible freight share and traffic period. Use **Scenario settings** to change receiving frequency, format mix, fleet capacity, costs, speeds, transfer times, working hours and demand seed. Each hub and its direct-road comparator serve the same orders.
-2. In **Network planner**, edit a site, add candidate sites inside the planning areas, move the origin or replace a tunnel by clicking its waypoints. Change floor areas, land price, tenure, building cost, fit-out, shared annual throughput and service constraints. The planner compares the feasible combinations by CHF per delivered Euro-pallet (EUP). Its regional map previews each design.
-3. Choose **Apply to replay**. The city map, freight fleet, travel times and headline cost switch to the selected design together. Its label identifies the active site, alignment and area. The reference scenario uses a user-entered tunnel tariff. Applying a design uses annualized infrastructure cost per pallet. Edits to operating settings recalculate the reference day and infrastructure ranking. Export design inputs as JSON or download the cost, demand and corridor tables as CSV.
-4. In **Network replay**, scrub the Zürich clock or press play. **Passenger rail** shows the municipal count, with cluster sizes where symbols overlap. Select a train to inspect its service, operator and stop-time basis. The historical traffic and passenger records provide the surroundings for the freight scenario.
+1. On **Overview**, choose a hub or use **Place a hub on map** to price a new location. New sites start with land and building assumptions from the nearest reference site. Change retailer or scenario settings to price a different delivery day. The **customer price** is the full door-to-door charge per pallet. By default it equals the modeled direct-truck cost, rounded to cents.
+2. Read the annual site result. Revenue equals customer price × annual site pallets. Profit deducts last-mile vehicles, handling, hub costs and this volume’s share of annualized tunnel costs. Price edits hold demand fixed. Expand **Cost breakdown** to see the shared network throughput assumption. **Demand and traffic data** contains the retailer estimates, observed corridor times and exports.
+3. Open **See traffic comparison**. The two maps replay the same seed, orders and clock under direct trucking and tunnel delivery. Inspect end-to-end and municipal freight vehicle-km, modeled freight congestion minutes, trip counts and an example store delivery. Both maps use the same observed background traffic. **Explore city in 3D** opens the street, train and delivery views.
+4. Use **Edit this location** or **Designs** to move a hub, redraw a tunnel, change floor areas, buy or lease land, or edit throughput and capital assumptions. Inspect the selected row’s costs and click **Replay this design**. You can export inputs and results. Edits rerun the delivery day, compare every site, alignment and floor-area combination, and trace both fleets for your selection. **Run full simulation** repeats this pipeline with the current inputs and seed. The planner recommends the cheapest feasible combination. Use **Replay excluded design** to inspect a testable option that fails a planning constraint.
+
+![Matched delivery scenarios on the regional road map at 08:00](docs/traffic-comparison.jpg)
 
 At **08:00**, the replay reconstructs **29 passenger trains inside Zürich and 16 on its approaches**. All 45 use recorded stop timing. Three are dwelling at Zürich HB. At 03:00 the archive yields zero active services in the mapped extent. The extract contains 2,226 journey IDs and 51 service labels across SBB, SZU, SOB and Thurbo. Both day boundaries were checked at one-minute intervals. [Swiss operating records and field definitions](https://opentransportdata.swiss/en/cookbook/historic-and-statistics-cookbook/actual-data/)
 
@@ -30,6 +32,8 @@ At **08:00**, the replay reconstructs **29 passenger trains inside Zürich and 1
 The search tested 18 combinations. Zürich Zentrum with a 900 m² hub and 39.0 km corridor-weighted tunnel was the least expensive feasible design in that set. At 62% site coverage the implied plot is about 1,452 m². Estimated infrastructure capital was CHF 1.773 billion, including CHF 5.11 million for the hub. At the assumed two million shared network EUP per year, the all-in delivery cost was **CHF 76.01/EUP**, versus **CHF 44.03/EUP by direct truck**. Changing shared throughput to one million EUP/year switched the preferred location to Urdorf. The model applies earlier engineering benchmarks to a hypothetical alignment. See the site-access, groundwater, loading-space and comparator critique in [the planning review](PLANNING_REVIEW.md). [Federal planning sheet](https://www.bav.admin.ch/dam/de/sd-web/6P5sfEsZmPWQ/ob-1-1-zuerich-limmattal.pdf) · [Tunnel engineering benchmark, p. 141](https://www.bav.admin.ch/dam/de/sd-web/te93mlK6cnaI/sug-erlaeuterungsbericht-cst.pdf#page=141)
 
 Retailer rankings depend on the measure. A 2024 Swiss household sample counted 800 Migros and 566 Coop receipts and reported overrepresentation of Migros. This dataset does not establish Zürich customer footfall. [Receipt study, table 3](https://www.ernaehrungsatlas.ch/en/_files/ugd/d0b047_04d2cd40241345bcaff6fed4d919064a.pdf#page=15)
+
+At the default reference price of CHF 44.03/pallet and 83,850 modeled site pallets/year, Zentrum earns about CHF 3.69 million revenue and incurs CHF 6.37 million annual cost including its share of infrastructure. The indicated loss is CHF 2.68 million/year before tax. The same 279.5 pallets require about 2,493 motor-vehicle km/day by direct truck and 806 via the hub. Inside the municipal boundary the corresponding distances are 527 and 806 km. More local delivery tours can accompany fewer regional truck km. These figures apply to the modeled freight, and the price is an assumption.
 
 Coop has the most mapped supermarkets here, 60 across its included banners versus 34 for Migros. With the default inputs, estimated eligible demand is about 105 EUP/day for Coop and 56 for Migros. Receipt frequency, store format mix and take-up drive those figures. Retailer manifests, customer visits and freight contract rates would allow empirical validation. Coop’s existing Hardfeld rail-and-truck distribution is a material comparator for a pilot. [Basel freight study, pp. 45–46](https://media.bs.ch/original_file/ae2ad92a743f124bae0e8af462342a304ce745a8/staedtisches-gueterverkehrskonzept-basel-stadt.pdf#page=46) · [Coop annual report](https://report.coop.ch/en/milestones-2025/)
 

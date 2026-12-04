@@ -1,27 +1,59 @@
 import {loadData,runScenario} from './engine.js';
-let dataPromise, infrastructurePromise, corridorsPromise;
+let dataPromise, infrastructurePromise, corridorsPromise, boundaryPromise, accessPromise;
+
+async function readPlanningData(name) {
+  const base = new URL(import.meta.env?.BASE_URL || '/', self.location.origin);
+  const response = await fetch(new URL('data/' + name, base));
+  if (!response.ok) throw new Error('Planning data is unavailable: ' + name);
+  if(!name.endsWith('.gz'))return response.json();
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  if(bytes[0]!==31||bytes[1]!==139)return JSON.parse(new TextDecoder().decode(bytes));
+  const decoded=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(decoded).json();
+}
+
+async function accessData() {
+  if(!accessPromise){
+    accessPromise=Promise.all([
+      readPlanningData('access-network.gz').catch(()=>null),
+      readPlanningData('regional-road.json').catch(()=>null),
+    ]).then(([accessNetwork,regionalRoad])=>({accessNetwork,regionalRoad}));
+  }
+  return accessPromise;
+}
+
+function cityBoundary() {
+  if(!boundaryPromise)boundaryPromise=readPlanningData('rail.json').then(d=>d.boundary)
+    .catch(error=>{boundaryPromise=null;throw error;});
+  return boundaryPromise;
+}
 async function plannerTools(){
   if(!infrastructurePromise){
     const modules=import.meta.glob('./infrastructure.js');
     if(!modules['./infrastructure.js'])throw new Error('The infrastructure module is unavailable.');
     infrastructurePromise=modules['./infrastructure.js']();
   }
-  if(!corridorsPromise)corridorsPromise=fetch('/data/planning-corridors.json').then(r=>{
-    if(!r.ok)throw new Error('Federal planning geometry is unavailable.');
-    return r.json();
-  });
+  if(!corridorsPromise)corridorsPromise=readPlanningData('planning-corridors.json')
+    .catch(error=>{corridorsPromise=null;throw error;});
   return Promise.all([infrastructurePromise,corridorsPromise]);
 }
 self.onmessage=async ({data:message})=>{
-  const planning=message.kind==='optimize'||message.kind==='applyPlan';
+  const planning=['optimize','applyPlan','designImpact'].includes(message.kind);
   try {
     if(!dataPromise)dataPromise=loadData();
     const data=await dataPromise;
     if(planning){
-      const [planner,corridors]=await plannerTools();
-      const value=message.kind==='optimize'
-        ?await planner.optimizeInfrastructure(data,message.scenario,message.plan,corridors)
-        :await planner.planOperations(data,message.scenario,message.winner);
+      const [[planner,corridors],access]=await Promise.all([plannerTools(),accessData()]);
+      const planningData={...data,...access};
+      let value;
+      if(message.kind==='designImpact'){
+        const boundary=await cityBoundary();
+        value=planner.designImpact(planningData,message.scenario,message.winner,boundary,message.exploratory===true);
+      }else if(message.kind==='optimize'){
+        value=planner.optimizeInfrastructure(planningData,message.scenario,message.plan,corridors);
+      }else{
+        value=planner.planOperations(planningData,message.scenario,message.winner);
+      }
       self.postMessage({kind:'plannerResult',plannerRequest:message.plannerRequest,value});
       return;
     }

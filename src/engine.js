@@ -76,30 +76,50 @@ function makeOrders(data,s,estimate=estimateDemand(data,s)) {
 // Matrix includes actual directed shortest OSM street paths. The extra off-road
 // connection is the short gap between a shop and its snapped street node.
 function distance(data,a,b,bike=false) {
-  const connectorKm=(a.accessKm||0)+(b.accessKm||0);
+  const mode = bike ? 1 : 0;
+  const connectorKm = (a.accessLegs?.[mode].outboundKm || 0) + (b.accessLegs?.[mode].inboundKm || 0);
   if(a.index===b.index) return connectorKm;
-  const m=bike?1:0, net=data.distances;
-  return (net.meters[m][a.index][b.index]+net.snapMeters[m][a.index]+net.snapMeters[m][b.index])/1000+connectorKm;
+  const net=data.distances;
+  return (net.meters[mode][a.index][b.index]+net.snapMeters[mode][a.index]+net.snapMeters[mode][b.index])/1000+connectorKm;
+}
+
+// Mapped flags describe the incoming edge at each point. The two access links
+// joining a marker to the first or last road node remain explicitly estimated.
+function approachShape(points, mapped) {
+  return {points, mapped:points.map((_,i)=>mapped && i>1 && i<points.length-1)};
 }
 
 function pathBetween(data,a,b,bike=false) {
-  if(a.index===b.index) return [coord(a),coord(b)];
-  const geo=data.geometry, format=bike?1:0;
-  const [tree,terminal]=geo.trees[format][a.index];
-  const trail=[];
-  for(let n=terminal[b.index];n>0;n=tree[n][0]) trail.push(geo.segments[tree[n][1]]);
-  const path=a.accessPoint?[coord(a),a.accessPoint]:[coord(a)];
-  for(let k=trail.length-1;k>=0;k--) {
-    const encoded=trail[k];
-    for(let j=0;j<encoded.length;j+=2) {
-      const p=[8.3+encoded[j]/1e5,47.2+encoded[j+1]/1e5];
-      const last=path[path.length-1];
-      if(Math.abs(last[0]-p[0])+Math.abs(last[1]-p[1])>1e-7)path.push(p);
+  const geo = data.geometry, mode = bike ? 1 : 0;
+  const outbound = a.accessLegs?.[mode], inbound = b.accessLegs?.[mode];
+  const points = [], mapped = [];
+  function append(point,isMapped) {
+    const last=points.at(-1);
+    if(last && Math.abs(last[0]-point[0])+Math.abs(last[1]-point[1])<1e-9)return;
+    points.push(point);mapped.push(isMapped);
+  }
+  function approach(line,kind) {
+    const shape=approachShape(line,kind==='regional-road');
+    shape.points.forEach((point,i)=>append(point,shape.mapped[i]));
+  }
+  append(coord(a),false);
+  if(outbound)approach(outbound.outbound,outbound.kind);
+  if(a.index!==b.index) {
+    const [tree,terminal]=geo.trees[mode][a.index];
+    const trail=[];
+    for(let n=terminal[b.index];n>0;n=tree[n][0]) trail.push(geo.segments[tree[n][1]]);
+    let enteredStreet=false;
+    for(let k=trail.length-1;k>=0;k--) {
+      const segment=trail[k];
+      for(let j=0;j<segment.length;j+=2) {
+        append([8.3+segment[j]/1e5,47.2+segment[j+1]/1e5],enteredStreet);
+        enteredStreet=true;
+      }
     }
   }
-  if(b.accessPoint)path.push(b.accessPoint);
-  path.push(coord(b));
-  return path;
+  if(inbound)approach(inbound.inbound,inbound.kind);
+  append(coord(b),false);
+  return {points,mapped};
 }
 
 function roadMinutes(km,profile,traffic,bike=false) {
@@ -166,13 +186,15 @@ function computeTrip(data,depot,stops,type,depart,s,direct,profile) {
   const legs=[], deliveries=[];
   let from=depot;
   const roadStart=now;
-  const trunkKm=depot.trunkKm??WESTERN_ROAD_KM;
-  const trunkTime=direct?trunkKm/s.trunkSpeed*60*(1+.3*(s.traffic-1)):0;
-  if(direct) {now+=trunkTime;km+=trunkKm;}
+  const outboundKm=direct?(depot.trunk?.outboundKm??WESTERN_ROAD_KM):0;
+  const inboundKm=direct?(depot.trunk?.inboundKm??WESTERN_ROAD_KM):0;
+  const trunkMinutePerKm=60/s.trunkSpeed*(1+.3*(s.traffic-1));
+  const outboundMinutes=outboundKm*trunkMinutePerKm, inboundMinutes=inboundKm*trunkMinutePerKm;
+  now+=outboundMinutes;km+=outboundKm;
   for(const stop of stops) {
     const length=distance(data,from,stop,bike);
     const travel=movingMinutes(from,stop,length);
-    legs.push({from,to:stop,begin:now,arrive:now+travel});
+    legs.push({from,to:stop,km:length,begin:now,arrive:now+travel});
     km+=length;
     now=Math.max(now+travel,stop.open)+profile.stop+stop.pallets*1.1;
     deliveries.push({id:stop.id,name:stop.name,brand:stop.brand,pallets:stop.pallets,
@@ -182,10 +204,10 @@ function computeTrip(data,depot,stops,type,depart,s,direct,profile) {
   }
   const length=distance(data,from,depot,bike);
   const travel=movingMinutes(from,depot,length);
-  legs.push({from,to:depot,begin:now,arrive:now+travel});
-  now+=travel+trunkTime;km+=length+(direct?trunkKm:0);
+  legs.push({from,to:depot,km:length,begin:now,arrive:now+travel});
+  now+=travel+inboundMinutes;km+=length+inboundKm;
   const hourly=profile.hourRate+profile.labor*(s.wage-1);
-  return {km,delayMinutes,matchedKm,startMinute:depart,roadStart,endMinute:now,pallets:stops.reduce((v,o)=>v+o.pallets,0),
+  return {km,delayMinutes,matchedKm,direct,outboundKm,inboundKm,outboundMinutes,inboundMinutes,startMinute:depart,roadStart,endMinute:now,pallets:stops.reduce((v,o)=>v+o.pallets,0),
     cost:km*profile.kmRate+(now-depart)/60*hourly,legs,deliveries};
 }
 
@@ -194,26 +216,35 @@ function physicalLength(a,b) {
 }
 
 function animateTrip(data,trip,type,hub,id,vehicleId) {
-  const path=[];
-  const timeline=[];
-  const mark=(minute,p)=>timeline.push({minute,lon:p[0],lat:p[1]});
-  mark(trip.startMinute,coord(hub));
-  for(const leg of trip.legs) {
-    const shape=pathBetween(data,leg.from,leg.to,type==='bike');
-    mark(leg.begin,shape[0]);
-    const cumulative=[0];
-    for(let i=1;i<shape.length;i++)cumulative.push(cumulative[i-1]+physicalLength(shape[i-1],shape[i]));
-    const total=cumulative.at(-1);
+  const path=[], timeline=[], distanceSpans=[];
+  const origin=coord(hub.directOrigin||data.origin||ORIGIN), gateway=coord(hub);
+  const mark=(minute,point,mappedRoad=false)=>timeline.push({minute,lon:point[0],lat:point[1],mappedRoad});
+  const trunk=hub.trunk;
+  const same=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+  const mappedTrunk=trunk?.kind==='regional-road'||(trunk?.kind==='reference'&&trunk.outbound.length>2);
+  function trace(line,begin,end,km){
+    const shape=line.points;
+    const distances=[0];
+    for(let i=1;i<shape.length;i++)distances.push(distances[i-1]+physicalLength(shape[i-1],shape[i]));
+    const total=distances.at(-1);
+    if(!path.length||!same(path.at(-1),shape[0]))path.push(shape[0]);
+    const start=path.length-1;
     for(let i=0;i<shape.length;i++) {
-      const fraction=total?cumulative[i]/total:0;
-      mark(leg.begin+(leg.arrive-leg.begin)*fraction,shape[i]);
-      const last=path.at(-1);
-      if(!last||last[0]!==shape[i][0]||last[1]!==shape[i][1])path.push(shape[i]);
+      const fraction=total?distances[i]/total:0;
+      mark(begin+(end-begin)*fraction,shape[i],line.mapped[i]);
+      if(!same(path.at(-1),shape[i]))path.push(shape[i]);
     }
+    distanceSpans.push({start,end:path.length-1,km});
   }
-  mark(trip.endMinute,coord(hub));
-  return {id,type,vehicleId,path,timeline,stops:trip.deliveries,pallets:trip.pallets,km:trip.km,
-    startMinute:trip.startMinute,endMinute:trip.endMinute};
+  mark(trip.startMinute,trip.direct?origin:gateway);
+  if(trip.direct)trace(approachShape(trunk?.outbound||[origin,gateway],mappedTrunk),trip.roadStart,trip.roadStart+trip.outboundMinutes,trip.outboundKm);
+  for(const leg of trip.legs)trace(pathBetween(data,leg.from,leg.to,type==='bike'),leg.begin,leg.arrive,leg.km);
+  if(trip.direct)trace(approachShape(trunk?.inbound||[gateway,origin],mappedTrunk),trip.endMinute-trip.inboundMinutes,trip.endMinute,trip.inboundKm);
+  mark(trip.endMinute,trip.direct?origin:gateway);
+  return {id,type,vehicleId,path,timeline,distanceSpans,stops:trip.deliveries,pallets:trip.pallets,km:trip.km,
+    startMinute:trip.startMinute,endMinute:trip.endMinute,delayMinutes:trip.delayMinutes,matchedKm:trip.matchedKm,
+    drivingMinutes:trip.legs.reduce((sum,leg)=>sum+leg.arrive-leg.begin,trip.outboundMinutes+trip.inboundMinutes),
+    approachGeometry:trip.direct?(mappedTrunk?'mapped-driving-route':'estimated-connector'):null};
 }
 
 function makeShuttle(hub,wave,pallets,profile,transferMinutes) {

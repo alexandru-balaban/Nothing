@@ -2,6 +2,8 @@
  * CHF ex VAT; metric geometry on a 300 m grid, with no geotechnical feasibility claim.
  */
 import {preparePlanningDay,evaluatePlanningDay} from './engine.js';
+import {compareRoadImpact} from './design-impact.js';
+import {MinHeap, routedAccess} from './regional-access.js';
 
 const CST='CST planning report v6 (19 December 2023), §13.1 p.141, earlier design.';
 const CST_URL='https://www.bav.admin.ch/dam/de/sd-web/te93mlK6cnaI/sug-erlaeuterungsbericht-cst.pdf#page=141';
@@ -85,11 +87,6 @@ function outsideDistance(path,grid){
     }
   }return out;
 }
-class MinHeap{
-  constructor(){this.items=[];}
-  push(v){let i=this.items.length;this.items.push(v);while(i>0){const p=(i-1)>>1;if(this.items[p][0]<=v[0])break;this.items[i]=this.items[p];i=p;}this.items[i]=v;}
-  pop(){const a=this.items,root=a[0],last=a.pop();if(!a.length)return root;let i=0;for(;;){let j=i*2+1;if(j>=a.length)break;if(j+1<a.length&&a[j+1][0]<a[j][0])j++;if(a[j][0]>=last[0])break;a[i]=a[j];i=j;}a[i]=last;return root;}
-}
 const neighborOffsets=[];
 for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){
   if(Math.max(Math.abs(dx),Math.abs(dy))===1||Math.abs(dx*dy)===2)neighborOffsets.push([dx,dy,Math.hypot(dx,dy)]);
@@ -137,18 +134,43 @@ function closestAccess(data,position){
   }
   return {anchor:best,connectorKm:bestKm};
 }
-function directGateway(data,origin){
-  const baseGateway=data.hubs.find(h=>h.id==='urdorf');
-  const calibratedDetour=39/km(pair(data.origin),pair(baseGateway));
-  const isDefault=km(pair(origin),pair(data.origin))<.001;
-  const {anchor,connectorKm}=closestAccess(data,pair(origin));
-  if(isDefault)return {...baseGateway,trunkKm:39};
-  // Travel to a cached connection; the out-of-network road approach is a proxy.
-  return {...anchor,trunkKm:connectorKm*calibratedDetour};
+function facilityAccess(data, position, origin = false) {
+  const defaultOrigin = origin && km(position, pair(data.origin)) < 1e-8;
+  const access = closestAccess(data, position);
+  const anchor = defaultOrigin ? data.hubs.find(h => h.id === 'urdorf') : access.anchor;
+  const endpoint = pair(anchor);
+  if (defaultOrigin) {
+    const archive = data.regionalRoad;
+    return {anchor, motor: {
+      kind:'reference', connectorKm:archive?.originSnapKm ?? 0.01466725,
+      roadKm:archive ? (archive.outbound.mappedKm + archive.inbound.mappedKm) / 2 : null,
+      outboundKm:39, inboundKm:39, outbound:archive?.outbound.path || [position,endpoint],
+      inbound:archive?.inbound.path || [endpoint,position],
+    }};
+  }
+  if (access.connectorKm < 1e-8) {
+    return {anchor, motor: {kind:'reference', connectorKm:data.distances.snapMeters[0][anchor.index] / 1000,
+      roadKm:0, outboundKm:0, inboundKm:0, outbound:[position,endpoint], inbound:[endpoint,position]}};
+  }
+  const detour = origin ? 39 / km(pair(data.origin), pair(data.hubs.find(h => h.id === 'urdorf'))) : 1;
+  const fallback = {kind:'estimated-connector', connectorKm:access.connectorKm, roadKm:0,
+    outboundKm:access.connectorKm * detour, inboundKm:access.connectorKm * detour,
+    outbound:[position,endpoint], inbound:[endpoint,position]};
+  const motor = routedAccess(data.accessNetwork, position, anchor) || fallback;
+  const bike = origin ? null : (routedAccess(data.accessNetwork, position, anchor, true) || fallback);
+  return {anchor, motor, bike};
+}
+function accessReport(access, limitKm) {
+  const {kind,connectorKm,roadKm,outboundKm,inboundKm}=access.motor;
+  return {kind,connectorKm,roadKm,outboundKm,inboundKm,limitKm,anchorName:access.anchor.name};
+}
+function directGateway(origin,access){
+  return {...access.anchor,directOrigin:origin,trunk:access.motor};
 }
 function siteHub(row,site,origin,access){
   return {...site,id:site.id,name:site.name,index:access.anchor.index,rent:site.rentPerM2,
-    accessKm:access.connectorKm,accessPoint:pair(access.anchor),tunnelKm:row.km,tunnelPath:row.path,origin};
+    accessLegs:access.bike ? [access.motor,access.bike] : null,
+    tunnelKm:row.km,tunnelPath:row.path,origin};
 }
 const routeNames={direct:'Direct alignment',corridor:'Corridor-weighted path',custom:'Edited alignment'};
 function makeAlignments(origin,site,grid,penalty){
@@ -171,7 +193,10 @@ function checks(params,site,area,need,annualSite,op,access,distance,annualLineCa
   if(distance<.05)reasons.push('Origin and hub must be distinct');
   if(area<need)reasons.push('Below required handling area');
   if(area>site.maxFloorM2)reasons.push('Above available floor area');
-  if(access.connectorKm>params.maxConnectorKm)reasons.push('Access link exceeds modeling limit');
+  for(const [key,label] of [['hub','Hub'],['origin','Origin']]){
+    const leg=access[key];
+    if(leg.connectorKm>params.maxConnectorKm)reasons.push(label+' road-access gap '+leg.connectorKm.toFixed(2)+' km exceeds '+params.maxConnectorKm.toFixed(2)+' km limit');
+  }
   if(op.onTimePct+1e-8<params.minOnTimePct)reasons.push('Below on-time requirement');
   if(annualSite<=0)reasons.push('No modeled freight to serve');
   if(params.annualNetworkEup<annualSite)reasons.push('Allocated network throughput below site volume');
@@ -197,7 +222,8 @@ function validatePlan(plan){
 export function optimizeInfrastructure(data,scenario,plan,corridors){
   const p=validatePlan(plan),grid=corridors.grid;
   const day=preparePlanningDay(data,scenario);
-  const direct=evaluatePlanningDay(data,day,directGateway(data,plan.origin),true);
+  const originAccess=facilityAccess(data,pair(plan.origin),true);
+  const direct=evaluatePlanningDay(data,day,directGateway(plan.origin,originAccess),true);
   const baseline={costPerPallet:direct.costPerPallet,dailyCost:direct.dailyCost,leadMinutes:direct.leadMinutes,
     onTimePct:direct.onTimePct,tours:direct.tours,km:direct.km,totalPallets:direct.totalPallets};
   const dailyEup=direct.totalPallets,annualSiteEup=dailyEup*p.operatingDays;
@@ -207,7 +233,8 @@ export function optimizeInfrastructure(data,scenario,plan,corridors){
   const alternatives=[];
   const tunnelFactor=annualFactor(p.discountPct,p.tunnelLife),hubFactor=annualFactor(p.discountPct,p.hubLife);
   for(const site of plan.sites){
-    const access=closestAccess(data,pair(site));
+    const access=facilityAccess(data,pair(site));
+    const accessInfo={hub:accessReport(access,p.maxConnectorKm),origin:accessReport(originAccess,p.maxConnectorKm)};
     for(const alignment of makeAlignments(plan.origin,site,grid,p.outsidePenaltyPct)){
       const {km:routeKm,outsideKm}=alignment;
       const hub=siteHub(alignment,site,plan.origin,access);
@@ -233,14 +260,14 @@ export function optimizeInfrastructure(data,scenario,plan,corridors){
         const annualHubCost=(buildingCapex+equipmentCapex)*(hubFactor+p.hubUpkeepPct/100)+landCapex*p.discountPct/100+annualRent;
         const hubPerEup=annualHubCost/Math.max(1,annualSiteEup);
         const totalPerEup=roadPerEup+handlingPerEup+hubPerEup+tunnelPerEup;
-        const reasons=checks(p,site,areaM2,requiredAreaM2,annualSiteEup,ops,access,routeKm,annualLineCapacity);
+        const reasons=checks(p,site,areaM2,requiredAreaM2,annualSiteEup,ops,accessInfo,km(pair(site),pair(plan.origin)),annualLineCapacity);
         alternatives.push({...alignment,id:[site.id,alignment.routeId,areaM2].join('/'),siteId:site.id,siteName:site.name,
           lon:site.lon,lat:site.lat,origin:plan.origin,tenure:site.tenure,areaM2,requiredAreaM2,plotM2,
           hubCapex,buildingCapex,landCapex,equipmentCapex,annualRent,tunnelCapex,shellCapex,fitoutCapex,connectionsCapex,
           annualHubCost,annualTunnelCost,hubPerEup,tunnelPerEup,roadPerEup,handlingPerEup,totalPerEup,
           totalCapex:hubCapex+tunnelCapex,directPerEup:direct.costPerPallet,ceiling:direct.costPerPallet-roadPerEup-handlingPerEup-hubPerEup,
           onTimePct:ops.onTimePct,leadMinutes:ops.leadMinutes,tours:ops.tours,roadKm:ops.km,delayMinutes:ops.delayMinutes,
-          connectorKm:access.connectorKm,accessName:access.anchor.name,feasible:reasons.length===0,reasons,
+          connectorKm:accessInfo.hub.connectorKm,access:accessInfo,accessName:access.anchor.name,replayable:dailyEup>0&&km(pair(plan.origin),pair(site))>=0.05,feasible:reasons.length===0,reasons,
           operatingDays:p.operatingDays,annualSiteEup,annualNetworkEup:p.annualNetworkEup,dailyEup,rentPerM2:site.rentPerM2});
       }
     }
@@ -249,18 +276,36 @@ export function optimizeInfrastructure(data,scenario,plan,corridors){
   return {best:alternatives.find(x=>x.feasible)||null,alternatives,baseline,
     testedCount:alternatives.length,feasibleCount:alternatives.filter(x=>x.feasible).length};
 }
-export function planOperations(data,scenario,row){
-  if(!row?.feasible)throw new Error('Select a feasible infrastructure alternative.');
+function operationsReplay(day,ops,baseline) {
+  const {routes,deliveries,fleet,...selected}=ops;
+  return {selected,baseline,routes,fleet,deliveries:deliveries.sort((a,b)=>a.minute-b.minute),
+    totalStores:day.orders.length,totalPallets:selected.totalPallets,orders:day.orders,
+    simulationStart:360,simulationEnd:Math.ceil(Math.max(645,...routes.map(r=>r.endMinute))/15)*15};
+}
+
+function evaluateDesign(data,scenario,row,includeDirectRoutes,exploratory=false) {
+  if(!row?.feasible&&!(exploratory&&row?.replayable))throw new Error('Choose a feasible design or preview a computable excluded design.');
   const day=preparePlanningDay(data,scenario);
   const site={id:row.siteId,name:row.siteName,lon:row.lon,lat:row.lat,rentPerM2:row.rentPerM2};
-  const hub=siteHub(row,site,row.origin,closestAccess(data,pair(site)));
-  const {routes,deliveries,fleet,...ops}=evaluatePlanningDay(data,day,hub,false,true);
-  const direct=evaluatePlanningDay(data,day,directGateway(data,row.origin),true);
-  const q=ops.totalPallets;
-  const selected={...ops,costPerPallet:row.totalPerEup,ceiling:row.ceiling,dailyCost:q*row.totalPerEup,
-    nonTunnelCost:q*(row.totalPerEup-row.tunnelPerEup),
-    breakdown:{road:ops.breakdown.road,space:q*row.hubPerEup,handling:q*row.handlingPerEup,tunnel:q*row.tunnelPerEup}};
-  const {routes:unused,deliveries:unused2,fleet:unused3,...baseline}=direct;
-  return {selected,baseline,routes,fleet,deliveries:deliveries.sort((a,b)=>a.minute-b.minute),totalStores:day.orders.length,
-    totalPallets:q,orders:day.orders,simulationStart:360,simulationEnd:Math.ceil(Math.max(645,...routes.map(r=>r.endMinute))/15)*15};
+  const hub=siteHub(row,site,row.origin,facilityAccess(data,pair(site)));
+  const direct=evaluatePlanningDay(data,day,directGateway(row.origin,facilityAccess(data,pair(row.origin),true)),true,includeDirectRoutes);
+  const {routes,deliveries,fleet,...baseline}=direct;
+  const tunnel=evaluatePlanningDay(data,day,hub,false,true);
+  const q=tunnel.totalPallets;
+  tunnel.costPerPallet=row.totalPerEup;
+  tunnel.dailyCost=q*row.totalPerEup;
+  tunnel.nonTunnelCost=q*(row.totalPerEup-row.tunnelPerEup);
+  tunnel.ceiling=row.ceiling;
+  tunnel.breakdown={road:tunnel.breakdown.road,space:q*row.hubPerEup,handling:q*row.handlingPerEup,tunnel:q*row.tunnelPerEup};
+  return {tunnel:operationsReplay(day,tunnel,baseline), direct:includeDirectRoutes?operationsReplay(day,direct,baseline):null};
+}
+
+export function planOperations(data,scenario,row) {
+  return evaluateDesign(data,scenario,row,false).tunnel;
+}
+
+export function designImpact(data,scenario,row,boundary,exploratory=false) {
+  const {direct,tunnel}=evaluateDesign(data,scenario,row,true,exploratory);
+  const impact=compareRoadImpact(direct,tunnel,boundary);
+  return {direct,tunnel,impact};
 }

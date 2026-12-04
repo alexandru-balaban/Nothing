@@ -11,25 +11,31 @@
 <body>
 <header class="topbar">
   <div class="nav-inner">
-    <a href="#simulator" class="brand" aria-label="Subterra simulator"><img src="/mark.svg" alt="">Subterra</a>
-    <span class="nav-divider"></span>
-    <nav aria-label="Workspace"><a class="nav-item active" href="#simulator" data-nav="simulator">Estimates</a><a class="nav-item" href="#infrastructure-planner" data-nav="plan">Network planner</a><a class="nav-item" href="#network" data-nav="network">Network replay</a><button class="nav-item" id="open-notes">Sources &amp; assumptions</button></nav>
-    <span class="city-tag"><span class="swiss-flag" aria-hidden="true"></span>Zürich, CH</span>
+    <a href="#overview" class="brand" aria-label="Subterra overview"><img src="/mark.svg" alt="">Subterra</a>
+    <nav aria-label="Workspace">
+      <a class="nav-item active" href="#overview" data-nav="overview" aria-current="page">Overview</a>
+      <a class="nav-item" href="#designs" data-nav="designs">Designs</a>
+      <a class="nav-item" href="#replay" data-nav="replay">Replay</a>
+    </nav>
+    <button class="shell-source" id="open-notes"><i data-lucide="database"></i>Sources</button>
   </div>
 </header>
 <main id="simulator">
-  <section class="page-intro">
-    <div><h1>Zürich transport estimator</h1><p class="subline"><i data-lucide="map-pin"></i> City of Zürich <span></span> Traffic, supermarket demand and hub economics</p></div>
-    <div class="actions">
-      <label class="select-button"><i data-lucide="layers-2"></i><select id="preset" aria-label="Demand preset"><option value="base">Base demand</option><option value="light">Light demand</option><option value="peak">Peak demand</option><option value="custom" hidden>Custom scenario</option></select><i data-lucide="chevron-down"></i></label>
-      <button class="button primary" id="configure"><i data-lucide="sliders-horizontal"></i>Scenario settings</button>
+  <header class="page-intro">
+    <div><h1 id="workspace-title" tabindex="-1">Zürich freight planner</h1><p id="workspace-description">Estimate your hub’s earnings and its effect on road traffic.</p></div>
+    <div class="actions"><label class="shell-retailer"><span>Retailer</span><select id="retailer-filter" aria-label="Retailer"><option value="all">All retailers</option><option>Coop</option><option>Migros</option><option>Denner</option><option>Aldi</option><option>Lidl</option><option>Other</option></select></label>
+      <button class="button secondary" id="configure"><i data-lucide="sliders-horizontal"></i>Scenario settings</button>
     </div>
-  </section>
-  <section class="metrics" aria-label="Scenario metrics">
+  </header>
+  <div id="workspace-errors"></div>
+  <div data-workspace="overview">
+    <section id="decision-overview" aria-label="Investment comparison"><p>Calculating the business case…</p></section>
+    <details class="workspace-disclosure" id="demand-and-traffic"><summary>Demand and traffic data</summary>
+  <section class="metrics" aria-label="Demand and traffic indicators">
     <article class="metric"><div class="metric-heading"><span class="icon-chip blue"><i data-lucide="car-front"></i></span><h2>Observed road flow</h2></div><div class="metric-value"><strong id="metric-road">–</strong><small>/ hour</small></div><p id="metric-road-note">Passages at monitored sites</p></article>
     <article class="metric"><div class="metric-heading"><span class="icon-chip amber"><i data-lucide="timer"></i></span><h2>Highest corridor delay</h2></div><div class="metric-value"><strong id="metric-delay">–</strong><small>min</small></div><p id="metric-delay-note">Against off-peak travel time</p></article>
     <article class="metric"><div class="metric-heading"><span class="icon-chip mint"><i data-lucide="package"></i></span><h2>Eligible grocery demand</h2></div><div class="metric-value"><strong id="kpi-demand">–</strong><small>pallets / day</small></div><p id="kpi-stores">Modeled grocery deliveries</p></article>
-    <article class="metric"><div class="metric-heading"><span class="icon-chip lavender"><i data-lucide="coins"></i></span><h2>Selected hub cost</h2></div><div class="metric-value"><strong id="kpi-cost">–</strong><small>CHF / pallet</small></div><p id="kpi-cost-note">Hub and last-mile costs</p></article>
+
   </section>
   <section class="estimate-grid" aria-label="Traffic and grocery estimates">
     <article class="analysis-card"><div class="card-head"><div class="head-inline"><i data-lucide="activity" class="panel-icon"></i><h2>Congestion by corridor</h2></div><button class="icon-action" id="download-delays" title="Export corridor estimates" aria-label="Export corridor estimates"><i data-lucide="download"></i></button></div>
@@ -37,15 +43,23 @@
       <div id="corridor-list" class="corridor-list"></div><p class="evidence-note" id="delay-evidence">Measured regional car journeys serving Zürich. Excess time is relative to the same corridor off-peak.</p>
     </article>
     <article class="analysis-card"><div class="card-head"><div class="head-inline"><i data-lucide="store" class="panel-icon"></i><h2>Supermarket demand</h2></div><button class="icon-action" id="download-stores" title="Export store estimates" aria-label="Export store estimates"><i data-lucide="download"></i></button></div>
-      <div class="estimate-controls"><label class="mini-select"><span>Retailer</span><select id="retailer-filter" aria-label="Retailer used for routing"><option value="all">All retailers</option><option>Coop</option><option>Migros</option><option>Denner</option><option>Aldi</option><option>Lidl</option><option>Other</option></select></label><label class="share-select">Eligible share <select id="eligible-share" aria-label="Eligible share"><option value="5">5%</option><option value="10">10%</option><option value="15" selected>15%</option><option value="25">25%</option><option value="40">40%</option></select></label></div>
-      <div class="demand-table-wrap"><table class="demand-table"><thead><tr><th>Retailer</th><th>Stores</th><th>Eligible EUP/day</th><th>Low–high</th></tr></thead><tbody id="demand-ranking"></tbody></table></div>
+      <div class="estimate-controls"><label class="share-select">Eligible share <select id="eligible-share" aria-label="Eligible share"><option value="5">5%</option><option value="10">10%</option><option value="15" selected>15%</option><option value="25">25%</option><option value="40">40%</option></select></label></div>
+      <div class="demand-table-wrap"><table class="demand-table"><thead><tr><th>Retailer</th><th>Stores</th><th>Eligible pallets/day</th><th>Low–high</th></tr></thead><tbody id="demand-ranking"></tbody></table></div>
       <p class="evidence-note" id="demand-evidence">Store locations are mapped. Pallet volumes are estimates.</p>
     </article>
   </section>
+    </details>
+  </div>
+  <div data-workspace="designs" hidden>
   <section id="infrastructure-planner" aria-label="Hub and tunnel placement"></section>
+  </div>
+  <div data-workspace="replay" hidden>
+    <div class="replay-switch" aria-label="Replay display"><button type="button" data-display="compare" aria-pressed="true">Compare deliveries</button><button type="button" data-display="city" aria-pressed="false">Explore city in 3D</button></div>
+    <section id="paired-replay" aria-label="Direct trucks and tunnel deliveries"></section>
+    <div id="city-replay">
   <section id="network" class="operations" aria-label="Network and fleet">
     <article class="map-card" id="map-card">
-      <div class="card-head map-heading"><div class="head-inline"><i data-lucide="waypoints" class="panel-icon"></i><h2>Network replay</h2></div><div class="view-tabs" aria-label="Camera views"><button class="active" data-view="city" aria-pressed="true"><i data-lucide="box"></i>City</button><button data-view="follow" aria-pressed="false"><i data-lucide="truck"></i>Follow</button><button data-view="traffic" aria-pressed="false"><i data-lucide="car-front"></i>Traffic</button><button data-view="rail" aria-pressed="false"><i data-lucide="train-front"></i>Passenger rail</button><button data-view="tunnel" aria-pressed="false"><i data-lucide="train-track"></i>CST tunnel</button></div></div>
+      <div class="card-head map-heading"><div class="head-inline"><i data-lucide="map-pin" class="panel-icon"></i><h2>City of Zürich</h2></div><div class="view-tabs"></div></div>
       <div class="map-viewport" id="viewport">
         <div id="map-scene" aria-label="Interactive Zürich freight network"></div>
         <div class="map-topleft"><span id="play-status" class="live-pill"><b></b>PLAYING</span><span id="view-representation">3D network</span></div>
@@ -54,28 +68,32 @@
         <div class="map-popover" id="layer-menu" hidden><b>Map layers</b><label><input type="checkbox" data-layer="congestion" checked>Measured corridor delays</label><label><input type="checkbox" data-layer="demand" checked>Store demand estimates</label><label><input type="checkbox" data-layer="poi" checked>Local points of interest</label><label><input type="checkbox" data-layer="routes">Delivery routes</label><label><input type="checkbox" data-layer="stores">Supermarket stops</label><label><input type="checkbox" data-layer="hubs" checked>Hub markers</label><label><input type="checkbox" data-layer="traffic" checked>Road traffic</label><label><input type="checkbox" data-layer="rail" checked>Passenger trains</label><label><input type="checkbox" data-layer="buildings" checked>Buildings</label></div>
         <div id="focus-caption" class="focus-caption" hidden></div><div class="map-loading" id="map-loading"><span class="spinner"></span><span>Loading city network</span></div>
       </div>
-      <p class="replay-design" id="replay-design">Calculating freight scenario…</p><div class="playback"><button class="transport-btn" id="play-toggle" aria-label="Pause simulation" title="Pause playback"><i data-lucide="pause"></i></button><div class="clock-block"><small>Simulation time</small><strong id="clock">08:00</strong></div><div class="scrub"><input id="scrubber" type="range" min="0" max="1439" step="1" value="480" aria-label="Simulation time"><div><span id="start-time">05:00</span><span id="end-time">20:00</span></div></div><button id="speed" class="speed-button" title="Change playback speed">60×</button></div>
+      <p class="replay-design" id="replay-design">Calculating freight scenario…</p>
     </article>
     <aside class="fleet-card">
-      <div class="side-tabs" aria-label="Network details"><button data-side="places" class="active">Demand points</button><button data-side="fleet">Delivery fleet</button><button data-side="trains">Trains</button></div>
+      <div class="side-tabs"></div>
       <div id="places-panel"><div class="place-control"><label for="place-district">District</label><select id="place-district"><option value="all">All 12 districts</option></select></div><div class="poi-counts" id="poi-counts"></div><div class="place-results" id="place-results"></div><small class="place-foot" id="places-foot"></small></div>
       <div id="fleet-rows" hidden></div><section id="trains-panel" hidden><div class="train-heading"><strong id="rail-city-summary">Loading passenger records…</strong><button type="button" id="all-trains" hidden>All trains</button></div><p class="train-context" id="rail-support"></p><div class="train-runs" id="train-runs"></div></section>
-      <div class="hub-picker"><label for="hub-selector"><i data-lucide="warehouse"></i>Distribution hub</label><div class="hub-select-wrap"><select id="hub-selector"><option value="auto">Auto · lowest daily cost</option><option value="zentrum">Zürich Zentrum</option><option value="oerlikon">Zürich Oerlikon</option><option value="urdorf">Urdorf</option></select><i data-lucide="chevron-down"></i></div><button class="reference-reset" id="reference-reset" hidden>Return to reference hubs</button><small id="hub-note">Comparing candidate locations</small></div>
+      <details class="replay-hub-options"><summary>Freight hub settings</summary><div class="hub-picker"><label for="hub-selector"><i data-lucide="warehouse"></i>Reference hub</label><div class="hub-select-wrap"><select id="hub-selector"><option value="auto">Lowest operating cost</option><option value="zentrum">Zürich Zentrum</option><option value="oerlikon">Zürich Oerlikon</option><option value="urdorf">Urdorf</option></select><i data-lucide="chevron-down"></i></div><button class="reference-reset" id="reference-reset" hidden>Use the reference operation</button><small id="hub-note">Comparing candidate locations</small></div></details>
     </aside>
   </section>
+    </div>
+  <div id="shared-playback"><div class="playback"><button class="transport-btn" id="play-toggle" aria-label="Pause simulation" title="Pause playback"><i data-lucide="pause"></i></button><div class="clock-block"><small>Simulation time</small><strong id="clock">08:00</strong></div><div class="scrub"><input id="scrubber" type="range" min="0" max="1439" step="1" value="480" aria-label="Simulation time"><div><span id="start-time">05:00</span><span id="end-time">20:00</span></div></div><button id="speed" class="speed-button" title="Change playback speed">60×</button></div></div>
   <section class="activity-panel" aria-label="Road and rail replay">
-    <div class="activity-heading"><span class="activity-icon"><i data-lucide="activity"></i></span><div><h2>Road &amp; rail replay</h2><p id="activity-date">Loading observation date</p></div></div>
+    <div class="activity-heading"><span class="activity-icon"><i data-lucide="activity"></i></span><div><h2>Observed traffic</h2><p id="activity-date">Loading observation date</p></div></div>
     <div class="activity-stat"><small>Detector passages / h</small><strong id="traffic-flow">–</strong><span id="traffic-detail">Counter passages / hour</span></div>
     <div class="activity-stat"><small>Goods trucks at Rosengarten</small><strong id="heavy-flow">–</strong><span id="heavy-detail">Recorded / hour</span></div>
     <div class="activity-stat"><small>Passenger trains</small><strong id="trains-now">–</strong><span id="rail-detail">Inside the city boundary</span></div>
     <button class="activity-info icon-btn" id="traffic-info" title="Traffic and rail sources" aria-label="Traffic and rail sources"><i data-lucide="info"></i></button>
   </section>
+  <details class="workspace-disclosure" id="operating-analysis"><summary>Delivery costs and model checks</summary>
+      <article class="metric"><div class="metric-heading"><span class="icon-chip lavender"><i data-lucide="coins"></i></span><h2 id="replay-cost-title">Reference operating cost</h2></div><div class="metric-value"><strong id="kpi-cost">–</strong><small>CHF / pallet</small></div><p id="kpi-cost-note">Hub and last-mile costs</p></article>
   <section class="analysis-grid" id="analytics" aria-label="Scenario analytics">
     <article class="analysis-card chart-card">
-      <div class="card-head"><div class="head-inline"><i data-lucide="chart-no-axes-combined" class="panel-icon"></i><h2>Cost by demand</h2></div><span class="unit-label">CHF / pallet</span></div>
+      <div class="card-head"><div class="head-inline"><i data-lucide="chart-no-axes-combined" class="panel-icon"></i><h2>Operating cost by demand</h2></div><span class="unit-label">CHF / pallet</span></div>
       <div id="chart" class="chart-area" aria-label="Transport cost per pallet by demand"></div><div id="chart-legend" class="chart-legend"></div>
     </article>
-    <article class="analysis-card compare-card"><div class="card-head"><div class="head-inline"><i data-lucide="warehouse" class="panel-icon"></i><h2>Hub comparison</h2></div><span class="unit-label">Current scenario</span></div><div class="table-scroll"><table><thead><tr><th>Location</th><th>CHF / pallet</th><th>On time</th><th>Lead time</th></tr></thead><tbody id="hub-ranking"></tbody></table></div><p class="hub-parity">Tunnel ceiling <b id="kpi-ceiling">–</b> CHF / pallet <span>·</span> <b id="kpi-ontime">–</b>% of pallets on time</p><p class="table-note" id="baseline-note">Comparing hub delivery with direct trucking.</p></article>
+    <article class="analysis-card compare-card"><div class="card-head"><div class="head-inline"><i data-lucide="warehouse" class="panel-icon"></i><h2>Reference hub operating costs</h2></div><span class="unit-label">Current scenario</span></div><div class="table-scroll"><table><thead><tr><th>Location</th><th>CHF / pallet</th><th>On time</th><th>Lead time</th></tr></thead><tbody id="hub-ranking"></tbody></table></div><p class="hub-parity">Tunnel ceiling <b id="kpi-ceiling">–</b> CHF / pallet <span>·</span> <b id="kpi-ontime">–</b>% of pallets on time</p><p class="table-note" id="baseline-note">Comparing hub delivery with direct trucking.</p></article>
   </section>
   <article class="analysis-card planning-check"><div class="card-head"><div class="head-inline"><i class="panel-icon" data-lucide="waypoints"></i><h2>Planning checks</h2></div><span class="unit-label">Selected hub vs direct road</span></div>
     <div class="model-metrics"><div><small id="comparison-basis">Operating cost difference</small><strong><span id="cost-gap">–</span> <em>CHF / pallet</em></strong></div><div><small>Mean lead-time difference</small><strong><span id="lead-gap">–</span> <em>min</em></strong></div><div><small>Peak hub arrivals + departures</small><strong><span id="curb-peak">–</span> <em>movements / h</em></strong></div><div><small>Surface fleet required</small><strong><span id="staff-fleet">–</span> <em>vehicles</em></strong></div></div>
@@ -83,13 +101,16 @@
   <article class="analysis-card model-check"><div class="card-head"><div class="head-inline"><i class="panel-icon" data-lucide="waypoints"></i><h2>Neural model check</h2></div><span class="unit-label">Simulated data</span></div>
     <div class="model-metrics"><div><small>Network estimate</small><strong><span id="nn-prediction">–</span> <em>CHF / pallet</em></strong></div><div><small>Routing result</small><strong><span id="nn-observed">–</span> <em>CHF / pallet</em></strong></div><div><small>Held-out mean error</small><strong><span id="nn-fit">–</span> <em>CHF / pallet</em></strong></div><div><small>Best-hub agreement</small><strong id="nn-agree">–</strong></div></div>
     <p class="table-note" id="nn-note"></p></article>
-  <footer><span>Subterra <b> / </b> Zürich transport estimator</span><button id="source-button"><i data-lucide="database"></i>Data &amp; assumptions</button></footer>
+  </details>
+  </div>
 </main>
 <dialog id="settings-dialog"><form method="dialog" class="dialog-body" id="settings-form"><div class="dialog-head"><div><span class="dialog-icon"><i data-lucide="sliders-horizontal"></i></span><h2>Scenario settings</h2></div><button type="button" class="icon-btn" data-close="settings-dialog" aria-label="Close settings"><i data-lucide="x"></i></button></div>
-<p class="dialog-intro">Apply the same modeled day to every hub and the direct-road alternative.</p>
-<div id="settings-fields"></div><div id="operating-settings"></div>
-<label class="seed-field">Demand seed <input type="number" id="setting-seed" min="1" max="99999" required></label>
-<div class="dialog-actions"><button type="button" class="button secondary" id="reset-settings">Reset defaults</button><button class="button primary" type="submit"><i data-lucide="play"></i>Run scenario</button></div>
+<p class="dialog-intro">These inputs apply to direct trucking and every tunnel design.</p>
+<label class="settings-choice">Demand and traffic preset<select id="preset" aria-label="Demand and traffic preset"><option value="base">Base demand</option><option value="light">Light demand</option><option value="peak">Peak demand</option><option value="custom" hidden>Custom scenario</option></select></label>
+<div id="settings-fields"></div>
+<details class="settings-details" id="detail-settings"><summary>Delivery and fleet assumptions</summary><div id="extra-settings-fields"></div><div id="operating-settings"></div>
+<label class="seed-field">Demand seed <input type="number" id="setting-seed" min="1" max="99999" required></label></details>
+<div class="dialog-actions"><button type="button" class="button secondary" id="reset-settings">Reset defaults</button><button class="button primary" type="submit"><i data-lucide="play"></i>Apply settings</button></div>
 </form></dialog>
 <dialog id="notes-dialog"><div class="dialog-body notes-body"><div class="dialog-head"><div><span class="dialog-icon"><i data-lucide="notebook-text"></i></span><h2>Sources &amp; assumptions</h2></div><button class="icon-btn" data-close="notes-dialog" aria-label="Close notes"><i data-lucide="x"></i></button></div><div id="evidence-register"></div><details class="technical-notes"><summary>Operational details</summary><div id="notes-content"></div></details></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
