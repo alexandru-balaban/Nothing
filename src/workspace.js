@@ -30,7 +30,7 @@ export function createWorkspace(onChange) {
     }
     title.textContent=pages[page][0];
     document.getElementById('workspace-description').textContent=pages[page][1];
-    document.title=pages[page][0]+' · Subterra';
+    document.title=pages[page][0]+' · nothing.';
     if(location.hash==='#analytics') document.getElementById('operating-analysis').open=true;
     if(focus) {window.scrollTo({top:0,behavior:'instant'});title.focus({preventScroll:true});}
     onChange(route);
