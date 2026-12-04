@@ -50,6 +50,9 @@ function accessDescription(entry) {
 function numberInput(label,key,value,attributes=''){
  return '<label class="pl-field"><span>'+esc(label)+'</span><input type="number" step="any" data-k="'+esc(key)+'" value="'+esc(value)+'" '+attributes+'></label>';
 }
+// Same bounds as the optimiser's planning region; points outside it would block the whole comparison.
+const inRegion=(lon,lat)=>Number.isFinite(lon)&&Number.isFinite(lat)&&lon>=7.50&&lon<=8.80&&lat>=47.10&&lat<=47.65;
+const OUTSIDE='That point is outside the Zürich planning region.';
 function safeLoad(base,raw){
   if(!raw||raw.version!==1||!Array.isArray(raw.sites)||raw.sites.length<1||raw.sites.length>24)throw new Error('Expected a version 1 plan with 1–24 sites.');
   const p=clone(base),point=(lon,lat)=>Number.isFinite(lon)&&Number.isFinite(lat)&&Math.abs(lon)<=180&&Math.abs(lat)<85;
@@ -67,7 +70,11 @@ function safeLoad(base,raw){
     if(!Array.isArray(s.customPath)||s.customPath.length>100||s.customPath.some(c=>!Array.isArray(c)||!point(c[0],c[1])))throw new Error('Invalid route waypoints.');
     const dest={...clone(source),id:s.id,name:String(s.name||'Site '+(i+1)).slice(0,100),lon:s.lon,lat:s.lat,tenure:s.tenure,routes:[...new Set(s.routes)],areas:[...new Set(s.areas)].sort((a,b)=>a-b),customPath:s.customPath.map(v=>v.slice(0,2))};
     setVals(dest,s,SITE_PARAMETER_INFO);return dest;
-  });return p;
+  });
+  // Drop saved sites or waypoints that fall outside the region instead of failing every design.
+  p.sites=p.sites.filter(s=>inRegion(s.lon,s.lat)).map(s=>({...s,customPath:s.customPath.filter(c=>inRegion(c[0],c[1]))}));
+  if(!p.sites.length||!inRegion(p.origin.lon,p.origin.lat))throw new Error(OUTSIDE);
+  return p;
 }
 
 export function initPlannerUI(container,options={}){
@@ -150,6 +157,7 @@ export function initPlannerUI(container,options={}){
   }
   function mapClick([lon,lat]){
     if(!editing||!plan||mode==='pan')return;
+    if(!inRegion(lon,lat)){msg(OUTSIDE);return;}
     const site=current();
     if(mode==='waypoint'){
       if(site.customPath.length>=100){msg('This alignment already has 100 waypoints.');return;}
@@ -284,6 +292,7 @@ export function initPlannerUI(container,options={}){
 
   function addSiteAt([lon,lat]){
     if(!plan||!base||!Number.isFinite(lon)||!Number.isFinite(lat))throw new Error('The planning map is still loading.');
+    if(!inRegion(lon,lat))throw new Error(OUTSIDE);
     if(plan.sites.length>=24)throw new Error('The plan already has 24 sites. Remove a site in Designs to test a new location.');
     const distance=site=>Math.hypot((lon-site.lon)*75.33,(lat-site.lat)*111.17);
     const nearest=base.sites.reduce((a,b)=>distance(a)<distance(b)?a:b);
@@ -331,13 +340,14 @@ export function initPlannerUI(container,options={}){
       else if(k==='areas'){const a=[...new Set(el.value.split(',').map(x=>Number(x.trim())))];if(a.length>14||a.some(v=>!Number.isFinite(v)||v<=0))throw new Error('Enter 1–14 positive areas in m².');s.areas=a.sort((a,b)=>a-b);}
       else if(k==='waypoints'){
         const v=el.value.trim().split(/\n|;/).filter(x=>x.trim()).map(x=>x.trim().replace(/[\[\]]/g,'').split(',').map(x=>Number(x.trim())));
-        if(v.length>100||v.some(p=>p.length!==2||!p.every(Number.isFinite)||Math.abs(p[0])>180||Math.abs(p[1])>=85))throw new Error('Use longitude, latitude on each line.');s.customPath=v;if(v.length&&!s.routes.includes('custom'))s.routes.push('custom');}
+        if(v.length>100||v.some(p=>p.length!==2||!p.every(Number.isFinite)||Math.abs(p[0])>180||Math.abs(p[1])>=85))throw new Error('Use longitude, latitude on each line.');if(v.some(p=>!inRegion(p[0],p[1])))throw new Error(OUTSIDE);s.customPath=v;if(v.length&&!s.routes.includes('custom'))s.routes.push('custom');}
       else if(k==='tenure'){s.tenure=el.value;}
       else{
         const v=el.valueAsNumber;if(!Number.isFinite(v)||!el.checkValidity())throw new Error('Enter a value within the indicated input range.');
         const target=el.dataset.scope==='global'?plan.parameters:k.startsWith('origin-')?plan.origin:s;
         const key=k.replace('origin-','');
-        if((key==='lon'&&Math.abs(v)>180)||(key==='lat'&&Math.abs(v)>=85))throw new Error('Enter valid WGS84 coordinates.');target[key]=v;
+        if((key==='lon'&&Math.abs(v)>180)||(key==='lat'&&Math.abs(v)>=85))throw new Error('Enter valid WGS84 coordinates.');
+        const next={lon:target.lon,lat:target.lat,[key]:v};if(target!==plan.parameters&&!inRegion(next.lon,next.lat))throw new Error(OUTSIDE);target[key]=v;
       }
       changed();
     }catch(err){el.setCustomValidity(err.message);el.reportValidity();el.setCustomValidity('');msg(err.message);}
