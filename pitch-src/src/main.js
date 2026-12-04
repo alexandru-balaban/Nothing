@@ -181,7 +181,6 @@ const TRACKS = [
   {cam: [9, 4.6, -30], tgt: [-4, 2.4, -66], fov: 40, shift: .28, shiftY: .16, clipZ: -42, lit: 1, tunnel: .85, trucks: 0, truckN: 22, flow: 1, density: 26, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, ret: 1, shape: 2},
   {cam: [-6, 150, 70], tgt: [-6, 0, 30], fov: 44, fogFar: 420, lit: .5, tunnel: 0, trucks: 0, truckN: 22, flow: .5, density: 0, city: .5, vans: 0, hub: 1, dots: .25, hero: 0, shape: 2},
   {cam: [-19, 7.5, -2], tgt: [9, 2.2, -22], lit: 1, tunnel: .9, trucks: 0, truckN: 22, flow: 1.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, shape: 2},
-  {cam: [40, 110, -60], tgt: [0, 0, -20], lit: .25, tunnel: .25, trucks: 0, truckN: 22, flow: .4, density: 30, city: .3, vans: 0, hub: 0, dots: .18, hero: 0, shape: 1},
   {cam: [52, 26, -22], tgt: [4, 1, -112], fov: 38, shift: .3, shiftY: -.04, clipZ: -78, lit: 1, tunnel: .85, trucks: 1, truckN: 2, flow: 1.6, density: 64, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, shape: 1},
   {cam: [2.2, 3.1, 24], tgt: [-.8, 2.7, -20], shift: .32, shiftY: .16, lit: 1, tunnel: .8, trucks: 0, truckN: 22, flow: 2.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, shape: 1},
   {cam: [60, 140, -40], tgt: [10, 0, -10], lit: .35, tunnel: .3, trucks: 0, truckN: 22, flow: .3, density: 24, city: .35, vans: 0, hub: 0, dots: .4, hero: 0, shape: 1}
