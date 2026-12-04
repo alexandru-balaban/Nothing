@@ -8,7 +8,7 @@
 </head>
 <body>
 <canvas id="stage"></canvas>
-<img id="product-src" src="/*PRODUCT*/" alt="" hidden>
+<img id="product-src" src="/*PRODUCT*/" alt="" hidden><img id="qr-src" src="/*QRPNG*/" alt="" hidden>
 <main id="deck">
 
 <section class="slide cover" data-title="Freight goes underground">
@@ -47,14 +47,14 @@
   <aside class="notes"><b>3. The idea · 0:40–1:10</b><br>Instead, the trucks stop at the consolidation hub. Every pallet rides the freight funicular: one container every two seconds, at a steady 36 kilometres an hour, no traffic, no rush hour. It arrives at a hub in Zürich, and only the last mile happens on the street, with small electric vans and cargo bikes.</aside>
 </section>
 
-<section class="slide right" data-title="See where a hub wins" data-dots>
+<section class="slide right" data-title="See where a hub wins">
   <div class="scrim"></div>
   <div class="text">
     <p class="eyebrow cap" style="--i:0">3 · Our tool</p>
     <h2 class="cap" style="--i:1">See where<br>a hub <em>wins.</em></h2>
     <p class="body cap" style="--i:2">Every site, coloured against the truck. Click one to see why.</p>
   </div>
-  <div class="product cap" style="--i:3"><canvas id="dots" width="1108" height="1010"></canvas></div>
+  <div class="product cap" style="--i:3"><canvas data-reveal="product" width="1108" height="1010"></canvas></div>
   <aside class="notes"><b>4. Our tool · 1:10–1:35</b><br>We built a planner on real Zürich data. Every possible hub site is coloured against the direct truck: green beats it, red loses. Click a site and you get the cost per pallet split into last mile, handling, hub and tunnel, plus what to change to make it win.</aside>
 </section>
 
@@ -115,7 +115,7 @@
   <div class="scrim"></div>
   <div class="text">
     <h1 class="cap" style="--i:0">Fill the tunnel.<br><em>Empty the motorway.</em></h1>
-    <div class="cta cap" style="--i:1"><div class="qr">/*QR*/</div><div><small>Try it live</small><b>nothing-flame-seven.vercel.app</b></div></div>
+    <div class="cta cap" style="--i:1"><div class="qr"><canvas data-reveal="qr" width="300" height="300" aria-label="QR code to nothing-flame-seven.vercel.app"></canvas></div><div><small>Try it live</small><b>nothing-flame-seven.vercel.app</b></div></div>
   </div>
   <aside class="notes"><b>8. Close · 2:40–3:00</b><br>So: fill the tunnel, and the motorway empties. The planner is live, you can try every site yourself. Let me show you.<br><i>(Switch to the demo tab, on the Overview with Zürich Zentrum selected.)</i></aside>
 </section>

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {LineSegments2} from 'three/examples/jsm/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
+import {createParticles} from './particles.js';
 
 const params = new URLSearchParams(location.search);
 const STILL = params.has('still');
@@ -152,33 +153,25 @@ for (let i = 0; i < 18; i++) {
   scene.add(l); vans.push(l);
 }
 
-// data stream (insight slide): points flying from the text side into the tunnel
-const STREAM_N = 420;
-const streamGeo = new THREE.BufferGeometry();
-streamGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STREAM_N * 3), 3));
-const streamCol = new Float32Array(STREAM_N * 3);
-for (let i = 0; i < STREAM_N; i++) {const c = i % 3 ? ACCENT : new THREE.Color('#ffffff'); streamCol.set([c.r, c.g, c.b], i * 3);}
-streamGeo.setAttribute('color', new THREE.BufferAttribute(streamCol, 3));
-const stream = new THREE.Points(streamGeo, new THREE.PointsMaterial({size: .09, vertexColors: true, transparent: true, opacity: 0, depthWrite: false}));
-scene.add(stream);
-const streamSeeds = Array.from({length: STREAM_N}, () => ({nx: -.95 + rnd() * .55, ny: -.5 + rnd() * .9, delay: rnd() * .55, start: new THREE.Vector3()}));
-let streamT = 1;
+
+const particles = createParticles(scene, REDUCED ? 2600 : 5200);
 
 /* ------------------------------------------------------------------ choreography */
 // cam, tgt, lit (container glow), tunnel (opacity), trucks (opacity), collapse, flow (speed), density (containers), city, vans, hub
+const MAP_CAM = [-58, 92, -168], MAP_TGT = [8, 0, 6];
 const TRACKS = [
-  {cam: [2.4, 3.3, 22.5], tgt: [-.8, 2.6, -20], shift: .3, shiftY: .14, lit: 1, tunnel: .6, trucks: 0, collapse: 1, flow: .35, density: 28, city: 0, vans: 0, hub: 0},
-  {cam: [31, 10, 44], tgt: [6, 1.5, -6], lit: 0, tunnel: .25, trucks: 1, collapse: 0, flow: 0, density: 10, city: .3, vans: 0, hub: .3},
-  {cam: [3.4, 3.2, 26], tgt: [-3.6, 2.6, -18], shift: .08, lit: 1, tunnel: .75, trucks: 0, collapse: 1, flow: 1.6, density: 40, city: 0, vans: 0, hub: 0},
-  {cam: [-2, 74, 62], tgt: [-22, 0, 40], lit: .6, tunnel: .35, trucks: 0, collapse: 1, flow: .8, density: 30, city: .9, vans: 1, hub: 1},
-  {cam: [-19, 7.5, -2], tgt: [9, 2.2, -22], lit: 1, tunnel: .9, trucks: 0, collapse: 1, flow: 1.2, density: 64, city: 0, vans: 0, hub: 0},
-  {cam: [34, 38, 82], tgt: [6, 0, 6], lit: .25, tunnel: .3, trucks: 0, collapse: 1, flow: .4, density: 30, city: .4, vans: .4, hub: .5},
-  {cam: [36, 46, 70], tgt: [-2, 0, 32], lit: .7, tunnel: .35, trucks: 0, collapse: 1, flow: .8, density: 36, city: .9, vans: 1, hub: 1},
-  {cam: [2.2, 3.1, 24], tgt: [-.8, 2.7, -20], shift: .32, shiftY: .16, lit: 1, tunnel: .8, trucks: 0, collapse: 1, flow: 2.2, density: 64, city: 0, vans: 0, hub: 0},
-  {cam: [52, 30, 90], tgt: [10, 0, 0], lit: .35, tunnel: .3, trucks: 0, collapse: 1, flow: .3, density: 24, city: .35, vans: .3, hub: .4}
+  {cam: [-22, 74, 178], tgt: [12, 0, -10], fov: 46, fogFar: 460, shift: .22, shiftY: .04, lit: .8, tunnel: .45, trucks: 0, flow: .5, density: 40, city: .55, vans: 0, hub: 0, dots: 1, shape: 1},
+  {cam: [-30, 66, 182], tgt: [14, 0, -14], fov: 46, fogFar: 460, shift: .22, shiftY: .04, lit: 0, tunnel: .2, trucks: .45, flow: 0, density: 14, city: .45, vans: 0, hub: 0, dots: 1, shape: 0},
+  {cam: [-16, 70, 170], tgt: [10, 0, -8], fov: 46, fogFar: 460, shift: .22, shiftY: .04, lit: 1, tunnel: .55, trucks: 0, flow: 1.2, density: 48, city: .45, vans: 0, hub: 0, dots: 1, shape: 1},
+  {cam: [-2, 74, 62], tgt: [-22, 0, 40], lit: .6, tunnel: .35, trucks: 0, flow: .8, density: 30, city: .7, vans: 1, hub: 1, dots: .2, shape: 1},
+  {cam: [-19, 7.5, -2], tgt: [9, 2.2, -22], lit: 1, tunnel: .9, trucks: 0, flow: 1.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, shape: 1},
+  {cam: [40, 110, -60], tgt: [0, 0, -20], lit: .25, tunnel: .25, trucks: 0, flow: .4, density: 30, city: .3, vans: 0, hub: 0, dots: .18, shape: 1},
+  {cam: [-30, 96, 160], tgt: [6, 0, 18], fov: 44, fogFar: 420, shift: .24, shiftY: .02, lit: .7, tunnel: .35, trucks: 0, flow: .8, density: 36, city: .35, vans: 0, hub: 0, dots: .8, shape: 1},
+  {cam: [2.2, 3.1, 24], tgt: [-.8, 2.7, -20], shift: .32, shiftY: .16, lit: 1, tunnel: .8, trucks: 0, flow: 2.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, shape: 1},
+  {cam: [60, 140, -40], tgt: [10, 0, -10], lit: .35, tunnel: .3, trucks: 0, flow: .3, density: 24, city: .35, vans: 0, hub: 0, dots: .4, shape: 1}
 ];
-TRACKS.forEach(t => {t.shift ??= 0; t.shiftY ??= 0;});
-const KEYS = Object.keys(TRACKS[0]).filter(k => k !== 'cam' && k !== 'tgt');
+TRACKS.forEach(t => {t.shift ??= 0; t.shiftY ??= 0; t.fov ??= 38; t.fogFar ??= 135;});
+const KEYS = Object.keys(TRACKS[0]).filter(k => !['cam', 'tgt', 'shape'].includes(k));
 const state = {cam: new THREE.Vector3(...TRACKS[0].cam), tgt: new THREE.Vector3(...TRACKS[0].tgt)};
 KEYS.forEach(k => state[k] = TRACKS[0][k]);
 let tween = null;
@@ -198,6 +191,7 @@ function resize() {
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   document.documentElement.style.setProperty('--scale', s);
   mats.forEach(m => m.resolution.set(W * renderer.getPixelRatio(), H * renderer.getPixelRatio()));
+  particles?.setScale(H * renderer.getPixelRatio() * .9);
 }
 addEventListener('resize', resize); resize();
 
@@ -211,12 +205,14 @@ function frame(now) {
     if (t >= 1) tween = null;
   }
   camera.position.copy(state.cam); camera.lookAt(state.tgt);
+  if (camera.fov !== state.fov) {camera.fov = state.fov; camera.updateProjectionMatrix();}
+  scene.fog.far = state.fogFar;
   camera.setViewOffset(1600, 900, -state.shift * 1600, -state.shiftY * 900, 1600, 900);
   // glow
   mBox.color.copy(OFF).lerp(ACCENT, state.lit); mBox.linewidth = 2 + state.lit * 1.4;
   mHub.color.copy(OFF).lerp(ACCENT, state.lit * .6); mHub.opacity = state.hub;
   mTunnel.opacity = state.tunnel; mStripe.opacity = .3 + state.lit * .7;
-  mTruck.opacity = state.trucks * .95 + (1 - state.collapse) * 0; mRoad.opacity = state.trucks * .85;
+  mTruck.opacity = state.trucks; mRoad.opacity = state.trucks * .85;
   mCity.opacity = state.city * .7; mCity.visible = state.city > .01; mHub.visible = state.hub > .01; mVan.opacity = state.vans;
   // containers: flow toward the city (+z), spacing set by density
   flowOffset += dt * state.flow * 6;
@@ -227,13 +223,9 @@ function frame(now) {
     const z = TUNNEL_END + ((i * sp + flowOffset) % L);
     c.position.z = i === 0 && state.flow < .5 ? MOUTH - 4 : z;
   });
-  // trucks: drive slowly toward the city; collapse pulls them into the tunnel mouth
-  trucks.forEach((tr, i) => {
-    const d = tr.userData, z = ((d.z0 + clock * 4 * (1 - state.collapse) + 160) % 170) - 140;
-    const c = ease(Math.min(1, Math.max(0, state.collapse * 1.15 - i * .006)));
-    tr.position.set(ROAD_X + d.lane + (0 - ROAD_X - d.lane) * c, 0 + c * 1.2, z + (MOUTH - 2 - z) * c);
-    tr.scale.setScalar(1 - c * .92);
-    tr.visible = state.trucks > .01;
+  trucks.forEach(tr => {
+    const d = tr.userData, z = ((d.z0 + clock * 4 + 160) % 170) - 140;
+    tr.position.set(ROAD_X + d.lane, 0, z); tr.visible = state.trucks > .01;
   });
   // vans shuttle between the hub and city blocks
   vans.forEach(v => {
@@ -242,66 +234,62 @@ function frame(now) {
     v.lookAt(v.userData.to.x, 0, v.userData.to.z);
     v.visible = state.vans > .01;
   });
-  // data stream
-  if (streamT < 1) {
-    streamT = Math.min(1, streamT + dt / 1.5);
-    const pos = streamGeo.attributes.position, target = new THREE.Vector3(0, CY, MOUTH - 3);
-    streamSeeds.forEach((s, i) => {
-      const u = Math.min(1, Math.max(0, (streamT - s.delay * .6) / .55)), e = ease(u);
-      const p = s.start.clone().lerp(target, e); p.y += Math.sin(e * Math.PI) * 1.2;
-      pos.setXYZ(i, p.x, p.y, p.z);
-    });
-    pos.needsUpdate = true;
-    stream.material.opacity = streamT < .9 ? .95 : (1 - streamT) * 9;
-  } else stream.material.opacity = 0;
+  particles.update(clock, state.dots);
   renderer.render(scene, camera);
   if (!STILL) requestAnimationFrame(frame);
 }
-function fireStream() {
-  if (STILL || REDUCED) return;
-  camera.updateMatrixWorld();
-  streamSeeds.forEach(s => s.start.set(s.nx, s.ny, .3).unproject(camera));
-  streamT = 0;
-}
 
-/* ------------------------------------------------------------------ dot-matrix product reveal (playbook 23) */
-const dotCanvas = document.getElementById('dots');
-const shot = new Image(); shot.src = document.getElementById('product-src').src;
-let dotStart = null, dotSamples = null;
-shot.decode().then(() => {
-  const W = dotCanvas.width, H = dotCanvas.height, off = document.createElement('canvas');
-  off.width = W; off.height = H; const o = off.getContext('2d'); o.drawImage(shot, 0, 0, W, H);
-  const d = o.getImageData(0, 0, W, H).data, step = 9; dotSamples = [];
-  for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
-    const i = (Math.floor(y) * W + Math.floor(x)) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
-    const lum = (r * .3 + g * .59 + b * .11) / 255, sat = (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
-    dotSamples.push({x, y, w: Math.min(1, .18 + Math.max(1 - lum, sat * 1.5)), c: [r, g, b], k: Math.hypot(x - W / 2, y - H / 2) / W});
-  }
-  if (STILL && slides[current]?.dataset.dots !== undefined) drawDots(9);
-});
-function drawDots(t) {
-  const ctx = dotCanvas.getContext('2d'), W = dotCanvas.width, H = dotCanvas.height;
-  ctx.clearRect(0, 0, W, H);
-  if (!dotSamples) return;
-  const grow = Math.min(1, Math.max(0, (t - .1) / 1.0)), fade = Math.min(1, Math.max(0, (t - 1.05) / .7));
-  if (fade < 1) {
-    ctx.globalAlpha = 1 - fade;
-    for (const s of dotSamples) {
-      const a = Math.min(1, Math.max(0, t * 2.2 - s.k * 2)); if (!a) continue;
-      const e = ease(grow), r = (.7 + s.w * 3) * (.4 + .6 * e) * a, m = e * .75;
-      ctx.fillStyle = `rgba(${54 + (s.c[0] - 54) * m | 0},${211 + (s.c[1] - 211) * m | 0},${153 + (s.c[2] - 153) * m | 0},${.3 + .7 * s.w})`;
-      ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, 7); ctx.fill();
+/* ------------------------------------------------------------------ dot-matrix reveals (playbook 23) */
+function makeReveal(canvas, src, {step = 9, tint = [54, 211, 153], dur = 1.9, keepDots = false} = {}) {
+  const img = new Image(); img.src = src;
+  let samples = null, start = null, raf = 0;
+  const ready = img.decode().then(() => {
+    const W = canvas.width, H = canvas.height, off = document.createElement('canvas');
+    off.width = W; off.height = H; const o = off.getContext('2d'); o.drawImage(img, 0, 0, W, H);
+    const d = o.getImageData(0, 0, W, H).data; samples = [];
+    for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
+      const i = (Math.floor(y) * W + Math.floor(x)) * 4, r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3] / 255;
+      const lum = (r * .3 + g * .59 + b * .11) / 255, sat = (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+      const w = keepDots ? lum * a : Math.min(1, .18 + Math.max(1 - lum, sat * 1.5));
+      if (keepDots && w < .2) continue;
+      samples.push({x, y, w, c: [r, g, b], k: Math.hypot(x - W / 2, y - H / 2) / W, j: Math.random()});
     }
+  });
+  function draw(t) {
+    const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H); if (!samples) return;
+    const s = t / dur, grow = Math.min(1, Math.max(0, (s - .05) / .55)), fade = keepDots ? Math.min(1, Math.max(0, (s - .85) / .3)) : Math.min(1, Math.max(0, (s - .58) / .37));
+    if (fade < 1) {
+      ctx.globalAlpha = 1 - fade;
+      for (const p of samples) {
+        const a = Math.min(1, Math.max(0, s * 2.6 - p.k * 2.2 - p.j * .25)); if (!a) continue;
+        const e = ease(grow), m = keepDots ? 0 : e * .75;
+        const r = keepDots ? step * .42 * (.35 + .65 * e) * a : (.7 + p.w * 3) * (.4 + .6 * e) * a;
+        ctx.fillStyle = `rgba(${tint[0] + (p.c[0] - tint[0]) * m | 0},${tint[1] + (p.c[1] - tint[1]) * m | 0},${tint[2] + (p.c[2] - tint[2]) * m | 0},${keepDots ? .35 + .65 * e : .3 + .7 * p.w})`;
+        if (keepDots) {const q = r * 1.6; ctx.fillRect(p.x - q / 2, p.y - q / 2, q, q);} else {ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();}
+      }
+    }
+    if (fade > 0) {ctx.globalAlpha = fade; ctx.drawImage(img, 0, 0, W, H);}
+    ctx.globalAlpha = 1;
   }
-  if (fade > 0) {ctx.globalAlpha = fade; ctx.drawImage(shot, 0, 0, W, H);}
-  ctx.globalAlpha = 1;
+  return {
+    play() {
+      cancelAnimationFrame(raf);
+      ready.then(() => {
+        if (STILL || REDUCED) {draw(dur * 2); return;}
+        start = null;
+        const loop = now => {if (start === null) start = now; const t = (now - start) / 1000; draw(t); if (t < dur * 1.25) raf = requestAnimationFrame(loop);};
+        raf = requestAnimationFrame(loop);
+      });
+    },
+    clear() {cancelAnimationFrame(raf); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);}
+  };
 }
-function dotLoop(now) {
-  if (slides[current]?.dataset.dots === undefined) return;
-  if (dotStart === null) dotStart = now;
-  const t = (now - dotStart) / 1000; drawDots(t);
-  if (t < 2.2) requestAnimationFrame(dotLoop);
-}
+const reveals = {};
+document.querySelectorAll('canvas[data-reveal]').forEach(c => {
+  const kind = c.dataset.reveal;
+  reveals[kind] = makeReveal(c, document.getElementById(kind + '-src').src, kind === 'qr' ? {step: 10, keepDots: true, tint: [233, 245, 238], dur: 1.4} : {});
+});
 
 /* ------------------------------------------------------------------ break-even card (slide 5) */
 const curve = d => 29.06 + 1.25 + 45.70 * 6667 / d;
@@ -342,8 +330,10 @@ function go(n, opts = {}) {
   s.classList.add('active');
   requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('in')));
   goTrack(n, jump && !opts.first);
-  if (n === 2 && prev === 1) setTimeout(fireStream, 60);
-  if (s.dataset.dots !== undefined) {dotStart = null; if (STILL) drawDots(9); else requestAnimationFrame(dotLoop);}
+  particles.setShape(TRACKS[n].shape, !STILL && !REDUCED && !opts.first && !jump);
+  if (n === 0) particles.resolveFromGrid(!STILL && !REDUCED);
+  Object.values(reveals).forEach(r => r.clear());
+  s.querySelectorAll('canvas[data-reveal]').forEach(c => setTimeout(() => reveals[c.dataset.reveal].play(), STILL ? 0 : 250));
   if (s.dataset.counter !== undefined) runCounter();
   document.body.dataset.slide = n + 1;
   document.getElementById('progress').style.setProperty('--w', (n / (slides.length - 1) * 100) + '%');
