@@ -1,0 +1,13 @@
+import {build} from 'esbuild';
+import fs from 'fs';
+const r=await build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',write:false,target:'es2020',logLevel:'error'});
+const js=r.outputFiles[0].text.replace(/<\/script/g,'<\\/script');
+const font='data:font/woff2;base64,'+fs.readFileSync('../public/fonts/interface.woff2').toString('base64');
+const css=fs.readFileSync('src/deck.css','utf8').replace('/*FONT*/',font);
+const product='data:image/webp;base64,'+fs.readFileSync('product-map.webp').toString('base64');
+const qr=fs.readFileSync('qr.svg','utf8');
+let html=fs.readFileSync('src/index.html','utf8');
+html=html.split('/*CSS*/').join(css).split('/*PRODUCT*/').join(product).split('/*QR*/').join(qr);
+html=html.replace('<script>/*JS*/</script>',()=>'<script>'+js+'</script>');
+fs.writeFileSync('../public/pitch/index.html',html);
+console.log('ok',(html.length/1024|0)+'KB');

@@ -18,7 +18,8 @@ function tunnelAt(r,perDay){const v=r.tunnelVariablePerEup??0;return tunnelFixed
 export function atVolume(r,perDay){
   if(!r||!perDay)return r;
   const t=tunnelAt(r,perDay);
-  return {...r,tunnelPerEup:t,totalPerEup:r.totalPerEup-r.tunnelPerEup+t,annualNetworkEup:perDay*days(r)};
+  const n=perDay*days(r),fixed=tunnelFixed(r),v=r.tunnelVariablePerEup??0;
+  return {...r,tunnelPerEup:t,totalPerEup:r.totalPerEup-r.tunnelPerEup+t,annualNetworkEup:n,annualTunnelCost:fixed+n*v};
 }
 function breakEvenDay(r){
   const v=r.tunnelVariablePerEup??0,room=r.directPerEup-(r.totalPerEup-r.tunnelPerEup)-v;

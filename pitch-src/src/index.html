@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nothing. · Freight goes underground · START Hack League Zürich 2026</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<img id="product-src" src="/*PRODUCT*/" alt="" hidden>
+<main id="deck">
+
+<section class="slide cover" data-title="Freight goes underground">
+  <div class="scrim"></div>
+  <div class="text">
+    <p class="eyebrow cap" style="--i:0">Cargo sous terrain <span>×</span> nothing.</p>
+    <h1 class="cap" style="--i:1">Freight goes<br><em>underground.</em></h1>
+    <p class="sub cap" style="--i:2">The last mile that makes the tunnel pay.</p>
+    <p class="event cap" style="--i:3">START Hack League Zürich · 4–6 Dec 2026</p>
+  </div>
+  <aside class="notes"><b>1. Cover · 0:00–0:15</b><br>We're team nothing. Cargo sous terrain wants to move freight under Zürich instead of over it. We asked one question: when does that actually beat a truck, pallet for pallet?</aside>
+</section>
+
+<section class="slide" data-title="22 trucks, every day">
+  <div class="scrim"></div>
+  <div class="text">
+    <p class="eyebrow cap" style="--i:0">1 · Today</p>
+    <h2 class="cap" style="--i:1">22 trucks.<br><em>2,493 km.</em><br>Every day.</h2>
+    <p class="body cap" style="--i:2">That is what it takes to supply 166 Zürich supermarkets, in today’s morning traffic.</p>
+    <div class="chips cap" style="--i:3"><span><b>CHF 44.03</b> per pallet</span><span><b>+12 min</b> peak corridor delay</span></div>
+  </div>
+  <aside class="notes"><b>2. Today · 0:15–0:40</b><br>We modelled grocery deliveries to all 166 mapped supermarkets in Zürich. Today that takes 22 truck tours and almost 2,500 kilometres of driving every day, starting 50 kilometres outside the city and sitting in a morning peak that costs up to 12 minutes per corridor. Delivered, that is 44 francs per pallet.</aside>
+</section>
+
+<section class="slide" data-title="One tunnel, every pallet">
+  <div class="scrim"></div>
+  <div class="text">
+    <p class="eyebrow cap" style="--i:0">2 · The idea</p>
+    <h2 class="cap" style="--i:1">One tunnel.<br><em>Every pallet.</em></h2>
+    <div class="glass cap" style="--i:2">
+      <p class="glass-label"><i class="pulse"></i>Freight funicular · Limmattal → Zürich</p>
+      <p class="glass-big">1 container every <em>2 s</em></p>
+      <div class="chips"><span><b>39 km</b> tunnel</span><span><b>36 km/h</b> no traffic</span><span><b>1</b> pallet per container</span></div>
+    </div>
+  </div>
+  <aside class="notes"><b>3. The idea · 0:40–1:10</b><br>Instead, the trucks stop at the consolidation hub. Every pallet rides the freight funicular: one container every two seconds, at a steady 36 kilometres an hour, no traffic, no rush hour. It arrives at a hub in Zürich, and only the last mile happens on the street, with small electric vans and cargo bikes.</aside>
+</section>
+
+<section class="slide right" data-title="See where a hub wins" data-dots>
+  <div class="scrim"></div>
+  <div class="text">
+    <p class="eyebrow cap" style="--i:0">3 · Our tool</p>
+    <h2 class="cap" style="--i:1">See where<br>a hub <em>wins.</em></h2>
+    <p class="body cap" style="--i:2">Every site, coloured against the truck. Click one to see why.</p>
+  </div>
+  <div class="product cap" style="--i:3"><canvas id="dots" width="1108" height="1010"></canvas></div>
+  <aside class="notes"><b>4. Our tool · 1:10–1:35</b><br>We built a planner on real Zürich data. Every possible hub site is coloured against the direct truck: green beats it, red loses. Click a site and you get the cost per pallet split into last mile, handling, hub and tunnel, plus what to change to make it win.</aside>
+</section>
+
+<section class="slide" data-title="Fill the tunnel" data-counter>
+  <div class="scrim"></div>
+  <div class="text">
+    <p class="eyebrow cap" style="--i:0">4 · The number that matters</p>
+    <h2 class="cap" style="--i:1">Fill the tunnel.<br><em>Beat the truck.</em></h2>
+    <div class="glass be cap" style="--i:2">
+      <div class="be-row"><div><small>Pallets / day in the tunnel</small><b id="be-vol">6’667</b></div><div><small>CHF / pallet, Zürich Zentrum</small><b id="be-price" class="acc">76.01</b></div></div>
+      <svg id="be-curve" viewBox="0 0 520 250"></svg>
+      <p class="glass-foot">Break-even at <b>22,195 pallets / day</b>, 69% of one line direction.</p>
+    </div>
+  </div>
+  <aside class="notes"><b>5. Fill the tunnel · 1:35–1:55</b><br>Here is the key number. The tunnel is mostly fixed cost, so the more pallets it carries, the cheaper each one gets. At about 22,000 pallets a day, 69 percent of one direction's capacity, the whole chain drops below the truck.</aside>
+</section>
+
+<section class="slide" data-title="How it works">
+  <div class="scrim full"></div>
+  <div class="text wide">
+    <p class="eyebrow cap" style="--i:0">5 · How it works</p>
+    <h2 class="cap" style="--i:1">Real data. <em>One model.</em></h2>
+    <div class="steps">
+      <div class="step cap" style="--i:2"><span class="ico">01</span><b>Count</b><p>Demand at 166 stores, per day</p></div>
+      <i class="arrow cap" style="--i:3"></i>
+      <div class="step cap" style="--i:4"><span class="ico">02</span><b>Route</b><p>Tours with delivery windows and traffic</p></div>
+      <i class="arrow cap" style="--i:5"></i>
+      <div class="step cap" style="--i:6"><span class="ico">03</span><b>Price</b><p>CHF per pallet from CST rates</p></div>
+      <i class="arrow cap" style="--i:7"></i>
+      <div class="step cap" style="--i:8"><span class="ico">04</span><b>Choose</b><p>Hub site, tunnel and volume</p></div>
+    </div>
+    <p class="api cap" style="--i:9">OpenStreetMap · Stadt Zürich traffic counts · Canton ZH travel times · SBB operating records · CST data pack</p>
+    <p class="mock cap" style="--i:10">Estimated, not measured: store demand (no retailer data yet) · tunnel cost (2023 engineering benchmarks)</p>
+  </div>
+  <aside class="notes"><b>6. How it works · 1:55–2:20</b><br>Four steps. We count demand at every store, route real delivery tours with time windows and measured traffic, price every step per pallet with the CST data pack, and compare hub sites and tunnel volumes. To be clear about what's estimated: store demand, because we have no retailer data, and the tunnel's cost, from engineering benchmarks.</aside>
+</section>
+
+<section class="slide" data-title="Why it matters">
+  <div class="scrim"></div>
+  <div class="text">
+    <p class="eyebrow cap" style="--i:0">6 · Why it matters</p>
+    <h2 class="cap" style="--i:1">Less motorway.<br><em>A price for CST.</em></h2>
+    <ul class="for cap" style="--i:2">
+      <li><b>−1,687 km</b> motor travel per day</li>
+      <li><b>22 → 2</b> heavy truck tours</li>
+      <li><b>98</b> small e-van and cargo-bike tours</li>
+    </ul>
+    <div class="tiles cap" style="--i:3">
+      <div><small>Max main-haul price</small><b>CHF 14.98</b><span>per pallet, above break-even</span></div>
+      <div><small>Break-even volume</small><b>22k</b><span>pallets per day</span></div>
+    </div>
+    <p class="foot cap" style="--i:4">Model estimates. Inside Zürich, small vehicles add 279 km: next lever is cargo bikes and bundling.</p>
+  </div>
+  <aside class="notes"><b>7. Why it matters · 2:20–2:40</b><br>For Zürich: almost 1,700 fewer kilometres of driving per day, and 22 heavy truck tours become 2. For CST: a clear price. Above break-even volume, the main haul can charge up to 15 francs per pallet and still beat the truck. Honestly: small vehicles add kilometres inside the city, so cargo bikes are our next lever.</aside>
+</section>
+
+<section class="slide close" data-title="Fill the tunnel, empty the motorway">
+  <div class="scrim"></div>
+  <div class="text">
+    <h1 class="cap" style="--i:0">Fill the tunnel.<br><em>Empty the motorway.</em></h1>
+    <div class="cta cap" style="--i:1"><div class="qr">/*QR*/</div><div><small>Try it live</small><b>nothing-flame-seven.vercel.app</b></div></div>
+  </div>
+  <aside class="notes"><b>8. Close · 2:40–3:00</b><br>So: fill the tunnel, and the motorway empties. The planner is live, you can try every site yourself. Let me show you.<br><i>(Switch to the demo tab, on the Overview with Zürich Zentrum selected.)</i></aside>
+</section>
+
+<section class="slide qa" data-title="Questions">
+  <div class="scrim"></div>
+  <div class="text"><h1 class="cap" style="--i:0"><em>Questions?</em></h1><p class="event cap" style="--i:1">Team nothing. · START Hack League Zürich 2026</p></div>
+  <aside class="notes"><b>9. Q&amp;A</b><br>
+  <b>What's real vs estimated?</b> Real: OSM store locations, Zürich traffic counts, canton travel times, CST cost rates, our routing. Estimated: store demand and tunnel construction cost.<br>
+  <b>Why does it lose at today's volume?</b> The tunnel is fixed cost. At 6,700 pallets a day each pallet carries 47 francs of tunnel; at 22,000 it is under 15.<br>
+  <b>Where does the volume come from?</b> More shippers on the same line: groceries, gastro, parcels, plus return flows like cardboard and PET.<br>
+  <b>Doesn't the city get more traffic?</b> Yes, +279 km of small vehicles. The fix is cargo bikes for the core and bundling shippers per stop.<br>
+  <b>Night and Sunday rules?</b> Trucks over 3.5 t can't drive 22:00–05:00; the hub delivers early with vans, which the truck can't.<br>
+  <b>What's next?</b> Real retailer volumes, a pilot hub, and CST's actual tunnel cost per pallet.</aside>
+</section>
+
+</main>
+<footer class="footer"><span class="badge">CST</span><span>NOTHING. · Fill the tunnel · START Hack League Zürich 2026</span></footer>
+<div id="progress"></div>
+<div id="presenter" hidden><header><span data-p="title"></span><b data-p="timer">00:00</b></header><div data-p="notes"></div><footer data-p="next"></footer></div>
+<script>/*JS*/</script>
+</body>
+</html>
