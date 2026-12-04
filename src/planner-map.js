@@ -1,0 +1,102 @@
+// Offline regional overview in Web Mercator. All editable plan coordinates are WGS84.
+const tileZoom = 12;
+const earthPixels = 256 * 2 ** tileZoom;
+const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
+function project([lon,lat]){
+  const radians=clamp(lat,-85,85)*Math.PI/180;
+  return [(lon+180)/360*earthPixels,(1-Math.asinh(Math.tan(radians))/Math.PI)/2*earthPixels];
+}
+function unproject([x,y]){
+  return [360*x/earthPixels-180,Math.atan(Math.sinh(Math.PI*(1-2*y/earthPixels)))*180/Math.PI].map(v=>Number(v.toFixed(6)));
+}
+
+export function createPlannerMap(host, onClick){
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('aria-label','Regional map of tunnel alignment alternatives and hub sites. The editor also accepts longitude and latitude.');
+  host.prepend(canvas);
+  const ctx=canvas.getContext('2d');
+  let w=0,h=0,scale=1,center=project([8.30,47.39]),model=null,regions=null,base=null,image=null,drag=null,zoomed=false,dead=false;
+  const view=p=>{const [x,y]=project(p);return [(x-center[0])*scale+w/2,(y-center[1])*scale+h/2]};
+  const world=(x,y)=>[center[0]+(x-w/2)/scale,center[1]+(y-h/2)/scale];
+  function fit(){
+    if(!model||!w||!h) return;
+    const points=[model.origin,...model.sites,...(model.paths||[]).flatMap(o=>o.path.map(([lon,lat])=>({lon,lat})))].map(p=>project([p.lon,p.lat]));
+    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    center=[(x0+x1)/2,(y0+y1)/2];scale=clamp(Math.min((w-94)/Math.max(240,x1-x0),(h-102)/Math.max(240,y1-y0)),.025,10);zoomed=false;
+  }
+  function line(points,close=false){
+    ctx.beginPath();points.forEach((p,i)=>{const q=view(p);if(i)ctx.lineTo(...q);else ctx.moveTo(...q)});if(close)ctx.closePath();
+  }
+  function label(x,y,text,fill,offset=8){
+    ctx.font='600 11px Inter, sans-serif';
+    const width=ctx.measureText(text).width+10,l=clamp(x-width/2,4,Math.max(4,w-4-width)),t=clamp(y+offset,3,h-19);
+    ctx.fillStyle='rgba(253,255,252,.94)';ctx.fillRect(l,t,width,17);
+    ctx.fillStyle=fill;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,l+5,t+8.5);
+  }
+  function pin(p,origin=false,selected=false){
+    const [x,y]=view([p.lon,p.lat]);
+    if(x < -10 || y < -10 || x>w+10 || y>h+10) return;
+    ctx.fillStyle=origin?'#24392b':selected?'#a24d2c':'#415b64';
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,selected?6:4.6,0,Math.PI*2);ctx.fill();ctx.stroke();
+    if(selected||origin) label(x,y,origin?'Consolidation origin':p.name,'#243b32',origin?8:-24);
+  }
+  function paint(){
+    if(!ctx||!w||!h)return;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='#e9ece4';ctx.fillRect(0,0,w,h);
+    if(base&&image){
+      const x=(base.x-center[0])*scale+w/2,y=(base.y-center[1])*scale+h/2;
+      ctx.globalAlpha=.60;ctx.drawImage(image,x,y,base.width*scale,base.height*scale);ctx.globalAlpha=1;
+    }
+    if(regions?.features){
+      for(const f of regions.features){
+        if(f.properties.kind!=='Planungskorridor'&&f.properties.kind!=='Planungsperimeter (PP) Hub')continue;
+        const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[];
+        ctx.fillStyle='rgba(86,150,117,.30)';ctx.strokeStyle='rgba(62,126,94,.61)';ctx.lineWidth=1;
+        for(const rings of polys){line(rings[0],true);ctx.fill();ctx.stroke();}
+      }
+    }
+    if(model){
+      for(const p of [...model.paths].sort((a,b)=>Number(a.selected)-Number(b.selected))){
+        if(!p.path?.length)continue;
+        line(p.path);ctx.lineWidth=p.selected?3.5:1.5;ctx.strokeStyle=p.selected?'#a64d28':'#6a6b83';ctx.lineJoin='round';ctx.setLineDash(p.selected?[]:[5,4]);ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      for(const p of model.waypoints||[]){
+        const [x,y]=view(p);ctx.fillStyle='#fae9d5';ctx.strokeStyle='#9c4926';ctx.lineWidth=1.5;ctx.fillRect(x-4,y-4,8,8);ctx.strokeRect(x-4,y-4,8,8);
+      }
+      model.sites.forEach(s=>pin(s,false,s.id===model.siteId));pin(model.origin,true);
+    }
+    const metresPerPixel=40075016.69*Math.cos(unproject(center)[1]*Math.PI/180)/earthPixels/scale;
+    const target=70*metresPerPixel,km=[.1,.25,.5,1,2,5,10,20,50,100].filter(d=>d*1000<=target).at(-1)||.1;
+    const length=km*1000/metresPerPixel;
+    ctx.fillStyle='#ffffffd9';ctx.fillRect(8,h-27,length+15,21);
+    ctx.strokeStyle='#3e5348';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(14,h-13);ctx.lineTo(14,h-9);ctx.lineTo(14+length,h-9);ctx.lineTo(14+length,h-13);ctx.stroke();
+    ctx.fillStyle='#334a3c';ctx.font='10px Inter,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(km+' km',14,h-13);
+  }
+  function resize(){
+    const r=host.getBoundingClientRect();w=Math.round(r.width);h=Math.round(r.height);
+    const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    ctx?.setTransform(dpr,0,0,dpr,0,0);if(!zoomed)fit();paint();
+  }
+  async function loadBase(){
+    try{
+      const r=await fetch('/data/plan-basemap.json');if(!r.ok)return;const metadata=await r.json();
+      const img=new Image();img.src='/data/plan-basemap.webp';await img.decode();
+      if(!dead){base=metadata;image=img;paint();}
+    }catch{/* The federal vector overlay and interactive coordinates remain available. */}
+  }
+  function zoom(factor,x=w/2,y=h/2){
+    const p=world(x,y);scale=clamp(scale*factor,.025,12);center=[p[0]-(x-w/2)/scale,p[1]-(y-h/2)/scale];zoomed=true;paint();
+  }
+  function local(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;const [x,y]=local(e);drag={x,y,c:[...center],moved:false};canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener('pointermove',e=>{
+    if(!drag)return;const [x,y]=local(e),dx=x-drag.x,dy=y-drag.y;
+    if(drag.moved||Math.hypot(dx,dy)>4){drag.moved=true;zoomed=true;center=[drag.c[0]-dx/scale,drag.c[1]-dy/scale];paint();}
+  });
+  canvas.addEventListener('pointerup',e=>{if(!drag)return;const clicked=!drag.moved;drag=null;if(clicked){const [x,y]=local(e);onClick(unproject(world(x,y)));}});
+  canvas.addEventListener('pointercancel',()=>drag=null);
+  canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,...local(e))},{passive:false});
+  const observer=new ResizeObserver(resize);observer.observe(host);loadBase();
+  return {update(value){model=value;if(!zoomed)fit();paint()},setRegions(value){regions=value;paint()},zoomIn(){zoom(1.55)},zoomOut(){zoom(1/1.55)},fit(){fit();paint()},dispose(){dead=true;observer.disconnect()}};
+}

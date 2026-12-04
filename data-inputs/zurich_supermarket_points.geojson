@@ -1,0 +1,4864 @@
+{
+  "type": "FeatureCollection",
+  "name": "Zürich municipality supermarkets mapped in OpenStreetMap",
+  "bbox": [
+    8.471856,
+    47.3261834,
+    8.5947159,
+    47.4256283
+  ],
+  "metadata": {
+    "extracted_on": "2026-12-04",
+    "local_timezone": "Europe/Zurich",
+    "coverage": "Municipality of Zürich, Switzerland (BFS 261, OpenStreetMap relation 1682248).",
+    "scope": "Mapped OpenStreetMap features tagged shop=supermarket, including independent retailers. Brand is the literal OSM brand tag. A missing tag is null. Points represent mapped retail locations, not receiving docks. Convenience, bakery and other separately tagged formats are outside this query.",
+    "osm": {
+      "provider": "Swiss OpenStreetMap Association Overpass service",
+      "source": "https://overpass.osm.ch/",
+      "endpoint": "https://overpass.osm.ch/api/interpreter",
+      "method": "GET, pass the query as the data parameter",
+      "query": "[out:json][timeout:30];rel(1682248);map_to_area->.city;nwr[\"shop\"=\"supermarket\"](area.city);out meta center;",
+      "boundary": "https://www.openstreetmap.org/relation/1682248",
+      "attribution": "© OpenStreetMap contributors",
+      "license": "Open Data Commons Open Database License (ODbL) v1.0",
+      "license_url": "https://www.openstreetmap.org/copyright"
+    },
+    "administrative_geography": {
+      "provider": "Stadt Zürich, Statistik Stadt Zürich and Geomatik + Vermessung",
+      "source": "https://data.stadt-zuerich.ch/dataset/geo_statistische_quartiere",
+      "wfs_url": "https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Statistische_Quartiere?service=WFS&version=1.1.0&request=GetFeature&typename=adm_statistische_quartiere_v&outputFormat=GeoJSON&srsName=EPSG:4326",
+      "license": "CC0",
+      "method": "Each supermarket point assigned by containment within the exact statistical quarter polygons (adm_statistische_quartiere_v). Zürich district and quarter IDs use official knr and qnr."
+    },
+    "quality": {
+      "feature_count": 166,
+      "unique_osm_objects": 166,
+      "distinct_coordinates": 166,
+      "districts_with_points": 12,
+      "statistical_quarters_with_points": 33,
+      "city_quarter_count": 34,
+      "quarters_with_no_matches": [
+        "Seefeld (81)"
+      ],
+      "missing_brand_tags": 18,
+      "shared_full_street_addresses": "10 street-and-house-number combinations each occur twice for different named shops. All original OSM records were retained.",
+      "limitations": "Volunteer-maintained inventory. No branch census, delivery schedule, freight volumes, dock access, trading status verification or inferred eligibility. The absence of matching points in a quarter does not establish zero freight demand."
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "node/39947904",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Bahnhofbrücke",
+        "addr:housenumber": "1",
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 39947904,
+        "osm_version": 23,
+        "osm_last_edit": "2026-02-14T13:53:35Z",
+        "quarter_id": 13,
+        "quarter_name": "Lindenhof",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5421608,
+          47.3767316
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/48932835",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Wengistrasse",
+        "addr:housenumber": "7",
+        "addr:postcode": "8004",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 48932835,
+        "osm_version": 29,
+        "osm_last_edit": "2025-06-27T15:30:42Z",
+        "quarter_id": 42,
+        "quarter_name": "Langstrasse",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.522895,
+          47.37502
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/75749133",
+      "properties": {
+        "name": "Aldi",
+        "brand": "ALDI",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": "Albisstrasse",
+        "addr:housenumber": "81",
+        "addr:postcode": "8038",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 75749133,
+        "osm_version": 25,
+        "osm_last_edit": "2026-09-14T22:05:01Z",
+        "quarter_id": 21,
+        "quarter_name": "Wollishofen",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5306007,
+          47.3409666
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/79977755",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Alte Kalchbühlstrasse",
+        "addr:housenumber": "15",
+        "addr:postcode": "8038",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 79977755,
+        "osm_version": 25,
+        "osm_last_edit": "2026-08-15T19:00:17Z",
+        "quarter_id": 21,
+        "quarter_name": "Wollishofen",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5305461,
+          47.3400698
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/83330862",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Etzelstrasse",
+        "addr:housenumber": "3",
+        "addr:postcode": "8038",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 83330862,
+        "osm_version": 24,
+        "osm_last_edit": "2026-11-01T12:54:11Z",
+        "quarter_id": 21,
+        "quarter_name": "Wollishofen",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5299814,
+          47.3447487
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/119249170",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Löwenstrasse",
+        "addr:housenumber": "31-35",
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 119249170,
+        "osm_version": 14,
+        "osm_last_edit": "2025-06-27T15:30:42Z",
+        "quarter_id": 14,
+        "quarter_name": "City",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5361073,
+          47.3752549
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/246652001",
+      "properties": {
+        "name": "Coop",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Regensdorferstrasse",
+        "addr:housenumber": "9",
+        "addr:postcode": "8049",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 246652001,
+        "osm_version": 13,
+        "osm_last_edit": "2026-03-28T12:30:01Z",
+        "quarter_id": 101,
+        "quarter_name": "Höngg",
+        "district_id": 10
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4987145,
+          47.4025264
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/246652002",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Regensdorferstrasse",
+        "addr:housenumber": "16",
+        "addr:postcode": "8049",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 246652002,
+        "osm_version": 16,
+        "osm_last_edit": "2026-02-20T21:59:19Z",
+        "quarter_id": 101,
+        "quarter_name": "Höngg",
+        "district_id": 10
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.498119,
+          47.4033126
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/262400822",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Tessinerplatz",
+        "addr:housenumber": "10",
+        "addr:postcode": "8002",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 262400822,
+        "osm_version": 18,
+        "osm_last_edit": "2026-11-18T16:14:38Z",
+        "quarter_id": 24,
+        "quarter_name": "Enge",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5309446,
+          47.3640724
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/265776668",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Zürichbergstrasse",
+        "addr:housenumber": "75",
+        "addr:postcode": "8044",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 265776668,
+        "osm_version": 9,
+        "osm_last_edit": "2026-04-18T11:44:55Z",
+        "quarter_id": 71,
+        "quarter_name": "Fluntern",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5595945,
+          47.376417
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/266630559",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Badenerstrasse",
+        "addr:housenumber": "333",
+        "addr:postcode": "8003",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 266630559,
+        "osm_version": 12,
+        "osm_last_edit": "2025-08-26T13:14:27Z",
+        "quarter_id": 34,
+        "quarter_name": "Sihlfeld",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5112192,
+          47.3777162
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/267344304",
+      "properties": {
+        "name": "Aldi",
+        "brand": "ALDI",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": "Hohlstrasse",
+        "addr:housenumber": "473",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 267344304,
+        "osm_version": 13,
+        "osm_last_edit": "2025-12-06T13:57:05Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4966888,
+          47.3882936
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/267346993",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Limmatstrasse",
+        "addr:housenumber": "152",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 267346993,
+        "osm_version": 19,
+        "osm_last_edit": "2026-10-02T18:48:14Z",
+        "quarter_id": 51,
+        "quarter_name": "Gewerbeschule",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5314709,
+          47.3855977
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/267468996",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Uetlibergstrasse",
+        "addr:housenumber": "20",
+        "addr:postcode": "8045",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 267468996,
+        "osm_version": 6,
+        "osm_last_edit": "2026-10-31T13:46:45Z",
+        "quarter_id": 31,
+        "quarter_name": "Alt-Wiedikon",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.521006,
+          47.3648716
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/268603429",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Theaterstrasse",
+        "addr:housenumber": "18",
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 268603429,
+        "osm_version": 16,
+        "osm_last_edit": "2026-03-23T17:58:23Z",
+        "quarter_id": 12,
+        "quarter_name": "Hochschulen",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5461737,
+          47.36736
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/270692983",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Seefeldstrasse",
+        "addr:housenumber": "123",
+        "addr:postcode": "8008",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 270692983,
+        "osm_version": 19,
+        "osm_last_edit": "2025-10-26T12:14:27Z",
+        "quarter_id": 82,
+        "quarter_name": "Mühlebach",
+        "district_id": 8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5546463,
+          47.3579403
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/270958272",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Seefeldstrasse",
+        "addr:housenumber": "111-113",
+        "addr:postcode": "8008",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 270958272,
+        "osm_version": 18,
+        "osm_last_edit": "2025-11-03T19:06:07Z",
+        "quarter_id": 82,
+        "quarter_name": "Mühlebach",
+        "district_id": 8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5540739,
+          47.3583667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/271028298",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Falkenstrasse",
+        "addr:housenumber": "19-21",
+        "addr:postcode": "8008",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 271028298,
+        "osm_version": 14,
+        "osm_last_edit": "2025-06-27T15:30:42Z",
+        "quarter_id": 12,
+        "quarter_name": "Hochschulen",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5480408,
+          47.3656781
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/271028686",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Stadelhoferstrasse",
+        "addr:housenumber": "10",
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 271028686,
+        "osm_version": 18,
+        "osm_last_edit": "2026-06-11T05:00:58Z",
+        "quarter_id": 12,
+        "quarter_name": "Hochschulen",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5480794,
+          47.3667726
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/271029206",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Kreuzplatz",
+        "addr:housenumber": "20",
+        "addr:postcode": "8032",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 271029206,
+        "osm_version": 20,
+        "osm_last_edit": "2026-10-06T18:20:54Z",
+        "quarter_id": 82,
+        "quarter_name": "Mühlebach",
+        "district_id": 8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5538464,
+          47.3645956
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/271029581",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Forchstrasse",
+        "addr:housenumber": "4",
+        "addr:postcode": "8008",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 271029581,
+        "osm_version": 12,
+        "osm_last_edit": "2025-11-15T16:28:33Z",
+        "quarter_id": 83,
+        "quarter_name": "Weinegg",
+        "district_id": 8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5551291,
+          47.3643
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/271149179",
+      "properties": {
+        "name": "Aldi",
+        "brand": "Aldi",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": "Stadelhoferstrasse",
+        "addr:housenumber": "10",
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 271149179,
+        "osm_version": 19,
+        "osm_last_edit": "2026-04-20T17:54:21Z",
+        "quarter_id": 12,
+        "quarter_name": "Hochschulen",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5481,
+          47.3668299
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/273942728",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Forchstrasse",
+        "addr:housenumber": "260",
+        "addr:postcode": "8008",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 273942728,
+        "osm_version": 14,
+        "osm_last_edit": "2025-06-27T15:30:42Z",
+        "quarter_id": 83,
+        "quarter_name": "Weinegg",
+        "district_id": 8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5713693,
+          47.3576104
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/274824641",
+      "properties": {
+        "name": "Lidl",
+        "brand": "Lidl",
+        "brand:wikidata": "Q151954",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Fraumünsterstrasse",
+        "addr:housenumber": "16",
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 274824641,
+        "osm_version": 12,
+        "osm_last_edit": "2026-07-04T08:25:40Z",
+        "quarter_id": 13,
+        "quarter_name": "Lindenhof",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5413011,
+          47.3689582
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/276363821",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Wehntalerstrasse",
+        "addr:housenumber": "549",
+        "addr:postcode": "8046",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 276363821,
+        "osm_version": 9,
+        "osm_last_edit": "2024-06-05T08:03:42Z",
+        "quarter_id": 111,
+        "quarter_name": "Affoltern",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5056989,
+          47.4188884
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/283103824",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Scheffelstrasse",
+        "addr:housenumber": "12",
+        "addr:postcode": "8037",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 283103824,
+        "osm_version": 12,
+        "osm_last_edit": "2024-08-04T20:23:40Z",
+        "quarter_id": 102,
+        "quarter_name": "Wipkingen",
+        "district_id": 10
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5295435,
+          47.3936485
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/283126967",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Röschibachstrasse",
+        "addr:housenumber": "22",
+        "addr:postcode": "8037",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 283126967,
+        "osm_version": 8,
+        "osm_last_edit": "2022-09-13T12:31:58Z",
+        "quarter_id": 102,
+        "quarter_name": "Wipkingen",
+        "district_id": 10
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5245566,
+          47.392539
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/301815692",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Werdstrasse",
+        "addr:housenumber": "36",
+        "addr:postcode": "8004",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 301815692,
+        "osm_version": 13,
+        "osm_last_edit": "2026-11-14T19:18:49Z",
+        "quarter_id": 41,
+        "quarter_name": "Werd",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5294871,
+          47.3728259
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/309683717",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Rütihofstrasse",
+        "addr:housenumber": "15",
+        "addr:postcode": "8049",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 309683717,
+        "osm_version": 9,
+        "osm_last_edit": "2026-02-15T18:33:01Z",
+        "quarter_id": 101,
+        "quarter_name": "Höngg",
+        "district_id": 10
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4794588,
+          47.4137195
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/310133197",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Schaffhauserstrasse",
+        "addr:housenumber": "470",
+        "addr:postcode": "8052",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 310133197,
+        "osm_version": 16,
+        "osm_last_edit": "2026-10-06T11:06:38Z",
+        "quarter_id": 119,
+        "quarter_name": "Seebach",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.548286,
+          47.4195222
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/310133198",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Schaffhauserstrasse",
+        "addr:housenumber": "491",
+        "addr:postcode": "8052",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 310133198,
+        "osm_version": 10,
+        "osm_last_edit": "2024-10-16T12:19:30Z",
+        "quarter_id": 119,
+        "quarter_name": "Seebach",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.549362,
+          47.4211522
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/310789073",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Wengistrasse",
+        "addr:housenumber": "7",
+        "addr:postcode": "8004",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 310789073,
+        "osm_version": 12,
+        "osm_last_edit": "2026-05-26T20:05:44Z",
+        "quarter_id": 42,
+        "quarter_name": "Langstrasse",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5234086,
+          47.3748981
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/310789178",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Hohlstrasse",
+        "addr:housenumber": "35",
+        "addr:postcode": "8004",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 310789178,
+        "osm_version": 12,
+        "osm_last_edit": "2025-08-19T08:56:28Z",
+        "quarter_id": 42,
+        "quarter_name": "Langstrasse",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5264444,
+          47.3770779
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/311351743",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Universitätstrasse",
+        "addr:housenumber": "73",
+        "addr:postcode": "8006",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 311351743,
+        "osm_version": 15,
+        "osm_last_edit": "2026-02-07T12:31:19Z",
+        "quarter_id": 63,
+        "quarter_name": "Oberstrass",
+        "district_id": 6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5479911,
+          47.3824677
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/312012094",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Regensbergstrasse",
+        "addr:housenumber": "309",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 312012094,
+        "osm_version": 10,
+        "osm_last_edit": "2025-07-24T18:10:55Z",
+        "quarter_id": 111,
+        "quarter_name": "Affoltern",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5265305,
+          47.4114261
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/312838980",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Badenerstrasse",
+        "addr:housenumber": "376",
+        "addr:postcode": "8004",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 312838980,
+        "osm_version": 18,
+        "osm_last_edit": "2026-10-13T06:15:58Z",
+        "quarter_id": 44,
+        "quarter_name": "Hard",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5087992,
+          47.3791999
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/313026968",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Badenerstrasse",
+        "addr:housenumber": "244",
+        "addr:postcode": "8004",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 313026968,
+        "osm_version": 14,
+        "osm_last_edit": "2026-02-28T19:46:56Z",
+        "quarter_id": 44,
+        "quarter_name": "Hard",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5172277,
+          47.3757598
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/321361643",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Schaffhauserstrasse",
+        "addr:housenumber": "75",
+        "addr:postcode": "8057",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 321361643,
+        "osm_version": 17,
+        "osm_last_edit": "2026-05-20T08:39:13Z",
+        "quarter_id": 61,
+        "quarter_name": "Unterstrass",
+        "district_id": 6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5384284,
+          47.3925525
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/321361788",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Milchbuckstrasse",
+        "addr:housenumber": "1-5",
+        "addr:postcode": "8057",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 321361788,
+        "osm_version": 12,
+        "osm_last_edit": "2026-12-02T18:42:18Z",
+        "quarter_id": 61,
+        "quarter_name": "Unterstrass",
+        "district_id": 6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5404707,
+          47.3957248
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/321947542",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Fierzgasse",
+        "addr:housenumber": "18",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 321947542,
+        "osm_version": 10,
+        "osm_last_edit": "2026-01-22T16:36:02Z",
+        "quarter_id": 51,
+        "quarter_name": "Gewerbeschule",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5317649,
+          47.3841236
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/352860119",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Birmensdorferstrasse",
+        "addr:housenumber": "140",
+        "addr:postcode": "8003",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 352860119,
+        "osm_version": 13,
+        "osm_last_edit": "2025-06-27T15:30:42Z",
+        "quarter_id": 34,
+        "quarter_name": "Sihlfeld",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.520077,
+          47.3701315
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/413334751",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Saatlenstrasse",
+        "addr:housenumber": "12",
+        "addr:postcode": "8051",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 413334751,
+        "osm_version": 11,
+        "osm_last_edit": "2026-09-18T17:06:40Z",
+        "quarter_id": 122,
+        "quarter_name": "Schwamendingen-Mitte",
+        "district_id": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5718792,
+          47.404782
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/440814822",
+      "properties": {
+        "name": "ALDI Suisse",
+        "brand": "ALDI",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": "Wehntalerstrasse",
+        "addr:housenumber": "634",
+        "addr:postcode": "8046",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 440814822,
+        "osm_version": 11,
+        "osm_last_edit": "2026-03-23T17:01:13Z",
+        "quarter_id": 111,
+        "quarter_name": "Affoltern",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4991627,
+          47.4231699
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/451720086",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Giesshübelstrasse",
+        "addr:housenumber": "65",
+        "addr:postcode": "8045",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 451720086,
+        "osm_version": 18,
+        "osm_last_edit": "2025-06-27T15:30:42Z",
+        "quarter_id": 31,
+        "quarter_name": "Alt-Wiedikon",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5173007,
+          47.3580599
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/452160401",
+      "properties": {
+        "name": "Spar",
+        "brand": "Spar",
+        "brand:wikidata": "Q610492",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Regensbergstrasse",
+        "addr:housenumber": "300",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 452160401,
+        "osm_version": 15,
+        "osm_last_edit": "2026-10-28T11:21:56Z",
+        "quarter_id": 111,
+        "quarter_name": "Affoltern",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5280301,
+          47.4115497
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/452715384",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Jonas-Furrer-Strasse",
+        "addr:housenumber": "21",
+        "addr:postcode": "8046",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 452715384,
+        "osm_version": 12,
+        "osm_last_edit": "2025-06-27T15:30:42Z",
+        "quarter_id": 111,
+        "quarter_name": "Affoltern",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5082174,
+          47.4204198
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/452715388",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "In Böden",
+        "addr:housenumber": "174",
+        "addr:postcode": "8046",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 452715388,
+        "osm_version": 8,
+        "osm_last_edit": "2025-04-10T12:05:55Z",
+        "quarter_id": 111,
+        "quarter_name": "Affoltern",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5080891,
+          47.4199085
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/457133149",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Hofwiesenstrasse",
+        "addr:housenumber": "354",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 457133149,
+        "osm_version": 16,
+        "osm_last_edit": "2026-10-18T18:50:58Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5427206,
+          47.4104509
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/470217716",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Röntgenstrasse",
+        "addr:housenumber": "48",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 470217716,
+        "osm_version": 7,
+        "osm_last_edit": "2024-06-04T19:46:07Z",
+        "quarter_id": 51,
+        "quarter_name": "Gewerbeschule",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.527125,
+          47.3847889
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/475341549",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Friesenbergplatz",
+        "addr:housenumber": "3",
+        "addr:postcode": "8045",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 475341549,
+        "osm_version": 11,
+        "osm_last_edit": "2025-08-19T08:56:28Z",
+        "quarter_id": 33,
+        "quarter_name": "Friesenberg",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5068265,
+          47.3609191
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/480274029",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Scheffelstrasse",
+        "addr:housenumber": "3",
+        "addr:postcode": "8037",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 480274029,
+        "osm_version": 14,
+        "osm_last_edit": "2025-06-27T15:30:42Z",
+        "quarter_id": 102,
+        "quarter_name": "Wipkingen",
+        "district_id": 10
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5292465,
+          47.3937084
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/480357406",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Hofwiesenstrasse",
+        "addr:housenumber": "135",
+        "addr:postcode": "8057",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 480357406,
+        "osm_version": 12,
+        "osm_last_edit": "2025-05-13T06:24:07Z",
+        "quarter_id": 61,
+        "quarter_name": "Unterstrass",
+        "district_id": 6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5326286,
+          47.3988666
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/481443886",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Bockhornstrasse",
+        "addr:housenumber": "1",
+        "addr:postcode": "8047",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 481443886,
+        "osm_version": 6,
+        "osm_last_edit": "2026-02-21T15:46:35Z",
+        "quarter_id": 91,
+        "quarter_name": "Albisrieden",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4839506,
+          47.3759665
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/482763774",
+      "properties": {
+        "name": "Aldi",
+        "brand": "ALDI",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": "Binzmühlestrasse",
+        "addr:housenumber": "102",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 482763774,
+        "osm_version": 17,
+        "osm_last_edit": "2026-02-13T11:36:15Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5390963,
+          47.4137515
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/546161433",
+      "properties": {
+        "name": "Lidl",
+        "brand": "Lidl",
+        "brand:wikidata": "Q151954",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Grubenstrasse",
+        "addr:housenumber": "28",
+        "addr:postcode": "8045",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 546161433,
+        "osm_version": 10,
+        "osm_last_edit": "2026-11-21T12:54:49Z",
+        "quarter_id": 31,
+        "quarter_name": "Alt-Wiedikon",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5149344,
+          47.3617716
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/614828024",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Hirzenbachstrasse",
+        "addr:housenumber": "40",
+        "addr:postcode": "8051",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 614828024,
+        "osm_version": 16,
+        "osm_last_edit": "2024-09-18T15:38:55Z",
+        "quarter_id": 123,
+        "quarter_name": "Hirzenbach",
+        "district_id": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5893605,
+          47.4034212
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/619528605",
+      "properties": {
+        "name": "Coop",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "In der Ey",
+        "addr:housenumber": "85",
+        "addr:postcode": "8047",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 619528605,
+        "osm_version": 12,
+        "osm_last_edit": "2023-01-26T06:17:07Z",
+        "quarter_id": 91,
+        "quarter_name": "Albisrieden",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4920191,
+          47.3702753
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/622099197",
+      "properties": {
+        "name": "Voi",
+        "brand": "VOI Migros Partner",
+        "brand:wikidata": null,
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Letzigraben",
+        "addr:housenumber": "239",
+        "addr:postcode": "8047",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 622099197,
+        "osm_version": 14,
+        "osm_last_edit": "2026-05-23T23:00:02Z",
+        "quarter_id": 91,
+        "quarter_name": "Albisrieden",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4927577,
+          47.3704893
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/639144592",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Winterthurerstrasse",
+        "addr:housenumber": "524",
+        "addr:postcode": "8051",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 639144592,
+        "osm_version": 13,
+        "osm_last_edit": "2025-06-27T15:30:42Z",
+        "quarter_id": 122,
+        "quarter_name": "Schwamendingen-Mitte",
+        "district_id": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5730423,
+          47.4037955
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/639144666",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Winterthurerstrasse",
+        "addr:housenumber": "524",
+        "addr:postcode": "8051",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 639144666,
+        "osm_version": 13,
+        "osm_last_edit": "2024-10-16T12:19:30Z",
+        "quarter_id": 122,
+        "quarter_name": "Schwamendingen-Mitte",
+        "district_id": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5727162,
+          47.403979
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/651273252",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Badenerstrasse",
+        "addr:housenumber": "15",
+        "addr:postcode": "8004",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 651273252,
+        "osm_version": 17,
+        "osm_last_edit": "2026-10-09T13:43:17Z",
+        "quarter_id": 41,
+        "quarter_name": "Werd",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5305624,
+          47.3732882
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/659862626",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Albisriederstrasse",
+        "addr:housenumber": "334",
+        "addr:postcode": "8047",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 659862626,
+        "osm_version": 11,
+        "osm_last_edit": "2026-11-15T19:34:50Z",
+        "quarter_id": 91,
+        "quarter_name": "Albisrieden",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.487038,
+          47.3758541
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/763322810",
+      "properties": {
+        "name": "Voi",
+        "brand": "VOI",
+        "brand:wikidata": "Q110277616",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Paradiesstrasse",
+        "addr:housenumber": "3",
+        "addr:postcode": "8038",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 763322810,
+        "osm_version": 15,
+        "osm_last_edit": "2026-08-07T14:15:28Z",
+        "quarter_id": 21,
+        "quarter_name": "Wollishofen",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.529589,
+          47.3347288
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/766705800",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Sophie-Taeuber-Strasse",
+        "addr:housenumber": "4",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 766705800,
+        "osm_version": 24,
+        "osm_last_edit": "2026-09-11T17:04:55Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5405759,
+          47.4134214
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/926918972",
+      "properties": {
+        "name": "Lidl",
+        "brand": "Lidl",
+        "brand:wikidata": "Q151954",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Ohmstrasse",
+        "addr:housenumber": "11",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 926918972,
+        "osm_version": 8,
+        "osm_last_edit": "2025-06-27T18:35:50Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5456832,
+          47.4103223
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/926957905",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 926957905,
+        "osm_version": 10,
+        "osm_last_edit": "2025-08-28T16:58:13Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5491079,
+          47.407567
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/970651005",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Witikonerstrasse",
+        "addr:housenumber": "409",
+        "addr:postcode": "8053",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 970651005,
+        "osm_version": 12,
+        "osm_last_edit": "2026-09-18T18:26:52Z",
+        "quarter_id": 74,
+        "quarter_name": "Witikon",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5947159,
+          47.3602011
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/995471959",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Toblerstrasse",
+        "addr:housenumber": "73",
+        "addr:postcode": "8044",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 995471959,
+        "osm_version": 14,
+        "osm_last_edit": "2026-11-21T12:50:40Z",
+        "quarter_id": 71,
+        "quarter_name": "Fluntern",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5594679,
+          47.3793846
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1004502006",
+      "properties": {
+        "name": "Spar",
+        "brand": "Spar",
+        "brand:wikidata": "Q610492",
+        "operator": "Spar Schweiz",
+        "shop": "supermarket",
+        "addr:street": "Schaffhauserstrasse",
+        "addr:housenumber": "239",
+        "addr:postcode": "8057",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1004502006,
+        "osm_version": 16,
+        "osm_last_edit": "2026-10-26T09:21:12Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5465484,
+          47.4028716
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1027136881",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Mühlackerstrasse",
+        "addr:housenumber": "199",
+        "addr:postcode": "8046",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1027136881,
+        "osm_version": 11,
+        "osm_last_edit": "2025-11-09T12:14:26Z",
+        "quarter_id": 111,
+        "quarter_name": "Affoltern",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4969763,
+          47.4256283
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1052078781",
+      "properties": {
+        "name": "Aldi",
+        "brand": "ALDI",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": "Schärenmoosstrasse",
+        "addr:housenumber": "77",
+        "addr:postcode": "8052",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1052078781,
+        "osm_version": 9,
+        "osm_last_edit": "2024-04-14T07:49:33Z",
+        "quarter_id": 119,
+        "quarter_name": "Seebach",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5568084,
+          47.4193147
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1108221061",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Dübendorfstrasse",
+        "addr:housenumber": "271",
+        "addr:postcode": "8051",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1108221061,
+        "osm_version": 16,
+        "osm_last_edit": "2025-04-18T11:10:44Z",
+        "quarter_id": 123,
+        "quarter_name": "Hirzenbach",
+        "district_id": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5878153,
+          47.400013
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1328399518",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Etzelstrasse",
+        "addr:housenumber": "6",
+        "addr:postcode": "8038",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1328399518,
+        "osm_version": 12,
+        "osm_last_edit": "2026-09-19T14:49:58Z",
+        "quarter_id": 21,
+        "quarter_name": "Wollishofen",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5307182,
+          47.3444645
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1365312935",
+      "properties": {
+        "name": "Coop",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Klosbachstrasse",
+        "addr:housenumber": "104",
+        "addr:postcode": "8032",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1365312935,
+        "osm_version": 9,
+        "osm_last_edit": "2026-04-11T18:52:05Z",
+        "quarter_id": 72,
+        "quarter_name": "Hottingen",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5608053,
+          47.3678218
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1409406549",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Witikonerstrasse",
+        "addr:housenumber": "293",
+        "addr:postcode": "8053",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1409406549,
+        "osm_version": 11,
+        "osm_last_edit": "2026-10-17T14:26:29Z",
+        "quarter_id": 74,
+        "quarter_name": "Witikon",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5856168,
+          47.3592095
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1409406611",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Witikonerstrasse",
+        "addr:housenumber": "299",
+        "addr:postcode": "8053",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1409406611,
+        "osm_version": 11,
+        "osm_last_edit": "2025-07-19T21:49:53Z",
+        "quarter_id": 74,
+        "quarter_name": "Witikon",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5863177,
+          47.3584946
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1488679095",
+      "properties": {
+        "name": "Lidl",
+        "brand": "Lidl",
+        "brand:wikidata": "Q151954",
+        "operator": "Lidl Schweiz",
+        "shop": "supermarket",
+        "addr:street": "Ueberlandstrasse",
+        "addr:housenumber": "381",
+        "addr:postcode": "8051",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1488679095,
+        "osm_version": 6,
+        "osm_last_edit": "2024-10-16T12:08:39Z",
+        "quarter_id": 122,
+        "quarter_name": "Schwamendingen-Mitte",
+        "district_id": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5852962,
+          47.4077499
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1584586785",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Hofwiesenstrasse",
+        "addr:housenumber": "370",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1584586785,
+        "osm_version": 21,
+        "osm_last_edit": "2026-10-03T15:23:51Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5445995,
+          47.4112061
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1701214501",
+      "properties": {
+        "name": "Spar",
+        "brand": "Spar",
+        "brand:wikidata": "Q610492",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Dolderstrasse",
+        "addr:housenumber": "5",
+        "addr:postcode": "8032",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1701214501,
+        "osm_version": 13,
+        "osm_last_edit": "2026-10-28T11:15:50Z",
+        "quarter_id": 72,
+        "quarter_name": "Hottingen",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5569289,
+          47.370276
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1702309786",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Birmensdorferstrasse",
+        "addr:housenumber": "406",
+        "addr:postcode": "8055",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1702309786,
+        "osm_version": 11,
+        "osm_last_edit": "2023-01-26T06:07:53Z",
+        "quarter_id": 34,
+        "quarter_name": "Sihlfeld",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5029311,
+          47.3692207
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1702309790",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Birmensdorferstrasse",
+        "addr:housenumber": "320",
+        "addr:postcode": "8055",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1702309790,
+        "osm_version": 12,
+        "osm_last_edit": "2026-11-09T12:06:14Z",
+        "quarter_id": 34,
+        "quarter_name": "Sihlfeld",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5084445,
+          47.3702412
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1702309814",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": "Denner",
+        "shop": "supermarket",
+        "addr:street": "Birmensdorferstrasse",
+        "addr:housenumber": "320",
+        "addr:postcode": "8055",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1702309814,
+        "osm_version": 12,
+        "osm_last_edit": "2024-04-21T23:07:57Z",
+        "quarter_id": 34,
+        "quarter_name": "Sihlfeld",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.508715,
+          47.370239
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1756956245",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Bärengasse",
+        "addr:housenumber": "16",
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1756956245,
+        "osm_version": 8,
+        "osm_last_edit": "2024-04-09T17:41:33Z",
+        "quarter_id": 14,
+        "quarter_name": "City",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5371359,
+          47.3702894
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1925758931",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Birmensdorferstrasse",
+        "addr:housenumber": "200",
+        "addr:postcode": "8003",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1925758931,
+        "osm_version": 8,
+        "osm_last_edit": "2024-04-16T09:54:25Z",
+        "quarter_id": 34,
+        "quarter_name": "Sihlfeld",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5158561,
+          47.3707927
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/1934829189",
+      "properties": {
+        "name": "Coop",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Gutstrasse",
+        "addr:housenumber": "159",
+        "addr:postcode": "8047",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 1934829189,
+        "osm_version": 10,
+        "osm_last_edit": "2024-07-22T12:38:12Z",
+        "quarter_id": 91,
+        "quarter_name": "Albisrieden",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5023375,
+          47.3737493
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2028881218",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Lindenplatz",
+        "addr:housenumber": "6",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 2028881218,
+        "osm_version": 11,
+        "osm_last_edit": "2025-08-28T16:50:22Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4854662,
+          47.3875596
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2264702137",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Badenerstrasse",
+        "addr:housenumber": "650",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 2264702137,
+        "osm_version": 9,
+        "osm_last_edit": "2025-08-06T16:25:11Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4889206,
+          47.3874101
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2323174782",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Europaallee",
+        "addr:housenumber": "5",
+        "addr:postcode": "8004",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 2323174782,
+        "osm_version": 13,
+        "osm_last_edit": "2026-08-12T11:54:28Z",
+        "quarter_id": 42,
+        "quarter_name": "Langstrasse",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5347195,
+          47.3777313
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2330421254",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Altstetterstrasse",
+        "addr:housenumber": "145",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 2330421254,
+        "osm_version": 10,
+        "osm_last_edit": "2026-03-02T17:06:42Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4875671,
+          47.3882833
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2335085510",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Wallisellenstrasse",
+        "addr:housenumber": "333",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 2335085510,
+        "osm_version": 8,
+        "osm_last_edit": "2024-03-03T22:28:11Z",
+        "quarter_id": 121,
+        "quarter_name": "Saatlen",
+        "district_id": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5626146,
+          47.4111941
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2516241931",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Vulkanplatz",
+        "addr:housenumber": null,
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 2516241931,
+        "osm_version": 12,
+        "osm_last_edit": "2026-07-23T21:08:28Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4898151,
+          47.3921264
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2737102569",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Hohlstrasse",
+        "addr:housenumber": "610",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 2737102569,
+        "osm_version": 7,
+        "osm_last_edit": "2024-10-16T12:19:30Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4848889,
+          47.3919775
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2743729939",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Leimbachstrasse",
+        "addr:housenumber": "200",
+        "addr:postcode": "8041",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 2743729939,
+        "osm_version": 10,
+        "osm_last_edit": "2026-10-30T16:44:19Z",
+        "quarter_id": 23,
+        "quarter_name": "Leimbach",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.514451,
+          47.3261834
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2984223833",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Baslerstrasse",
+        "addr:housenumber": "50",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 2984223833,
+        "osm_version": 11,
+        "osm_last_edit": "2025-04-20T01:26:58Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4996784,
+          47.3862616
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3000097561",
+      "properties": {
+        "name": "VOI",
+        "brand": "VOI Migros Partner",
+        "brand:wikidata": null,
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Ankenweid",
+        "addr:housenumber": "10",
+        "addr:postcode": "8041",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3000097561,
+        "osm_version": 12,
+        "osm_last_edit": "2025-01-31T18:54:32Z",
+        "quarter_id": 23,
+        "quarter_name": "Leimbach",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5152768,
+          47.329774
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3021856041",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Giesshübelstrasse",
+        "addr:housenumber": "65",
+        "addr:postcode": "8045",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3021856041,
+        "osm_version": 11,
+        "osm_last_edit": "2026-05-29T11:35:47Z",
+        "quarter_id": 31,
+        "quarter_name": "Alt-Wiedikon",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5179737,
+          47.3581751
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3150789475",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Schwellistrasse",
+        "addr:housenumber": "69",
+        "addr:postcode": "8052",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3150789475,
+        "osm_version": 10,
+        "osm_last_edit": "2026-09-11T17:00:43Z",
+        "quarter_id": 119,
+        "quarter_name": "Seebach",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5377913,
+          47.4249628
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3284625705",
+      "properties": {
+        "name": "Witiker",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": "Bio Partner Schweiz AG",
+        "shop": "supermarket",
+        "addr:street": "Witikonerstrasse",
+        "addr:housenumber": "293",
+        "addr:postcode": "8053",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3284625705,
+        "osm_version": 14,
+        "osm_last_edit": "2025-07-19T21:49:53Z",
+        "quarter_id": 74,
+        "quarter_name": "Witikon",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5857036,
+          47.3588218
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3448496356",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Limmatstrasse",
+        "addr:housenumber": "275",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3448496356,
+        "osm_version": 12,
+        "osm_last_edit": "2025-08-07T21:37:32Z",
+        "quarter_id": 52,
+        "quarter_name": "Escher Wyss",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5251005,
+          47.3888231
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3503429368",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 3503429368,
+        "osm_version": 12,
+        "osm_last_edit": "2026-09-18T13:26:44Z",
+        "quarter_id": 52,
+        "quarter_name": "Escher Wyss",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5086042,
+          47.3901181
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3582021500",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Kappenbühlweg",
+        "addr:housenumber": "5",
+        "addr:postcode": "8049",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3582021500,
+        "osm_version": 17,
+        "osm_last_edit": "2026-06-27T15:40:35Z",
+        "quarter_id": 101,
+        "quarter_name": "Höngg",
+        "district_id": 10
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4979498,
+          47.4033485
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3653968759",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Pfingstweidstrasse",
+        "addr:housenumber": "106",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3653968759,
+        "osm_version": 8,
+        "osm_last_edit": "2025-11-23T12:58:03Z",
+        "quarter_id": 52,
+        "quarter_name": "Escher Wyss",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5081865,
+          47.3911135
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3721143528",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Leimbachstrasse",
+        "addr:housenumber": "23",
+        "addr:postcode": "8041",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3721143528,
+        "osm_version": 12,
+        "osm_last_edit": "2025-11-20T19:41:21Z",
+        "quarter_id": 23,
+        "quarter_name": "Leimbach",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5190003,
+          47.3359942
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3732510103",
+      "properties": {
+        "name": "Lidl",
+        "brand": "Lidl",
+        "brand:wikidata": "Q151954",
+        "operator": "Lidl Schweiz",
+        "shop": "supermarket",
+        "addr:street": "Hofwiesenstrasse",
+        "addr:housenumber": "350",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3732510103,
+        "osm_version": 6,
+        "osm_last_edit": "2026-10-18T18:50:58Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5428255,
+          47.4103235
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3740393252",
+      "properties": {
+        "name": "LeShuk",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Waffenplatzstrasse",
+        "addr:housenumber": "53",
+        "addr:postcode": "8002",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3740393252,
+        "osm_version": 8,
+        "osm_last_edit": "2026-02-26T17:33:33Z",
+        "quarter_id": 24,
+        "quarter_name": "Enge",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5271404,
+          47.3585964
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3803341748",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Bachmattstrasse",
+        "addr:housenumber": "59",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 3803341748,
+        "osm_version": 7,
+        "osm_last_edit": "2025-10-22T10:10:12Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4836676,
+          47.3888549
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4205801489",
+      "properties": {
+        "name": "Aldi",
+        "brand": "ALDI",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": "Baumackerstrasse",
+        "addr:housenumber": "35",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4205801489,
+        "osm_version": 13,
+        "osm_last_edit": "2025-04-19T09:38:29Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5437302,
+          47.4089295
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4206582889",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Schwamendingenstrasse",
+        "addr:housenumber": "24",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4206582889,
+        "osm_version": 9,
+        "osm_last_edit": "2025-06-24T20:45:08Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5485107,
+          47.4073192
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4306410933",
+      "properties": {
+        "name": "Lidl",
+        "brand": "Lidl",
+        "brand:wikidata": "Q151954",
+        "operator": "Lidl Schweiz",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 4306410933,
+        "osm_version": 10,
+        "osm_last_edit": "2026-09-16T09:15:24Z",
+        "quarter_id": 42,
+        "quarter_name": "Langstrasse",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5193941,
+          47.3754253
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4310529908",
+      "properties": {
+        "name": "Spar",
+        "brand": "Spar",
+        "brand:wikidata": "Q610492",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Freilagerstrasse",
+        "addr:housenumber": "51",
+        "addr:postcode": "8047",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4310529908,
+        "osm_version": 14,
+        "osm_last_edit": "2026-10-28T10:57:48Z",
+        "quarter_id": 91,
+        "quarter_name": "Albisrieden",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4896864,
+          47.3800378
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4314993996",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Baumackerstrasse",
+        "addr:housenumber": "35",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4314993996,
+        "osm_version": 19,
+        "osm_last_edit": "2026-06-01T19:10:38Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5433264,
+          47.4090314
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4328291097",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Seestrasse",
+        "addr:housenumber": "339",
+        "addr:postcode": "8038",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4328291097,
+        "osm_version": 13,
+        "osm_last_edit": "2026-08-01T17:28:52Z",
+        "quarter_id": 21,
+        "quarter_name": "Wollishofen",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5330722,
+          47.3471862
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4361991158",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Universitätstrasse",
+        "addr:housenumber": "101",
+        "addr:postcode": "8006",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4361991158,
+        "osm_version": 9,
+        "osm_last_edit": "2025-08-19T08:56:28Z",
+        "quarter_id": 63,
+        "quarter_name": "Oberstrass",
+        "district_id": 6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5480794,
+          47.3838209
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4423175779",
+      "properties": {
+        "name": "Aldi",
+        "brand": "ALDI",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": "Zollstrasse",
+        "addr:housenumber": "58",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4423175779,
+        "osm_version": 11,
+        "osm_last_edit": "2025-04-26T19:46:49Z",
+        "quarter_id": 51,
+        "quarter_name": "Gewerbeschule",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5331122,
+          47.3809181
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4424654362",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4424654362,
+        "osm_version": 15,
+        "osm_last_edit": "2026-10-04T05:44:19Z",
+        "quarter_id": 14,
+        "quarter_name": "City",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5404169,
+          47.3782902
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4424679510",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4424679510,
+        "osm_version": 11,
+        "osm_last_edit": "2026-03-22T07:53:59Z",
+        "quarter_id": 14,
+        "quarter_name": "City",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.538369,
+          47.3778252
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4424939155",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4424939155,
+        "osm_version": 11,
+        "osm_last_edit": "2026-11-27T18:10:11Z",
+        "quarter_id": 14,
+        "quarter_name": "City",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5394102,
+          47.3770315
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4466482789",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Zollstrasse",
+        "addr:housenumber": "42",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4466482789,
+        "osm_version": 9,
+        "osm_last_edit": "2026-08-06T00:52:22Z",
+        "quarter_id": 51,
+        "quarter_name": "Gewerbeschule",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5348898,
+          47.3806921
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4827130190",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Albisriederstrasse",
+        "addr:housenumber": "363",
+        "addr:postcode": "8047",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4827130190,
+        "osm_version": 9,
+        "osm_last_edit": "2026-06-07T18:15:32Z",
+        "quarter_id": 91,
+        "quarter_name": "Albisrieden",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.485718,
+          47.3752033
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4827131027",
+      "properties": {
+        "name": "M-Outlet",
+        "brand": "Outlet Migros",
+        "brand:wikidata": null,
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 4827131027,
+        "osm_version": 5,
+        "osm_last_edit": "2026-09-18T13:26:44Z",
+        "quarter_id": 52,
+        "quarter_name": "Escher Wyss",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5087068,
+          47.3900919
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4827131028",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Winterthurerstrasse",
+        "addr:housenumber": "2-4",
+        "addr:postcode": "8006",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4827131028,
+        "osm_version": 9,
+        "osm_last_edit": "2025-08-29T08:53:53Z",
+        "quarter_id": 63,
+        "quarter_name": "Oberstrass",
+        "district_id": 6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5486931,
+          47.3859928
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4827131029",
+      "properties": {
+        "name": "VOI",
+        "brand": "VOI Migros Partner",
+        "brand:wikidata": null,
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Grünauring",
+        "addr:housenumber": "37",
+        "addr:postcode": "8064",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4827131029,
+        "osm_version": 11,
+        "osm_last_edit": "2024-06-19T06:53:51Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4865224,
+          47.396145
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4833061561",
+      "properties": {
+        "name": "mio by migrolino",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4833061561,
+        "osm_version": 10,
+        "osm_last_edit": "2025-12-26T12:55:34Z",
+        "quarter_id": 14,
+        "quarter_name": "City",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5414867,
+          47.3782388
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4838591606",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4838591606,
+        "osm_version": 8,
+        "osm_last_edit": "2026-05-02T08:54:37Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5434973,
+          47.4105537
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4838594339",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": "Denner",
+        "shop": "supermarket",
+        "addr:street": "Altstetterstrasse",
+        "addr:housenumber": "145",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4838594339,
+        "osm_version": 8,
+        "osm_last_edit": "2024-10-16T12:19:30Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4870669,
+          47.3887075
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4838594390",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": "Denner",
+        "shop": "supermarket",
+        "addr:street": "Baslerstrasse",
+        "addr:housenumber": "50",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4838594390,
+        "osm_version": 9,
+        "osm_last_edit": "2024-03-13T23:58:25Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4995797,
+          47.3859997
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4841796184",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Limmatstrasse",
+        "addr:housenumber": "152",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4841796184,
+        "osm_version": 17,
+        "osm_last_edit": "2026-10-20T18:40:57Z",
+        "quarter_id": 51,
+        "quarter_name": "Gewerbeschule",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5318296,
+          47.3857631
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4848816876",
+      "properties": {
+        "name": "Coop City",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Bahnhofstrasse",
+        "addr:housenumber": "57",
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4848816876,
+        "osm_version": 7,
+        "osm_last_edit": "2026-07-29T01:17:51Z",
+        "quarter_id": 14,
+        "quarter_name": "City",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.537713,
+          47.3729278
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4857382066",
+      "properties": {
+        "name": "Bahar Shop",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Forchstrasse",
+        "addr:housenumber": "140",
+        "addr:postcode": "8032",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4857382066,
+        "osm_version": 6,
+        "osm_last_edit": "2025-10-26T14:29:43Z",
+        "quarter_id": 73,
+        "quarter_name": "Hirslanden",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5633792,
+          47.3604083
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4868938542",
+      "properties": {
+        "name": "Aldi",
+        "brand": "ALDI",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": "Badenerstrasse",
+        "addr:housenumber": "565",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4868938542,
+        "osm_version": 9,
+        "osm_last_edit": "2026-03-23T18:38:42Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4978671,
+          47.3838311
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4880906388",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Seefeldstrasse",
+        "addr:housenumber": "35",
+        "addr:postcode": "8008",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4880906388,
+        "osm_version": 9,
+        "osm_last_edit": "2025-11-15T14:05:06Z",
+        "quarter_id": 82,
+        "quarter_name": "Mühlebach",
+        "district_id": 8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.549921,
+          47.363156
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4896104281",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 4896104281,
+        "osm_version": 13,
+        "osm_last_edit": "2026-11-25T10:35:15Z",
+        "quarter_id": 31,
+        "quarter_name": "Alt-Wiedikon",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5230643,
+          47.3574739
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4896104282",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Am Suteracher",
+        "addr:housenumber": "14",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4896104282,
+        "osm_version": 6,
+        "osm_last_edit": "2026-09-11T12:15:19Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.471856,
+          47.3898336
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4896104283",
+      "properties": {
+        "name": "Coop City Oerlikon Food",
+        "brand": "Coop City",
+        "brand:wikidata": "Q120492050",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Wallisellenstrasse",
+        "addr:housenumber": "1",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4896104283,
+        "osm_version": 5,
+        "osm_last_edit": "2026-03-03T13:37:58Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5467405,
+          47.4104766
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4896104284",
+      "properties": {
+        "name": "Coop",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Seefeldstrasse",
+        "addr:housenumber": "199",
+        "addr:postcode": "8008",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 4896104284,
+        "osm_version": 5,
+        "osm_last_edit": "2025-11-06T15:30:23Z",
+        "quarter_id": 82,
+        "quarter_name": "Mühlebach",
+        "district_id": 8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.558975,
+          47.3533217
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/5100510935",
+      "properties": {
+        "name": "der bioladen",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Altstetterstrasse",
+        "addr:housenumber": "128",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 5100510935,
+        "osm_version": 7,
+        "osm_last_edit": "2026-10-03T13:51:31Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.486568,
+          47.3893787
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/5280373595",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Frankentalerstrasse",
+        "addr:housenumber": "20",
+        "addr:postcode": "8049",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 5280373595,
+        "osm_version": 9,
+        "osm_last_edit": "2026-10-05T16:24:21Z",
+        "quarter_id": 101,
+        "quarter_name": "Höngg",
+        "district_id": 10
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4813811,
+          47.4058783
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/5501235322",
+      "properties": {
+        "name": "Megagross",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 5501235322,
+        "osm_version": 2,
+        "osm_last_edit": "2021-05-06T15:48:23Z",
+        "quarter_id": 123,
+        "quarter_name": "Hirzenbach",
+        "district_id": 12
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5921993,
+          47.4058474
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/5658634794",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 5658634794,
+        "osm_version": 8,
+        "osm_last_edit": "2025-06-30T20:54:18Z",
+        "quarter_id": 24,
+        "quarter_name": "Enge",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5358482,
+          47.3677811
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/5801470557",
+      "properties": {
+        "name": "Quartierdepot",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": "Genossenschaft Quartierdepot",
+        "shop": "supermarket",
+        "addr:street": "Rötelstrasse",
+        "addr:housenumber": "124",
+        "addr:postcode": "8057",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 5801470557,
+        "osm_version": 6,
+        "osm_last_edit": "2026-03-04T16:23:23Z",
+        "quarter_id": 61,
+        "quarter_name": "Unterstrass",
+        "district_id": 6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.532694,
+          47.3969958
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/6011935004",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Andreasstrasse",
+        "addr:housenumber": "5",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 6011935004,
+        "osm_version": 10,
+        "osm_last_edit": "2026-02-20T10:21:45Z",
+        "quarter_id": 115,
+        "quarter_name": "Oerlikon",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5470117,
+          47.4128725
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/6307458232",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Vulkanstrasse",
+        "addr:housenumber": "108",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 6307458232,
+        "osm_version": 7,
+        "osm_last_edit": "2025-11-05T06:48:51Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4839444,
+          47.393543
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/6464112410",
+      "properties": {
+        "name": "Migros Daily",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Zollstrasse",
+        "addr:housenumber": "6",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 6464112410,
+        "osm_version": 13,
+        "osm_last_edit": "2026-09-02T06:20:17Z",
+        "quarter_id": 51,
+        "quarter_name": "Gewerbeschule",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5369016,
+          47.3798035
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/6551162306",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 6551162306,
+        "osm_version": 15,
+        "osm_last_edit": "2026-11-27T18:10:56Z",
+        "quarter_id": 42,
+        "quarter_name": "Langstrasse",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5359062,
+          47.3783949
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/6734792611",
+      "properties": {
+        "name": "VOI",
+        "brand": "VOI Migros Partner",
+        "brand:wikidata": null,
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Hönggerstrasse",
+        "addr:housenumber": "117",
+        "addr:postcode": "8037",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 6734792611,
+        "osm_version": 7,
+        "osm_last_edit": "2024-08-08T21:28:21Z",
+        "quarter_id": 102,
+        "quarter_name": "Wipkingen",
+        "district_id": 10
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5183575,
+          47.3953281
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/6780925737",
+      "properties": {
+        "name": "Aldi",
+        "brand": "ALDI",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 6780925737,
+        "osm_version": 5,
+        "osm_last_edit": "2025-07-19T21:49:53Z",
+        "quarter_id": 74,
+        "quarter_name": "Witikon",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5857175,
+          47.3585316
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/6864319131",
+      "properties": {
+        "name": "VOI",
+        "brand": "VOI Migros Partner",
+        "brand:wikidata": null,
+        "operator": "Genossenschaft Migros Zürich",
+        "shop": "supermarket",
+        "addr:street": "Albisriederstrasse",
+        "addr:housenumber": "253",
+        "addr:postcode": "8047",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 6864319131,
+        "osm_version": 7,
+        "osm_last_edit": "2026-06-01T03:26:49Z",
+        "quarter_id": 91,
+        "quarter_name": "Albisrieden",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4939806,
+          47.3782978
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/7050614306",
+      "properties": {
+        "name": "Denner Express",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 7050614306,
+        "osm_version": 5,
+        "osm_last_edit": "2026-04-18T11:33:50Z",
+        "quarter_id": 71,
+        "quarter_name": "Fluntern",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5594892,
+          47.3788745
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/7128607034",
+      "properties": {
+        "name": "Letzi Markt",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 7128607034,
+        "osm_version": 2,
+        "osm_last_edit": "2026-04-20T17:50:58Z",
+        "quarter_id": 34,
+        "quarter_name": "Sihlfeld",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5031983,
+          47.3807898
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/7128726985",
+      "properties": {
+        "name": "Lidl",
+        "brand": "Lidl",
+        "brand:wikidata": "Q151954",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Förrlibuckstrasse",
+        "addr:housenumber": "62",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 7128726985,
+        "osm_version": 12,
+        "osm_last_edit": "2025-08-06T16:59:00Z",
+        "quarter_id": 52,
+        "quarter_name": "Escher Wyss",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5156978,
+          47.3924034
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/7294728303",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Letzigraben",
+        "addr:housenumber": "120",
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 7294728303,
+        "osm_version": 6,
+        "osm_last_edit": "2026-07-19T16:54:12Z",
+        "quarter_id": 91,
+        "quarter_name": "Albisrieden",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4973375,
+          47.3765114
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/7403555052",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Badenerstrasse",
+        "addr:housenumber": "621",
+        "addr:postcode": "8048",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 7403555052,
+        "osm_version": 3,
+        "osm_last_edit": "2024-08-05T14:18:20Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4924667,
+          47.3857952
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/7591924440",
+      "properties": {
+        "name": "Lidl",
+        "brand": "Lidl",
+        "brand:wikidata": "Q151954",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Wehntalerstrasse",
+        "addr:housenumber": "625",
+        "addr:postcode": "8046",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 7591924440,
+        "osm_version": 4,
+        "osm_last_edit": "2025-12-29T04:25:50Z",
+        "quarter_id": 111,
+        "quarter_name": "Affoltern",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.4993168,
+          47.4222889
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8541239873",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Maschinenstrasse",
+        "addr:housenumber": "10",
+        "addr:postcode": "8005",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 8541239873,
+        "osm_version": 5,
+        "osm_last_edit": "2026-07-15T12:03:42Z",
+        "quarter_id": 52,
+        "quarter_name": "Escher Wyss",
+        "district_id": 5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5173402,
+          47.3874546
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/10039185638",
+      "properties": {
+        "name": "Denner",
+        "brand": "Denner",
+        "brand:wikidata": "Q379911",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 10039185638,
+        "osm_version": 5,
+        "osm_last_edit": "2026-09-10T13:32:32Z",
+        "quarter_id": 119,
+        "quarter_name": "Seebach",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5423108,
+          47.4142481
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/10162233917",
+      "properties": {
+        "name": "Sala-Thai",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Zwinglistrasse",
+        "addr:housenumber": "32",
+        "addr:postcode": "8004",
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 10162233917,
+        "osm_version": 3,
+        "osm_last_edit": "2024-06-07T18:27:27Z",
+        "quarter_id": 42,
+        "quarter_name": "Langstrasse",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5280298,
+          47.3788027
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/10235419981",
+      "properties": {
+        "name": "Vitus",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Ankengasse",
+        "addr:housenumber": "7",
+        "addr:postcode": "8001",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 10235419981,
+        "osm_version": 2,
+        "osm_last_edit": "2024-10-26T16:28:11Z",
+        "quarter_id": 11,
+        "quarter_name": "Rathaus",
+        "district_id": 1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5436433,
+          47.3714338
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/10275991828",
+      "properties": {
+        "name": "Spyri Corner Shop",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 10275991828,
+        "osm_version": 1,
+        "osm_last_edit": "2022-12-20T14:44:55Z",
+        "quarter_id": 71,
+        "quarter_name": "Fluntern",
+        "district_id": 7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5523391,
+          47.3823876
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/10711459945",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": "Coop Genossenschaft",
+        "shop": "supermarket",
+        "addr:street": "Birmensdorferstrasse",
+        "addr:housenumber": "310",
+        "addr:postcode": "8055",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 10711459945,
+        "osm_version": 2,
+        "osm_last_edit": "2026-07-18T18:41:31Z",
+        "quarter_id": 34,
+        "quarter_name": "Sihlfeld",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5091748,
+          47.3699617
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11049758254",
+      "properties": {
+        "name": "Spar",
+        "brand": "Spar",
+        "brand:wikidata": "Q610492",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Spinnereiplatz",
+        "addr:housenumber": "4",
+        "addr:postcode": "8041",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 11049758254,
+        "osm_version": 7,
+        "osm_last_edit": "2026-10-28T11:23:58Z",
+        "quarter_id": 21,
+        "quarter_name": "Wollishofen",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.520261,
+          47.3383269
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11228026395",
+      "properties": {
+        "name": "egemarket",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 11228026395,
+        "osm_version": 1,
+        "osm_last_edit": "2023-09-29T20:49:18Z",
+        "quarter_id": 42,
+        "quarter_name": "Langstrasse",
+        "district_id": 4
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5244472,
+          47.3801151
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/11416840012",
+      "properties": {
+        "name": "ALDI Suisse",
+        "brand": "ALDI",
+        "brand:wikidata": "Q41171672",
+        "operator": "Aldi Suisse",
+        "shop": "supermarket",
+        "addr:street": "Mythenquai",
+        "addr:housenumber": "353",
+        "addr:postcode": "8038",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 11416840012,
+        "osm_version": 3,
+        "osm_last_edit": "2026-03-13T16:33:38Z",
+        "quarter_id": 21,
+        "quarter_name": "Wollishofen",
+        "district_id": 2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5347971,
+          47.3453556
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/12224169402",
+      "properties": {
+        "name": "Coop",
+        "brand": "Coop",
+        "brand:wikidata": "Q432564",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Hofwiesenstrasse",
+        "addr:housenumber": "185",
+        "addr:postcode": "8057",
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 12224169402,
+        "osm_version": 4,
+        "osm_last_edit": "2025-09-22T18:15:38Z",
+        "quarter_id": 61,
+        "quarter_name": "Unterstrass",
+        "district_id": 6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5345212,
+          47.4019397
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/12875861719",
+      "properties": {
+        "name": "Aldi",
+        "brand": null,
+        "brand:wikidata": null,
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 12875861719,
+        "osm_version": 2,
+        "osm_last_edit": "2026-03-03T18:53:41Z",
+        "quarter_id": 31,
+        "quarter_name": "Alt-Wiedikon",
+        "district_id": 3
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5092088,
+          47.3696054
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/13269464013",
+      "properties": {
+        "name": "Migros",
+        "brand": "Migros",
+        "brand:wikidata": "Q680727",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": "Leutschenbachstrasse",
+        "addr:housenumber": "26",
+        "addr:postcode": "8050",
+        "addr:city": "Zürich",
+        "osm_type": "node",
+        "osm_id": 13269464013,
+        "osm_version": 1,
+        "osm_last_edit": "2025-10-30T03:20:42Z",
+        "quarter_id": 119,
+        "quarter_name": "Seebach",
+        "district_id": 11
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.5538033,
+          47.4149752
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/13608171593",
+      "properties": {
+        "name": "Lidl",
+        "brand": "Lidl",
+        "brand:wikidata": "Q151954",
+        "operator": null,
+        "shop": "supermarket",
+        "addr:street": null,
+        "addr:housenumber": null,
+        "addr:postcode": null,
+        "addr:city": null,
+        "osm_type": "node",
+        "osm_id": 13608171593,
+        "osm_version": 1,
+        "osm_last_edit": "2026-02-28T19:29:12Z",
+        "quarter_id": 92,
+        "quarter_name": "Altstetten",
+        "district_id": 9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          8.500637,
+          47.3844623
+        ]
+      }
+    }
+  ]
+}
