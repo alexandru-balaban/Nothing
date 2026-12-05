@@ -209,8 +209,7 @@ function updateAmbientUI(){
   const minute=currentMinute(),key=Math.round(minute*60)+'-'+view+'-'+focus+'-'+selectedTrainId+'-'+(result?.selected?.id||'');
   if(ambientUIStamp===key)return;ambientUIStamp=key;
   const road=transport.traffic&&minute<1440?trafficAt(transport.traffic,minute):null, trains=trainsAt(minute);
-  $('#traffic-flow').textContent=road?whole(road.vehiclesPerHour):'–';$('#metric-road').textContent=road?whole(road.vehiclesPerHour):'–';$('#metric-road-note').textContent=road?'17 Nov 2026 · '+civil(road.hour*60)+'–'+civil((road.hour+1)*60)+' · 81 sites':'Hourly detector passages';
-  $('#traffic-detail').textContent=road?road.stationCount+' sites · passages / h':'Counter passages / hour';
+  $('#metric-road').textContent=road?whole(road.vehiclesPerHour):'–';$('#metric-road-note').textContent=road?'17 Nov 2026 · '+civil(road.hour*60)+'–'+civil((road.hour+1)*60)+' · 81 sites':'Hourly detector passages';
   $('#heavy-flow').textContent=road?whole(road.classes.truck):'–';
   $('#heavy-detail').textContent=road?whole(road.classes.car)+' cars · '+whole(road.classes.van)+' vans / h':'Recorded / hour';
   const cityTrains=trains.filter(t=>t.inCity!==false);
