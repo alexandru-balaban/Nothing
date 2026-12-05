@@ -12,7 +12,13 @@ export const DEFAULTS = Object.freeze({
 });
 const ORIGIN = {id:'origin', name:'Western consolidation', lon:8.035, lat:47.392};
 const RELEASE = [360,510,645];
-const WESTERN_ROAD_KM = 39;
+export const WESTERN_ROAD_KM = 39;
+const CARRIER_LAUNCH_SECONDS = 2;
+const CARRIERS_PER_MINUTE = 60 / CARRIER_LAUNCH_SECONDS;
+export const CARRIERS_PER_HOUR = 60 * CARRIERS_PER_MINUTE;
+const HUB_AREA_M2 = 1850;
+const HUB_OPERATING_DAYS = 300;
+const HUB_HANDLING_PER_PALLET = 7.75;
 const clamp = (x,min,max) => Math.max(min,Math.min(max,x));
 const coord = p => [p.lon,p.lat];
 
@@ -278,7 +284,7 @@ function evaluate(data,hub,orders,s,direct=false,detail=false) {
       // A wave is available at the urban hub once all its containers have entered
       // the line, completed the trip and passed receiving. Service during handling
       // is conservatively modeled as a common release time for the wave.
-      const arrival=direct?RELEASE[w]:(RELEASE[w]+s.transferMinutes+waveSlots[w]/30+lineMinutes+s.transferMinutes);
+      const arrival=direct?RELEASE[w]:(RELEASE[w]+s.transferMinutes+waveSlots[w]/CARRIERS_PER_MINUTE+lineMinutes+s.transferMinutes);
       const batches=buildBatches(data,groups[type][w],type,vehicles[type].capacity);
       for(let b=0;b<batches.length;b++) {
         let stops=batches[b];
@@ -321,7 +327,7 @@ function evaluate(data,hub,orders,s,direct=false,detail=false) {
     const inventoryEvents=[];
     for(let w=0;w<waves.length;w++) {
       for(let k=0;k<waveSlots[w];k++) {
-        const depart=RELEASE[w]+s.transferMinutes+k/30;
+        const depart=RELEASE[w]+s.transferMinutes+k/CARRIERS_PER_MINUTE;
         inventoryEvents.push([depart,1],[depart+shuttleCycleMinutes,-1]);
       }
     }
@@ -332,8 +338,8 @@ function evaluate(data,hub,orders,s,direct=false,detail=false) {
     fleet.push({type:'shuttle',name:VEHICLES.shuttle.name,count:peak,tours:slots,stops:waves.filter(Boolean).length,
       pallets:totalPallets,km:hub.tunnelKm*slots});
   }
-  const space=direct?0:1850*hub.rent/300;
-  const handling=direct?0:totalPallets*7.75*s.wage;
+  const space=direct?0:HUB_AREA_M2*hub.rent/HUB_OPERATING_DAYS;
+  const handling=direct?0:totalPallets*HUB_HANDLING_PER_PALLET*s.wage;
   const nonTunnelCost=roadCost+space+handling;
   const tariff=direct?0:totalPallets*s.tunnelTariff;
   const dailyCost=nonTunnelCost+tariff;
@@ -382,8 +388,8 @@ function modelFeatures(data,s,h,orders) {
 }
 
 function formulaCost(h,s,volume) {
-  const dailySpace=1850*h.rent/300;
-  return dailySpace/Math.max(1,volume)+7.75*s.wage;
+  const dailySpace=HUB_AREA_M2*h.rent/HUB_OPERATING_DAYS;
+  return dailySpace/Math.max(1,volume)+HUB_HANDLING_PER_PALLET*s.wage;
 }
 
 function neuralEstimate(model,x) {
@@ -399,8 +405,8 @@ function neuralEstimate(model,x) {
 export function trainingRows(data,options) {
   const s=normalize({...options,tunnelTariff:0});
   const orders=makeOrders(data,s);
-  const {comparisons}=compare(data,orders,s);
-  return comparisons.map(h=>{
+  return data.hubs.map(hub=>{
+    const h=evaluate(data,hub,orders,s);
     const known=formulaCost(h,s,h.totalPallets);
     return {x:modelFeatures(data,s,h,orders),y:h.costPerPallet-known,known,hub:h.id,seed:s.seed};
   });

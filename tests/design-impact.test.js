@@ -1,18 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {gunzipSync} from 'node:zlib';
 import {createDefaultPlan,designImpact,optimizeInfrastructure} from '../src/infrastructure.js';
 import {compareRoadImpact} from '../src/design-impact.js';
+import {loadPlanningData,readPlanningJson} from './helpers/planning-data.js';
 
-const file=name=>readFileSync(new URL('../public/data/'+name,import.meta.url));
-const read=name=>JSON.parse(file(name+'.json'));
-const data={origin:{id:'origin',lon:8.035,lat:47.392},stores:read('stores'),hubs:read('hubs'),
-  distances:read('distances'),geometry:JSON.parse(gunzipSync(file('street-paths.gz'))),
-  context:read('demand-context'),congestionLinks:read('congestion-links'),regionalRoad:read('regional-road'),
-  accessNetwork:JSON.parse(gunzipSync(file('access-network.gz')))};
-const geometry=read('planning-corridors');
-const boundary=read('rail').boundary;
+const data=loadPlanningData();
+const geometry=readPlanningJson('planning-corridors');
+const boundary=readPlanningJson('rail').boundary;
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} differs from ${b}`);
 
 test('both traffic cases deliver the same orders and replay the journeys used for the financial ranking',()=>{

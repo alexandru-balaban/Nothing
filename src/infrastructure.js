@@ -1,7 +1,7 @@
 /** Finite candidate screening for shared tunnel infrastructure and last-mile hubs.
  * CHF ex VAT; metric geometry on a 300 m grid, with no geotechnical feasibility claim.
  */
-import {preparePlanningDay,evaluatePlanningDay} from './engine.js';
+import {preparePlanningDay,evaluatePlanningDay,WESTERN_ROAD_KM,CARRIERS_PER_HOUR} from './engine.js';
 import {compareRoadImpact} from './design-impact.js';
 import {MinHeap, routedAccess} from './regional-access.js';
 
@@ -145,21 +145,21 @@ function facilityAccess(data, position, origin = false) {
       return {anchor, motor: {
         kind:'reference', pricing:'reference-distance', connectorKm:archive.originSnapKm,
         roadKm:(archive.outbound.mappedKm + archive.inbound.mappedKm) / 2,
-        outboundKm:39, inboundKm:39, outbound:archive.outbound.path, inbound:archive.inbound.path,
+        outboundKm:WESTERN_ROAD_KM, inboundKm:WESTERN_ROAD_KM, outbound:archive.outbound.path, inbound:archive.inbound.path,
       }};
     }
     const alternate=routedAccess(data.accessNetwork,position,anchor);
-    if(alternate)return {anchor,motor:{...alternate,pricing:'reference-distance',outboundKm:39,inboundKm:39}};
+    if(alternate)return {anchor,motor:{...alternate,pricing:'reference-distance',outboundKm:WESTERN_ROAD_KM,inboundKm:WESTERN_ROAD_KM}};
     return {anchor,motor:{
       kind:'estimated-connector', pricing:'reference-distance', connectorKm:km(position,endpoint),
-      roadKm:0, outboundKm:39, inboundKm:39, outbound:[position,endpoint], inbound:[endpoint,position],
+      roadKm:0, outboundKm:WESTERN_ROAD_KM, inboundKm:WESTERN_ROAD_KM, outbound:[position,endpoint], inbound:[endpoint,position],
     }};
   }
   if (access.connectorKm < 1e-8) {
     return {anchor, motor: {kind:'reference', connectorKm:data.distances.snapMeters[0][anchor.index] / 1000,
       roadKm:0, outboundKm:0, inboundKm:0, outbound:[position,endpoint], inbound:[endpoint,position]}};
   }
-  const detour = origin ? 39 / km(pair(data.origin), pair(data.hubs.find(h => h.id === 'urdorf'))) : 1;
+  const detour = origin ? WESTERN_ROAD_KM / km(pair(data.origin), pair(data.hubs.find(h => h.id === 'urdorf'))) : 1;
   const fallback = {kind:'estimated-connector', connectorKm:access.connectorKm, roadKm:0,
     outboundKm:access.connectorKm * detour, inboundKm:access.connectorKm * detour,
     outbound:[position,endpoint], inbound:[endpoint,position]};
@@ -236,7 +236,7 @@ export function optimizeInfrastructure(data,scenario,plan,corridors){
     onTimePct:direct.onTimePct,tours:direct.tours,km:direct.km,totalPallets:direct.totalPallets};
   const dailyEup=direct.totalPallets,annualSiteEup=dailyEup*p.operatingDays;
   const carrierPayload=day.scenario.vehicleOverrides?.shuttle?.capacity??1;
-  const annualLineCapacity=1800*carrierPayload*p.networkHours*p.operatingDays;
+  const annualLineCapacity=CARRIERS_PER_HOUR*carrierPayload*p.networkHours*p.operatingDays;
   const requiredAreaM2=Math.ceil(p.baseFloorM2+p.m2PerDailyEup*dailyEup);
   const alternatives=[];
   const tunnelFactor=annualFactor(p.discountPct,p.tunnelLife),hubFactor=annualFactor(p.discountPct,p.hubLife);

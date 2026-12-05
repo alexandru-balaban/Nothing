@@ -3,22 +3,16 @@
 // it must reproduce the app; the 3 km Vorbahnhof → Europaallee case then only changes inputs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {gunzipSync} from 'node:zlib';
 import {createDefaultPlan, optimizeInfrastructure, paybackYears} from '../src/infrastructure.js';
 import {DEFAULTS, compute, derive, line, stateFor, breakEvenHours, railPerPallet} from '../src/viewer/calculator.js';
+import {loadPlanningData, readPlanningJson} from './helpers/planning-data.js';
 // The app's setting: 40% of inbound pallets go back out, line open 18 h, no storage income.
 const ROW_KM = 1322893782.8172 / 32e6;   // the app's shell km incl. its outside-corridor penalty
 const APP = {...DEFAULTS, storagePrice: 0, rail: 0, tunnelKm: ROW_KM, hubCapex: 5.1058, urbanPremium: 0, outboundFill: 100};
 const appState = perDay => ({inDay: perDay, outDay: perDay * .4, hours: 18});
 
-const file = name => readFileSync(new URL('../public/data/' + name, import.meta.url));
-const read = name => JSON.parse(file(name + '.json'));
-const data = {origin: {id: 'origin', lon: 8.035, lat: 47.392}, stores: read('stores'), hubs: read('hubs'),
-  distances: read('distances'), geometry: JSON.parse(gunzipSync(file('street-paths.gz'))),
-  context: read('demand-context'), congestionLinks: read('congestion-links'), regionalRoad: read('regional-road'),
-  accessNetwork: JSON.parse(gunzipSync(file('access-network.gz')))};
-const row = optimizeInfrastructure(data, {}, createDefaultPlan(data.hubs, data.origin), read('planning-corridors')).best;
+const data = loadPlanningData();
+const row = optimizeInfrastructure(data, {}, createDefaultPlan(data.hubs, data.origin), readPlanningJson('planning-corridors')).best;
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b}`);
 
 // Same formulas as decision-overview.js (atVolume, breakEvenDay); that module imports CSS, so not importable here.
