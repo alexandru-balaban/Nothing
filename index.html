@@ -16,8 +16,9 @@
   .bar b{font-weight:850;letter-spacing:-.04em;font-size:19px}.bar b i{font-style:normal;color:var(--accent)}
   .bar .pitch-link{margin-left:4px;padding:5px 10px;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;text-decoration:none;letter-spacing:.02em}
   .bar span{font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
-  .tools{position:fixed;right:14px;top:14px;display:flex;flex-direction:column;gap:6px}
-  .tools button{width:42px;height:42px;border-radius:10px;background:var(--panel);border:1px solid var(--rule);font-weight:700;font-size:15px}
+  .tools{position:fixed;right:14px;top:14px;display:grid;grid-template-columns:repeat(2,54px);gap:6px;max-height:calc(100dvh - 110px);overflow:auto}
+  .tools button{width:54px;height:42px;border-radius:10px;background:var(--panel);border:1px solid var(--rule);font-weight:700;font-size:13px}
+  .tools button:focus-visible{outline-offset:-3px}
   .tools button:hover{border-color:#da291c88}
   .tools button[aria-pressed="true"]{background:var(--accent);color:#fff}
   .tools button:disabled{opacity:.35;cursor:default}
@@ -203,6 +204,7 @@
     .biz .dots button::after{left:8px}
     .bar{gap:6px;padding:9px}
     .bar span{display:none}
+    .tools{top:74px;max-height:calc(100dvh - 180px)}
     .dock{max-width:calc(100vw - 16px);overflow:auto;gap:4px}
     .cover{max-width:calc(100vw - 36px);max-height:calc(100dvh - 100px);overflow:auto}
     .calc{padding:24px 18px}
@@ -249,12 +251,15 @@
 <div id="stage" aria-label="3D map of Zürich"></div>
 <div class="bar"><b>nothing<i>.</i></b><span>Zürich · city viewer</span><button class="pitch-link" id="presentation-btn" title="Presentation (B)">▶ Presentation</button></div>
 <div class="tools" aria-label="Camera">
+  <button id="mouse-pan" aria-label="Pan with left mouse drag" aria-pressed="true" title="Left-drag to pan; middle- or right-drag to rotate; scroll to zoom">Pan</button>
+  <button id="mouse-rotate" aria-label="Rotate with left mouse drag" aria-pressed="false" title="Drag to rotate; scroll to zoom">Rotate</button>
   <button id="view-2d" aria-label="2D top-down view" aria-pressed="false" title="2D top-down view">2D</button>
   <button id="view-3d" aria-label="3D perspective view" aria-pressed="true" title="3D perspective view">3D</button>
   <button data-act="zin" title="Zoom in (R)" aria-label="Zoom in">+</button>
   <button data-act="zout" title="Zoom out (F)" aria-label="Zoom out">−</button>
-  <button data-act="left" title="Turn left (Q)" aria-label="Turn left">⟲</button>
-  <button data-act="right" title="Turn right (E)" aria-label="Turn right">⟳</button>
+  <button data-act="left" title="Rotate left (Q)" aria-label="Rotate left">⟲</button>
+  <button data-act="right" title="Rotate right (E)" aria-label="Rotate right">⟳</button>
+  <button id="north" title="Reset north orientation" aria-label="Reset north orientation">N ↑</button>
   <button data-act="home" title="Back to the hubs (H)" aria-label="Back to the hubs">⌂</button>
 </div>
 <div class="toast" id="toast"></div>

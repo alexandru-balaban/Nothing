@@ -41,7 +41,7 @@ const camera = new T.PerspectiveCamera(40, 1, 3, 260000);
 const controls = new OrbitControls(camera, renderer.domElement);
 Object.assign(controls, {enableDamping: true, dampingFactor: .1, screenSpacePanning: false, maxPolarAngle: Math.PI * .47,
   minPolarAngle: .05, minDistance: 60, maxDistance: 40000, rotateSpeed: .55, zoomSpeed: .9});
-controls.mouseButtons = {LEFT: T.MOUSE.PAN, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.ROTATE};
+controls.mouseButtons = {LEFT: T.MOUSE.PAN, MIDDLE: T.MOUSE.ROTATE, RIGHT: T.MOUSE.ROTATE};
 controls.touches = {ONE: T.TOUCH.PAN, TWO: T.TOUCH.DOLLY_ROTATE};
 
 const getJSON = f => fetch('/data/' + f).then(r => r.json());
@@ -425,6 +425,18 @@ $('xray').onclick = () => setXray(!xray);
 // Pitch camera: each business slide flies the live city to its own view; the scene sits right of the text.
 let fly = null;
 let topDown = false, prior3D = null;
+let mouseRotate = false;
+/** Select the left-drag action; keep the chosen 3D mode while in 2D. */
+function setMouseMode(rotate) {
+  mouseRotate = rotate;
+  const active = rotate && !topDown;
+  controls.mouseButtons.LEFT = active ? T.MOUSE.ROTATE : T.MOUSE.PAN;
+  $('mouse-pan').setAttribute('aria-pressed', String(!active));
+  $('mouse-rotate').setAttribute('aria-pressed', String(active));
+}
+$('mouse-pan').onclick = () => setMouseMode(false);
+$('mouse-rotate').onclick = () => setMouseMode(true);
+controls.addEventListener('start', () => {fly = null;});
 /** Switch map views without replacing the camera used by coverage and labels. */
 function setView(top) {
   if (top === topDown) return;
@@ -447,6 +459,9 @@ function setView(top) {
   $('view-3d').setAttribute('aria-pressed', String(!top));
   stage.setAttribute('aria-label', top ? '2D top-down map of Zürich' : '3D map of Zürich');
   document.querySelectorAll('[data-act="left"], [data-act="right"]').forEach(b => {b.disabled = top;});
+  $('mouse-rotate').disabled = top;
+  $('north').disabled = top;
+  setMouseMode(mouseRotate);
 }
 $('view-2d').onclick = () => setView(true);
 $('view-3d').onclick = () => setView(false);
@@ -547,7 +562,7 @@ addEventListener('keydown', e => {
     else if (k === 'arrowleft' || k === 'pageup') {e.preventDefault(); if (!e.repeat) calc.slide(-1);}
     return;
   }
-  if (k === ' ') {e.preventDefault(); setPlaying(!playing); return;}
+  if (k === ' ') {if (e.target.closest('button')) return; e.preventDefault(); setPlaying(!playing); return;}
   if (k === 'x') return setXray(!xray);
   if (k === 'm') return calc.toggle();
   if (k === 'g') return coverage.toggle();
@@ -565,11 +580,29 @@ addEventListener('blur', () => keys.clear());
 const Y = new T.Vector3(0, 1, 0);
 const orbit = a => {const off = camera.position.clone().sub(controls.target).applyAxisAngle(Y, a); camera.position.copy(controls.target).add(off);};
 const zoom = f => {const off = camera.position.clone().sub(controls.target); camera.position.copy(controls.target).add(off.setLength(Math.min(controls.maxDistance, Math.max(controls.minDistance, off.length() * f))));};
+/** Stop guided motion and drain damping before a camera button takes over. */
+function interruptFlight() {
+  fly = null;
+  controls.enableDamping = false; controls.update(); controls.enableDamping = true;
+}
+$('north').onclick = () => {
+  interruptFlight();
+  const off = camera.position.clone().sub(controls.target);
+  camera.position.copy(controls.target).add(new T.Vector3(0, off.y, Math.hypot(off.x, off.z)));
+  controls.update();
+};
 const hold = {};
+addEventListener('blur', () => {for (const act of Object.keys(hold)) hold[act] = false;});
 document.querySelectorAll('.tools button').forEach(b => {
   const act = b.dataset.act; if (!act) return; if (act === 'home') {b.onclick = home; return;}
-  b.addEventListener('pointerdown', e => {e.preventDefault(); hold[act] = true;});
-  for (const ev of ['pointerup', 'pointerleave']) b.addEventListener(ev, () => {hold[act] = false;});
+  b.addEventListener('pointerdown', e => {if (e.button !== 0) return; interruptFlight(); hold[act] = true;});
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => {hold[act] = false;});
+  b.onclick = () => {
+    interruptFlight();
+    if (act === 'left' || act === 'right') orbit(act === 'left' ? Math.PI / 12 : -Math.PI / 12);
+    else zoom(act === 'zin' ? .85 : 1 / .85);
+    controls.update();
+  };
 });
 const fwd = new T.Vector3(), rgt = new T.Vector3();
 function moveByKeys(dt) {
@@ -582,6 +615,7 @@ function moveByKeys(dt) {
   if (keys.has('s') || keys.has('arrowdown')) st.sub(fwd);
   if (keys.has('d') || keys.has('arrowright')) st.add(rgt);
   if (keys.has('a') || keys.has('arrowleft')) st.sub(rgt);
+  if (st.lengthSq() || keys.has('q') || keys.has('e') || keys.has('r') || keys.has('f')) fly = null;
   if (st.lengthSq()) {st.setLength(s); camera.position.add(st); controls.target.add(st);}
   if (!topDown && (keys.has('q') || hold.left)) orbit(1.4 * dt);
   if (!topDown && (keys.has('e') || hold.right)) orbit(-1.4 * dt);
