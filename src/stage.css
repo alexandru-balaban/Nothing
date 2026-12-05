@@ -47,3 +47,8 @@ dialog{background:#0f1720!important;color:var(--text)!important;border:1px solid
 dialog::backdrop{background:#04070acc!important;backdrop-filter:blur(4px)}
 dialog h2{color:#fff!important}
 dialog .button.secondary{background:#0b1118!important}
+/* cost and traffic cards: equal width and height */
+@media(min-width:861px){#decision-overview .decision-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important}}
+#decision-overview .decision-grid>article{height:100%;display:flex;flex-direction:column}
+#decision-overview .decision-impact>[data-part="traffic-data"]{flex:1;display:flex;flex-direction:column}
+#decision-overview .decision-impact .decision-trips{margin-top:auto}
