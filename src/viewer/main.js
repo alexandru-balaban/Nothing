@@ -1,175 +1,332 @@
-// Zürich city viewer: the app's 3D Zürich with Cities: Skylines-style camera controls
-// and an X-ray mode that shows the freight tunnel underground.
+// Zürich city viewer: the app's 3D Zürich with Cities: Skylines-style controls and a small
+// simulation. "Today" sends trucks into the city along real streets; "With tunnel" draws the
+// one tunnel line to two hubs (Hauptbahnhof and Europaallee), then the many small last-mile
+// routes out to every store.
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
+import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {loadMapFile, makeTerrain, project} from '../scene-terrain.js';
 
-const GREEN = '#36D399', BLUE = '#7fb6ff';
-// Tunnel route (approximate): enters from the Limmattal in the west and runs along the
-// rail corridor to a hub under Hauptbahnhof / Europaallee, as in «Stadtraum HB 2050».
-const ROUTE = [
-  [8.371, 47.4085], [8.401, 47.4040], [8.425, 47.4010], [8.447, 47.3980], [8.468, 47.3945],
-  [8.4875, 47.3912], [8.503, 47.3880], [8.517, 47.3850], [8.527, 47.3812], [8.5345, 47.3772],
+const GREEN = '#36D399', BLUE = '#7fb6ff', RED = '#ff4d3d', ORANGE = '#ff8a5b';
+// Approximate positions. Two separate hubs, as in the «Stadtraum HB 2050» area.
+const HUBS = [
+  {id: 'hb', name: 'Hauptbahnhof', lon: 8.5403, lat: 47.3779},
+  {id: 'ea', name: 'Europaallee', lon: 8.5330, lat: 47.3768},
 ];
-const HUB = {name: 'Europaallee · Hauptbahnhof', lon: 8.5345, lat: 47.3772};
-const DEPTH = 34;            // metres below ground (scene units are metres, vertically ×0.84)
+// Tunnel: one line in from the Limmattal along the rail corridor, splitting near Langstrasse.
+const MAIN = [[8.371, 47.4085], [8.401, 47.4040], [8.425, 47.4010], [8.447, 47.3980], [8.468, 47.3945],
+  [8.4875, 47.3912], [8.503, 47.3880], [8.514, 47.3855], [8.523, 47.3825]];
+const BRANCH = {hb: [[8.523, 47.3825], [8.531, 47.3800], [8.5403, 47.3779]], ea: [[8.523, 47.3825], [8.528, 47.3792], [8.5330, 47.3768]]};
+const TRUCK_ENTRY = [8.385, 47.4055];     // where trucks from the consolidation hub reach the map
+const DEPTH = 34, TRUCKS_TODAY = 40;
 
+// ---------- renderer, camera, controls ----------
 const stage = document.getElementById('stage');
 const renderer = new T.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 stage.append(renderer.domElement);
 const scene = new T.Scene();
 scene.background = new T.Color('#0b1118');
-scene.fog = new T.FogExp2('#0e1a24', .000045);
+scene.fog = new T.FogExp2('#0e1a24', .000042);
 const camera = new T.PerspectiveCamera(40, 1, 3, 100000);
-
 const controls = new OrbitControls(camera, renderer.domElement);
 Object.assign(controls, {enableDamping: true, dampingFactor: .1, screenSpacePanning: false, maxPolarAngle: Math.PI * .47,
-  minPolarAngle: .05, minDistance: 60, maxDistance: 26000, rotateSpeed: .55, zoomSpeed: .9, panSpeed: 1});
-// Cities: Skylines feel: left-drag moves the map, right-drag rotates the view.
+  minPolarAngle: .05, minDistance: 60, maxDistance: 26000, rotateSpeed: .55, zoomSpeed: .9});
 controls.mouseButtons = {LEFT: T.MOUSE.PAN, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.ROTATE};
 controls.touches = {ONE: T.TOUCH.PAN, TWO: T.TOUCH.DOLLY_ROTATE};
 
-const [map, structures] = await Promise.all([loadMapFile('map-city.json.gz'), loadMapFile('map-structures.json.gz').catch(() => null)]);
-const terrain = makeTerrain(map, structures);
+const getJSON = f => fetch('/data/' + f).then(r => r.json());
+const [map, structures, congestion, storeData] = await Promise.all([
+  loadMapFile('map-city.json.gz'), loadMapFile('map-structures.json.gz').catch(() => null), getJSON('congestion.json'), getJSON('stores.json')]);
+// Cities: Skylines-style colours. Made up for the look: they do not show real building use.
+const PALETTE = {
+  tall: {roof: '#8fb8e8', wall: '#4a6f9c'},                       // towers: office blue
+  low: [{roof: '#9fd6a4', wall: '#4f7d5a'}, {roof: '#e8c48a', wall: '#8a6a3e'}, {roof: '#e89a86', wall: '#8a4d42'},
+    {roof: '#b8a6e0', wall: '#5f5288'}, {roof: '#86d4cf', wall: '#3f7672'}, {roof: '#d9d3c4', wall: '#77705f'}],
+};
+const terrain = makeTerrain(map, structures, {palette: PALETTE});
 scene.add(terrain.group);
-const point = (lon, lat, above = 0) => {const [x, z] = project(lon, lat); return new T.Vector3(x, terrain.height(x, z) + above, z);};
+const {x: EX, z: EZ, step: ES, nx: ENX, nz: ENZ} = map.elevation;
+const inMap = (x, z) => x > EX && x < EX + (ENX - 1) * ES && z > EZ && z < EZ + (ENZ - 1) * ES;
+const ground = (x, z, up = 0) => new T.Vector3(x, terrain.height(x, z) + up, z);
+const point = (lon, lat, up = 0) => {const [x, z] = project(lon, lat); return ground(x, z, up);};
 
-// ---------- tunnel (underground) ----------
-const tunnel = new T.Group(); scene.add(tunnel);
-const pts = ROUTE.map(([lon, lat]) => {const p = point(lon, lat); p.y -= DEPTH; return p;});
-const curve = new T.CatmullRomCurve3(pts, false, 'centripetal');
-const tube = new T.Mesh(new T.TubeGeometry(curve, 600, 9, 16, false),
-  new T.MeshBasicMaterial({color: BLUE, transparent: true, opacity: .35, depthWrite: false, fog: false}));
-const core = new T.Mesh(new T.TubeGeometry(curve, 600, 2.2, 8, false), new T.MeshBasicMaterial({color: BLUE, fog: false}));
-tunnel.add(tube, core);
-// Rings every ~150 m read as a tunnel lining from a distance.
-const ringGeo = new T.TorusGeometry(10, .9, 6, 24), ringMat = new T.MeshBasicMaterial({color: '#bcd8ff', transparent: true, opacity: .5, fog: false});
-const len = curve.getLength();
-for (let d = 0; d < len; d += 150) {
-  const t = d / len, r = new T.Mesh(ringGeo, ringMat); r.position.copy(curve.getPointAt(t));
-  r.lookAt(curve.getPointAt(Math.min(1, t + .001))); tunnel.add(r);
+const lineMats = [];
+function thickLines(positions, color, width, opts = {}) {
+  const g = new LineSegmentsGeometry(); g.setPositions(positions);
+  const m = new LineMaterial({color, linewidth: width, transparent: true, opacity: opts.opacity ?? 1, depthTest: opts.depthTest ?? true, depthWrite: false, fog: false});
+  lineMats.push(m);
+  const l = new LineSegments2(g, m); l.renderOrder = opts.order ?? 5; return l;
 }
-// Containers: one every ~120 m flowing toward the hub (the case's one-every-2-seconds line, compressed).
-const COUNT = Math.floor(len / 120);
-const boxes = new T.InstancedMesh(new T.BoxGeometry(10, 9, 13), new T.MeshBasicMaterial({color: GREEN, fog: false}), COUNT);
+
+// ---------- street graph (for truck and van routes along real roads) ----------
+const WEIGHT = {motorway: .55, trunk: .6, primary: .75, secondary: .85, tertiary: .95, minor: 1.15};
+const nodeId = new Map(), nodeXZ = [], adj = [];
+const node = (x, z) => {const k = x + ',' + z; let i = nodeId.get(k); if (i === undefined) {i = nodeXZ.length; nodeId.set(k, i); nodeXZ.push([x, z]); adj.push([]);} return i;};
+for (const [kind, path] of map.roads) {
+  const w = WEIGHT[kind]; if (!w) continue;
+  for (let i = 1; i < path.length; i++) {
+    const a = node(...path[i - 1]), b = node(...path[i]);
+    const len = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]) * w;
+    adj[a].push(b, len); adj[b].push(a, len);
+  }
+}
+function nearestNode(x, z, ok) {
+  let best = 0, bd = Infinity;
+  for (let i = 0; i < nodeXZ.length; i++) {if (ok && !ok(i)) continue; const d = (nodeXZ[i][0] - x) ** 2 + (nodeXZ[i][1] - z) ** 2; if (d < bd) {bd = d; best = i;}}
+  return best;
+}
+function dijkstra(src) {
+  const n = nodeXZ.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
+  const heap = [[0, src]]; dist[src] = 0;
+  const push = it => {heap.push(it); let i = heap.length - 1; while (i) {const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p;}};
+  const pop = () => {const top = heap[0], last = heap.pop(); if (heap.length) {heap[0] = last; let i = 0; for (;;) {const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m;}} return top;};
+  while (heap.length) {
+    const [d, u] = pop(); if (d > dist[u]) continue;
+    const e = adj[u];
+    for (let k = 0; k < e.length; k += 2) {const v = e[k], nd = d + e[k + 1]; if (nd < dist[v]) {dist[v] = nd; prev[v] = u; push([nd, v]);}}
+  }
+  return {dist, prev};
+}
+function pathTo(tree, target, up) {
+  const out = []; for (let v = target; v !== -1; v = tree.prev[v]) out.push(ground(nodeXZ[v][0], nodeXZ[v][1], up));
+  return out.reverse();
+}
+// Measure a polyline once so movers can sample it by distance.
+function measured(pts) {
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  return {pts, cum, len: cum.at(-1) || 0};
+}
+function at(path, d, out = new T.Vector3()) {
+  const {pts, cum, len} = path; d = Math.max(0, Math.min(len, d));
+  let lo = 1, hi = cum.length - 1; while (lo < hi) {const m = (lo + hi) >> 1; if (cum[m] < d) lo = m + 1; else hi = m;}
+  const a = pts[lo - 1], b = pts[lo] || a, t = (d - cum[lo - 1]) / ((cum[lo] - cum[lo - 1]) || 1);
+  return out.lerpVectors(a, b, t);
+}
+const segPositions = (pts) => {const p = []; for (let i = 1; i < pts.length; i++) p.push(pts[i - 1].x, pts[i - 1].y, pts[i - 1].z, pts[i].x, pts[i].y, pts[i].z); return p;};
+
+// Stores inside the map.
+const stores = (Array.isArray(storeData) ? storeData : storeData.stores)
+  .map(s => {const [x, z] = project(+s.lon, +s.lat); return {...s, x, z};}).filter(s => inMap(s.x, s.z));
+const hbPoint = (() => {const [x, z] = project(8.5403, 47.3779); return nearestNode(x, z);})();
+const mainNet = dijkstra(hbPoint).dist, connected = i => Number.isFinite(mainNet[i]);
+for (const s of stores) s.node = nearestNode(s.x, s.z, connected);
+
+// ---------- red lines: measured rush-hour delay corridors ----------
+const redGroup = new T.Group(); scene.add(redGroup);
+const corridorLines = [];
+for (const c of congestion.corridors) {
+  const ratio = (+c.am) / (+c.off); if (!(ratio > 1.04)) continue;
+  const pts = c.path.map(([lon, lat]) => project(lon, lat)).filter(([x, z]) => inMap(x, z)).map(([x, z]) => ground(x, z, 9));
+  if (pts.length < 2) continue;
+  const strength = Math.min(1, (ratio - 1) / .45);
+  const col = new T.Color('#ffb03b').lerp(new T.Color(RED), strength);
+  const l = thickLines(segPositions(pts), col, 3 + 5 * strength, {opacity: .9, order: 6});
+  redGroup.add(l); corridorLines.push(l);
+}
+
+// ---------- today: trucks along real roads from the motorway entry to stores ----------
+const entry = (() => {const [x, z] = project(...TRUCK_ENTRY); return nearestNode(x, z, connected);})();
+const fromEntry = dijkstra(entry);
+const truckStores = stores.filter((_, i) => i % Math.ceil(stores.length / TRUCKS_TODAY) === 0).slice(0, TRUCKS_TODAY);
+const truckGeo = new T.BoxGeometry(26, 22, 70), truckMat = new T.MeshBasicMaterial({color: ORANGE, fog: false});
+const trucks = truckStores.map((s, i) => {
+  const path = measured(pathTo(fromEntry, s.node, 10));
+  const trail = thickLines(segPositions(path.pts), RED, 4, {opacity: .95, order: 7});
+  trail.geometry.instanceCount = 0; redGroup.add(trail);
+  const mesh = new T.Mesh(truckGeo, truckMat); mesh.visible = false; scene.add(mesh);
+  return {path, trail, mesh, start: 330 + i * 2.5};  // staggered departures from 05:30
+}).filter(t => t.path.len > 0);
+
+// ---------- tunnel: underground tube and a surface "route" line for the sim ----------
+const tunnel = new T.Group(); scene.add(tunnel);
+const under = arr => arr.map(([lon, lat]) => {const p = point(lon, lat); p.y -= DEPTH; return p;});
+const curves = [new T.CatmullRomCurve3(under(MAIN), false, 'centripetal'),
+  new T.CatmullRomCurve3(under(BRANCH.hb), false, 'centripetal'), new T.CatmullRomCurve3(under(BRANCH.ea), false, 'centripetal')];
+const tubeMat = new T.MeshBasicMaterial({color: BLUE, transparent: true, opacity: .4, depthWrite: false, fog: false});
+const coreMat = new T.MeshBasicMaterial({color: BLUE, fog: false});
+for (const c of curves) tunnel.add(new T.Mesh(new T.TubeGeometry(c, 500, 9, 14, false), tubeMat), new T.Mesh(new T.TubeGeometry(c, 500, 2.2, 8, false), coreMat));
+const lens = curves.map(c => c.getLength());
+const MAINCOUNT = Math.floor(lens[0] / 120);
+const boxes = new T.InstancedMesh(new T.BoxGeometry(10, 9, 13), new T.MeshBasicMaterial({color: GREEN, fog: false}), MAINCOUNT + 16);
 tunnel.add(boxes);
-// Hub cavern under Europaallee and a shaft to the surface.
-const hubP = point(HUB.lon, HUB.lat);
-const cavern = new T.Mesh(new T.BoxGeometry(220, 26, 90), new T.MeshBasicMaterial({color: GREEN, transparent: true, opacity: .3, depthWrite: false, fog: false}));
-cavern.position.set(hubP.x, hubP.y - DEPTH, hubP.z); cavern.rotation.y = Math.atan2(pts.at(-1).x - pts.at(-2).x, pts.at(-1).z - pts.at(-2).z) + Math.PI / 2;
-const cavernEdges = new T.LineSegments(new T.EdgesGeometry(cavern.geometry), new T.LineBasicMaterial({color: GREEN, fog: false}));
-cavernEdges.position.copy(cavern.position); cavernEdges.rotation.copy(cavern.rotation);
-const shaft = new T.Mesh(new T.CylinderGeometry(12, 12, DEPTH + 30, 16, 1, true), new T.MeshBasicMaterial({color: GREEN, transparent: true, opacity: .45, depthWrite: false, side: T.DoubleSide, fog: false}));
-shaft.position.set(hubP.x, hubP.y - DEPTH / 2 + 15, hubP.z);
-tunnel.add(cavern, cavernEdges, shaft);
-// Hub marker above ground (always visible).
-const beacon = new T.Mesh(new T.CylinderGeometry(6, 18, 420, 16, 1, true), new T.MeshBasicMaterial({color: GREEN, transparent: true, opacity: .25, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false}));
-beacon.position.set(hubP.x, hubP.y + 210, hubP.z); scene.add(beacon);
+const hubPts = HUBS.map(h => point(h.lon, h.lat));
+for (const p of hubPts) {
+  const cav = new T.Mesh(new T.BoxGeometry(160, 24, 70), new T.MeshBasicMaterial({color: GREEN, transparent: true, opacity: .32, depthWrite: false, fog: false}));
+  cav.position.set(p.x, p.y - DEPTH, p.z); tunnel.add(cav);
+  const shaft = new T.Mesh(new T.CylinderGeometry(11, 11, DEPTH + 30, 14, 1, true), new T.MeshBasicMaterial({color: GREEN, transparent: true, opacity: .45, depthWrite: false, side: T.DoubleSide, fog: false}));
+  shaft.position.set(p.x, p.y - DEPTH / 2 + 15, p.z); tunnel.add(shaft);
+  const beacon = new T.Mesh(new T.CylinderGeometry(6, 16, 380, 14, 1, true), new T.MeshBasicMaterial({color: GREEN, transparent: true, opacity: .22, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false}));
+  beacon.position.set(p.x, p.y + 190, p.z); scene.add(beacon); p.beacon = beacon;
+}
+// The "one line": the tunnel drawn above ground in tunnel mode, revealed from the west to the hubs.
+const routeLine = thickLines(segPositions(new T.CatmullRomCurve3([...MAIN, ...BRANCH.hb.slice(1)].map(([lon, lat]) => point(lon, lat, 30)), false, 'centripetal').getPoints(260)), BLUE, 9, {depthTest: false, order: 20});
+const branchLine = thickLines(segPositions(new T.CatmullRomCurve3(BRANCH.ea.map(([lon, lat]) => point(lon, lat, 30)), false, 'centripetal').getPoints(40)), BLUE, 9, {depthTest: false, order: 20});
+scene.add(routeLine, branchLine);
+const ROUTE_SEGS = routeLine.geometry.attributes.instanceStart.count, BRANCH_SEGS = branchLine.geometry.attributes.instanceStart.count;
+
+// ---------- the "many small lines": last mile from the nearer hub to every store ----------
+const hubTrees = hubPts.map(p => dijkstra(nearestNode(p.x, p.z, connected)));
+const lastMile = stores.map(s => {
+  const h = hubTrees[0].dist[s.node] <= hubTrees[1].dist[s.node] ? 0 : 1;
+  return {s, hub: h, path: measured(pathTo(hubTrees[h], s.node, 14))};
+}).filter(r => r.path.len > 0).sort((a, b) => a.path.len - b.path.len);
+const lmPos = [], lmOffsets = [];
+for (const r of lastMile) {lmOffsets.push(lmPos.length / 6); lmPos.push(...segPositions(r.path.pts));}
+lmOffsets.push(lmPos.length / 6);
+const lmLine = thickLines(lmPos, GREEN, 2.2, {opacity: .85, depthTest: false, order: 18});
+scene.add(lmLine);
+const vans = new T.InstancedMesh(new T.BoxGeometry(16, 14, 30), new T.MeshBasicMaterial({color: GREEN, fog: false, depthTest: false}), lastMile.length);
+vans.count = 0; vans.renderOrder = 19; scene.add(vans);
 
 // ---------- labels ----------
-function label(html, cls, pos) {
-  const el = document.createElement('div'); el.className = 'label ' + cls; el.innerHTML = html; document.body.append(el);
-  return {el, pos};
-}
+let mode = 'today', xray = false;
+function label(html, cls, pos, when) {const el = document.createElement('div'); el.className = 'label ' + cls; el.innerHTML = html; document.body.append(el); return {el, pos, when};}
 const labels = [
-  label('<small>HUB 2050</small>' + HUB.name, 'hub', hubP.clone().setY(hubP.y + 440)),
-  label('<small>TUNNEL</small>from the Limmattal', 'tunnel', pts[1].clone().setY(pts[1].y + DEPTH + 160)),
+  ...HUBS.map((h, i) => Object.assign(label('<small>HUB 2050</small>' + h.name, 'hub', hubPts[i].clone().setY(hubPts[i].y + 380)), {side: i ? -1 : 1})),
+  label('<small>TUNNEL</small>from the Limmattal', 'tunnel', point(...MAIN[1], 200), () => mode === 'tunnel' || xray),
+  label('<small>TRUCKS ENTER</small>from the motorway', 'tunnel', ground(...nodeXZ[entry], 220), () => mode === 'today'),
 ];
-labels[1].xrayOnly = true;
-const v = new T.Vector3();
+const v3 = new T.Vector3();
 function placeLabels() {
   const w = innerWidth, h = innerHeight;
   for (const l of labels) {
-    v.copy(l.pos).project(camera);
-    const show = (!l.xrayOnly || xray) && v.z > 0 && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+    v3.copy(l.pos).project(camera);
+    const show = (!l.when || l.when()) && v3.z > 0 && v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
     l.el.style.display = show ? 'block' : 'none';
-    if (show) l.el.style.transform = `translate(${((v.x + 1) * w / 2).toFixed(1)}px,${((1 - v.y) * h / 2).toFixed(1)}px) translate(-50%,-100%)`;
+    if (show) l.el.style.transform = `translate(${((v3.x + 1) * w / 2).toFixed(1)}px,${((1 - v3.y) * h / 2).toFixed(1)}px) translate(${l.side === 1 ? '0%' : l.side === -1 ? '-100%' : '-50%'},-100%)`;
   }
 }
 
 // ---------- X-ray ----------
-let xray = false;
-const surface = [];
-terrain.group.traverse(o => {if (o.material) surface.push({o, opacity: o.material.opacity ?? 1, transparent: !!o.material.transparent, depthWrite: o.material.depthWrite});});
+const surface = []; terrain.group.traverse(o => {if (o.material) surface.push({o, opacity: o.material.opacity ?? 1, transparent: !!o.material.transparent, depthWrite: o.material.depthWrite});});
+const buildingSet = new Set(terrain.buildings.children);
+const $ = id => document.getElementById(id);
 function setXray(on) {
-  xray = on;
-  document.querySelector('.xray').setAttribute('aria-pressed', String(on));
-  for (const s of surface) {
-    const m = s.o.material, isBuilding = terrain.buildings.children.includes(s.o);
-    m.transparent = on || s.transparent; m.opacity = on ? (isBuilding ? .07 : .16) * (s.opacity || 1) : s.opacity; m.depthWrite = on ? false : s.depthWrite; m.needsUpdate = true;
-  }
-  tunnel.visible = true;
-  tube.material.opacity = on ? .55 : .35;
-  // Normal view keeps the tunnel hidden under the ground; x-ray draws it on top.
-  for (const o of [tube, core, cavern, shaft, boxes]) {o.material.depthTest = !on; o.renderOrder = on ? 10 : 0; o.material.needsUpdate = true;}
+  xray = on; $('xray').setAttribute('aria-pressed', String(on));
+  for (const s of surface) {const m = s.o.material; m.transparent = on || s.transparent; m.opacity = on ? (buildingSet.has(s.o) ? .07 : .16) * (s.opacity || 1) : s.opacity; m.depthWrite = on ? false : s.depthWrite; m.needsUpdate = true;}
+  tunnel.traverse(o => {if (o.material) {o.material.depthTest = !on; o.renderOrder = on ? 12 : 0; o.material.needsUpdate = true;}});
 }
-document.querySelector('.xray').onclick = () => setXray(!xray);
 
-// ---------- camera: keys and buttons ----------
-const HOME = {target: hubP.clone(), offset: new T.Vector3(-2600, 2300, 3400)};
-function home() {controls.target.copy(HOME.target); camera.position.copy(HOME.target).add(HOME.offset); controls.update();}
+// ---------- simulation state ----------
+let playing = false, speed = 1, minute = 326, tunnelT = 0;   // minute of day; tunnelT = seconds into the tunnel sequence
+function toast(text) {const t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600);}
+function setPlaying(p) {playing = p; $('play').textContent = p ? '❚❚' : '▶'; $('play').setAttribute('aria-pressed', String(p)); $('play').setAttribute('aria-label', p ? 'Pause' : 'Play');}
+function setMode(m) {
+  mode = m; tunnelT = 0; minute = 326;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  toast(m === 'today' ? 'Today: 40 trucks drive in from the motorway' : 'With the tunnel: one line in, many small routes out');
+  setPlaying(true);
+}
+$('play').onclick = () => setPlaying(!playing);
+document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));});
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+$('xray').onclick = () => setXray(!xray);
+
+// ---------- camera keys and buttons ----------
+const mid = hubPts[0].clone().lerp(hubPts[1], .5);
+function home() {controls.target.copy(mid); camera.position.copy(mid).add(new T.Vector3(-5200, 4300, 5600)); controls.update();}
 home();
 const keys = new Set();
 addEventListener('keydown', e => {
-  if (e.target.closest?.('input,select,textarea')) return;
   const k = e.key.toLowerCase();
-  if (k === 'x') {setXray(!xray); return;}
-  if (k === 'h') {home(); return;}
+  if (k === ' ') {e.preventDefault(); setPlaying(!playing); return;}
+  if (k === 'x') return setXray(!xray);
+  if (k === 'h') return home();
+  if (k === 't') return setMode('today');
+  if (k === 'y') return setMode('tunnel');
+  if (k === '1' || k === '2' || k === '3') {document.querySelector(`[data-speed="${k === '3' ? 4 : k}"]`).click(); return;}
   keys.add(k);
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
-function orbit(angle) {
-  const off = camera.position.clone().sub(controls.target).applyAxisAngle(new T.Vector3(0, 1, 0), angle);
-  camera.position.copy(controls.target).add(off);
-}
-function zoom(f) {
-  const off = camera.position.clone().sub(controls.target);
-  const d = Math.min(controls.maxDistance, Math.max(controls.minDistance, off.length() * f));
-  camera.position.copy(controls.target).add(off.setLength(d));
-}
+const Y = new T.Vector3(0, 1, 0);
+const orbit = a => camera.position.copy(controls.target).add(camera.position.clone().sub(controls.target).applyAxisAngle(Y, a));
+const zoom = f => {const off = camera.position.clone().sub(controls.target); camera.position.copy(controls.target).add(off.setLength(Math.min(controls.maxDistance, Math.max(controls.minDistance, off.length() * f))));};
 const hold = {};
 document.querySelectorAll('.tools button').forEach(b => {
-  const act = b.dataset.act;
-  if (act === 'home') {b.onclick = home; return;}
-  const start = e => {e.preventDefault(); hold[act] = true;}, stop = () => {hold[act] = false;};
-  b.addEventListener('pointerdown', start); b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop);
+  const act = b.dataset.act; if (act === 'home') {b.onclick = home; return;}
+  b.addEventListener('pointerdown', e => {e.preventDefault(); hold[act] = true;});
+  for (const ev of ['pointerup', 'pointerleave']) b.addEventListener(ev, () => {hold[act] = false;});
 });
-const fwd = new T.Vector3(), right = new T.Vector3();
+const fwd = new T.Vector3(), rgt = new T.Vector3();
 function moveByKeys(dt) {
-  const dist = camera.position.distanceTo(controls.target), speed = dist * 1.1 * dt;
-  camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); right.crossVectors(fwd, new T.Vector3(0, 1, 0));
-  const step = new T.Vector3();
-  if (keys.has('w') || keys.has('arrowup')) step.add(fwd);
-  if (keys.has('s') || keys.has('arrowdown')) step.sub(fwd);
-  if (keys.has('d') || keys.has('arrowright')) step.add(right);
-  if (keys.has('a') || keys.has('arrowleft')) step.sub(right);
-  if (step.lengthSq()) {step.setLength(speed); camera.position.add(step); controls.target.add(step);}
+  const s = camera.position.distanceTo(controls.target) * 1.1 * dt;
+  camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); rgt.crossVectors(fwd, Y);
+  const st = new T.Vector3();
+  if (keys.has('w') || keys.has('arrowup')) st.add(fwd);
+  if (keys.has('s') || keys.has('arrowdown')) st.sub(fwd);
+  if (keys.has('d') || keys.has('arrowright')) st.add(rgt);
+  if (keys.has('a') || keys.has('arrowleft')) st.sub(rgt);
+  if (st.lengthSq()) {st.setLength(s); camera.position.add(st); controls.target.add(st);}
   if (keys.has('q') || hold.left) orbit(1.4 * dt);
   if (keys.has('e') || hold.right) orbit(-1.4 * dt);
   if (keys.has('r') || hold.zin) zoom(Math.pow(.35, dt));
   if (keys.has('f') || hold.zout) zoom(Math.pow(1 / .35, dt));
 }
 
-// ---------- loop ----------
-function resize() {renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();}
+// ---------- frame ----------
+function resize() {renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const m of lineMats) m.resolution.set(innerWidth, innerHeight);}
 addEventListener('resize', resize); resize();
-const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 0, 1);
+const m4 = new T.Matrix4(), q = new T.Quaternion(), ONE = new T.Vector3(1, 1, 1), Z = new T.Vector3(0, 0, 1), tmp = new T.Vector3(), tmp2 = new T.Vector3();
+const KMH = 40 * 1000 / 60;   // 40 km/h in metres per simulated minute
+const clockText = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   moveByKeys(dt); controls.update();
-  // Containers stream toward the hub.
-  const shift = (now / 1000) * 30 / len;
-  for (let i = 0; i < COUNT; i++) {
-    const t = (i / COUNT + shift) % 1, p = curve.getPointAt(t), tan = curve.getTangentAt(t);
-    q.setFromUnitVectors(up, tan); m4.compose(p, q, new T.Vector3(1, 1, 1)); boxes.setMatrixAt(i, m4);
+  if (playing) {minute = Math.min(12 * 60, minute + dt * 6 * speed); if (mode === 'tunnel') tunnelT += dt * speed;}
+  $('clock').textContent = clockText(minute);
+  const today = mode === 'today';
+
+  // Trucks and their red trails (today only).
+  let onRoad = 0;
+  for (const t of trucks) {
+    const travelled = (minute - t.start) * KMH, active = today && travelled > 0;
+    t.trail.visible = active;
+    if (!active) {t.mesh.visible = false; continue;}
+    const d = Math.min(travelled, t.path.len);
+    let idx = 1; while (idx < t.path.cum.length && t.path.cum[idx] < d) idx++;
+    t.trail.geometry.instanceCount = Math.min(t.path.pts.length - 1, idx);
+    t.mesh.visible = travelled < t.path.len;
+    if (t.mesh.visible) {onRoad++; at(t.path, d, tmp); at(t.path, d + 20, tmp2); t.mesh.position.copy(tmp).setY(tmp.y + 6); t.mesh.lookAt(tmp2.x, tmp.y + 6, tmp2.z);}
   }
-  boxes.instanceMatrix.needsUpdate = true;
-  beacon.material.opacity = .18 + .1 * Math.sin(now / 500);
+  for (const l of corridorLines) l.material.opacity = today ? .9 : .4;
+
+  // Tunnel sequence: the one line first (3 s), then the small last-mile routes (5 s), then vans.
+  const showTunnel = !today;
+  routeLine.visible = branchLine.visible = lmLine.visible = vans.visible = showTunnel;
+  const p1 = Math.min(1, tunnelT / 3), p2 = Math.max(0, Math.min(1, (tunnelT - 3) / 5));
+  routeLine.geometry.instanceCount = Math.floor(ROUTE_SEGS * p1);
+  branchLine.geometry.instanceCount = p1 > .9 ? Math.floor(BRANCH_SEGS * Math.min(1, (p1 - .9) * 10)) : 0;
+  const shown = Math.floor(lastMile.length * p2);
+  lmLine.geometry.instanceCount = lmOffsets[shown];
+  let vanCount = 0;
+  if (showTunnel) for (let i = 0; i < shown; i++) {
+    const r = lastMile[i], loop = r.path.len * 2, d = ((now / 1000) * speed * 180 + i * 97) % loop;
+    const along = d < r.path.len ? d : loop - d;   // out to the store, back with returns
+    at(r.path, along, tmp); at(r.path, Math.min(r.path.len, along + 15), tmp2);
+    m4.lookAt(tmp2.setY(tmp.y), tmp, Y); q.setFromRotationMatrix(m4);
+    m4.compose(tmp.setY(tmp.y + 6), q, ONE); vans.setMatrixAt(vanCount++, m4);
+  }
+  vans.count = vanCount; vans.instanceMatrix.needsUpdate = true;
+
+  // Containers in the tunnel (always flowing; seen from above in x-ray).
+  let bi = 0; const flow = (now / 1000) * 30 * speed;
+  for (let i = 0; i < MAINCOUNT; i++) {const t = ((i * 120 + flow) % lens[0]) / lens[0]; q.setFromUnitVectors(Z, curves[0].getTangentAt(t)); m4.compose(curves[0].getPointAt(t), q, ONE); boxes.setMatrixAt(bi++, m4);}
+  for (let c = 1; c < 3; c++) for (let i = 0; i < 8; i++) {const t = ((i * 60 + flow) % lens[c]) / lens[c]; q.setFromUnitVectors(Z, curves[c].getTangentAt(t)); m4.compose(curves[c].getPointAt(t), q, ONE); boxes.setMatrixAt(bi++, m4);}
+  boxes.count = bi; boxes.instanceMatrix.needsUpdate = true;
+  for (const p of hubPts) p.beacon.material.opacity = .16 + .1 * Math.sin(now / 500);
+
+  // Stats: the model's 279.5 pallets spread over the morning delivery window (05:30–12:00).
+  const delivered = 279.5 * Math.max(0, Math.min(1, (minute - 330) / 390));
+  $('s-trucks').textContent = today ? onRoad : (tunnelT > 3 ? 2 : 0);
+  $('s-pallets').textContent = Math.round(delivered);
+  $('s-tunnel').textContent = today ? 0 : Math.round(delivered);
   renderer.render(scene, camera); placeLabels();
 });
-window.__viewer = {camera, controls};
-document.getElementById("loading").style.opacity = 0;
-setTimeout(() => document.getElementById('loading').remove(), 500);
+window.__viewer = {camera, controls, setMode, setPlaying, trucks, lastMile, entry, nodes: nodeXZ.length, reach: fromEntry.dist.filter(Number.isFinite).length};
+$('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 500);
+setPlaying(true);

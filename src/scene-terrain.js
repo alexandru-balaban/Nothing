@@ -13,7 +13,7 @@ export async function loadMapFile(filename) {
   return new Response(stream).json();
 }
 
-export function makeTerrain(raw, detailedBuildings) {
+export function makeTerrain(raw, detailedBuildings, opts = {}) {
   const group = new T.Group(), buildings = new T.Group();
   const {x, z, step, nx, nz, heights} = raw.elevation;
   function h(px, pz) {
@@ -111,14 +111,17 @@ export function makeTerrain(raw, detailedBuildings) {
     const shade=.69+ .41*Math.abs(Math.sin(cx*.061+cz*.053));
     const poly=ring.map(p=>new T.Vector2(...p));
     const faces=T.ShapeUtils.triangulateShape(poly,[]),k=bPos.length/3;
-    for(const p of poly){bPos.push(p.x,top,p.y);addColor(bCol,roof,shade);}
+    let roofC=roof,wallC=wall;
+    if(opts.palette){const pal=opts.palette,r=Math.abs(Math.sin(cx*12.9898+cz*78.233)*43758.5453)%1;
+      const c=height>24?pal.tall:pal.low[Math.floor(r*pal.low.length)];roofC=c.roofC||(c.roofC=paint(c.roof));wallC=c.wallC||(c.wallC=paint(c.wall));}
+    for(const p of poly){bPos.push(p.x,top,p.y);addColor(bCol,roofC,shade);}
     for(const f of faces)bFaces.push(k+f[0],k+f[1],k+f[2]);
     for(let i=0;i<ring.length;i++){
       const a=ring[i],b=ring[(i+1)%ring.length],idx=bPos.length/3;
       const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;
       const tint=.8+.3*(dx/l+dz/l);
       bPos.push(a[0],floor-3,a[1],b[0],floor-3,b[1],b[0],top,b[1],a[0],top,a[1]);
-      for(const light of [.72,.72,1,1])addColor(bCol,wall,light*tint*shade);
+      for(const light of [.72,.72,1,1])addColor(bCol,wallC,light*tint*shade);
       bFaces.push(idx,idx+1,idx+2,idx,idx+2,idx+3);
     }
   }
