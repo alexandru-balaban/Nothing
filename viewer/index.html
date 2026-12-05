@@ -162,6 +162,29 @@
   .biz .slide-nav{position:absolute;bottom:22px;right:28px;display:flex;align-items:center;gap:12px}
   .biz .slide-nav button{font:inherit;font-size:18px;color:var(--ink);background:#0b1118cc;border:1px solid var(--rule);border-radius:10px;width:40px;height:36px;cursor:pointer}
   .biz .dots{display:flex;gap:6px} .biz .dots i{width:8px;height:8px;border-radius:50%;background:#ffffff40;cursor:pointer} .biz .dots i.on{background:var(--accent)}
+  .cover{position:fixed;left:18px;top:74px;width:380px;z-index:25;padding:18px 20px;border-radius:18px;background:rgba(10,16,22,.9);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);box-shadow:0 24px 60px #0009;user-select:text}
+  .cover[hidden]{display:none}
+  body.covering .legend{display:none!important}
+  .cover-head{display:flex;justify-content:space-between;align-items:center}
+  .cover-head small{font-size:12px;letter-spacing:.18em;font-weight:800;color:var(--accent)}
+  .cover-x{font:inherit;color:var(--ink);background:#ffffff10;border:1px solid var(--rule);border-radius:8px;width:30px;height:30px;cursor:pointer}
+  .cover-r{display:block;margin-top:12px;font-size:14px;color:var(--dim)} .cover-r b{color:var(--ink);font-size:16px}
+  .cover-r input{width:100%;accent-color:var(--accent);margin-top:6px}
+  .cover-big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .cover-big b{display:block;font-size:34px;font-weight:850;letter-spacing:-.03em;line-height:1} .cover-big span{font-size:13px;color:var(--dim)}
+  .cover-share{margin-top:10px;font-size:15px;color:var(--dim)} .cover-share b{color:var(--ink);font-size:20px}
+  .cover-meter{position:relative;height:14px;border-radius:7px;background:#ffffff12;margin-top:10px;overflow:visible}
+  .cover-meter i{display:block;height:100%;border-radius:7px;transition:width .2s,background .2s}
+  .cover-meter i.good{background:var(--accent)} .cover-meter i.warn{background:#f0b429} .cover-meter i.bad{background:var(--red)}
+  .cover-meter s{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:#fff;border-radius:2px}
+  .cover-meter-row{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:6px}
+  .cover-meter-row span:first-child{font-weight:750}
+  .cover .good{color:var(--accent)} .cover .warn{color:#f0b429} .cover .bad{color:var(--red)}
+  .cover-run{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+  .cover-run b{display:block;font-size:24px;font-weight:800} .cover-run span{font-size:12px;color:var(--dim)}
+  .cover-split{display:grid;gap:4px;margin-top:12px;font-size:12px;color:var(--dim)}
+  .cover-split div{display:flex;justify-content:space-between;gap:10px} .cover-split b{color:var(--ink);font-weight:650;white-space:nowrap}
+  .cover-note{font-size:11px;color:#7d8f9b;margin:10px 0 0}
   .calc-note{font-size:11px;color:var(--dim);margin:10px 0 0}
 .label.hub.left{transform-origin:right bottom}
 </style>
@@ -301,7 +324,7 @@
     <button class="today" data-mode="today" aria-pressed="true" title="Today: trucks drive in (T)">Today</button>
     <button data-mode="tunnel" aria-pressed="false" title="With the tunnel (Y)">With tunnel</button>
   </div>
-  <div class="seg"><button id="xray" aria-pressed="false" title="X-ray (X)">X-ray</button><button id="calc-btn" aria-pressed="false" title="Calculator (M)">Calculator</button></div>
+  <div class="seg"><button id="xray" aria-pressed="false" title="X-ray (X)">X-ray</button><button id="calc-btn" aria-pressed="false" title="Calculator (M)">Calculator</button><button id="cover-btn" aria-pressed="false" title="Area covered (G)">Coverage</button></div>
   <div class="stats">
     <div class="stat red"><b id="s-trucks">0</b><small>trucks in city</small></div>
     <div class="stat"><b id="s-pallets">0</b><small>pallets delivered</small></div>
@@ -313,7 +336,7 @@
   <div><i style="background:#ff4d3d"></i>Rush-hour delay (measured, Kanton Zürich)</div>
   <div><i style="background:#ff8a5b;height:7px;width:7px;border-radius:2px"></i>Trucks (illustrative)</div>
   <div><i style="background:#7fb6ff"></i>Freight tunnel · <i style="background:#36D399"></i>Last-mile routes</div>
-  <div style="margin-top:6px"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Q</kbd><kbd>E</kbd> turn <kbd>R</kbd><kbd>F</kbd> zoom <kbd>Space</kbd> play <kbd>X</kbd> x-ray <kbd>M</kbd> calculator <kbd>B</kbd> business</div>
+  <div style="margin-top:6px"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Q</kbd><kbd>E</kbd> turn <kbd>R</kbd><kbd>F</kbd> zoom <kbd>Space</kbd> play <kbd>X</kbd> x-ray <kbd>M</kbd> calculator <kbd>G</kbd> coverage <kbd>B</kbd> business</div>
   <p>Tunnel route and hub positions are approximate. Delay lines: Kanton Zürich travel times, Sept 2025.</p>
 </div>
 <div id="loading">Loading Zürich…</div>

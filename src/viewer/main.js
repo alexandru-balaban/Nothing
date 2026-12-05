@@ -13,6 +13,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {loadMapFile, makeTerrain, project} from '../scene-terrain.js';
 import {createCalculator} from './calculator.js';
+import {createCoverage} from './coverage.js';
 
 const GREEN = '#36D399', BLUE = '#7fb6ff', RED = '#ff4d3d', ORANGE = '#ff8a5b';
 // Approximate positions. Two separate hubs, as in the «Stadtraum HB 2050» area.
@@ -45,6 +46,7 @@ controls.touches = {ONE: T.TOUCH.PAN, TWO: T.TOUCH.DOLLY_ROTATE};
 const getJSON = f => fetch('/data/' + f).then(r => r.json());
 const [map, structures, congestion, storeData] = await Promise.all([
   loadMapFile('map-city.json.gz'), loadMapFile('map-structures.json.gz').catch(() => null), getJSON('congestion.json'), getJSON('stores.json')]);
+const demandContext = await getJSON('demand-context.json').catch(() => ({pois: []}));
 // Cities: Skylines-style colours. Made up for the look: they do not show real building use.
 const PALETTE = {
   tall: {roof: '#8fb8e8', wall: '#4a6f9c'},                       // towers: office blue
@@ -430,6 +432,16 @@ const PITCH_VIEWS = [
   {mode: 'tunnel', xray: false, go: () => flyTo(hubMid(), new T.Vector3(-2600, 2200, 3000))},
   {mode: 'tunnel', xray: true, go: () => flyTo(hubMid(), new T.Vector3(-1100, 700, 1400))},
 ];
+// Area covered: grey city, a circle around the hubs, businesses and pallets counted inside.
+let wasPlaying = true;
+const coverage = createCoverage({scene, camera, controls, canvas: renderer.domElement, terrain, map, stores, pois: demandContext.pois || [], project,
+  center: hubPts[0].clone().lerp(hubPts[1], .5),
+  onToggle: on => {
+    document.body.classList.toggle('covering', on);
+    if (on) {wasPlaying = playing; setPlaying(false); setXray(false); flyTo(hubPts[0].clone().lerp(hubPts[1], .5), new T.Vector3(-3200, 9500, 6200));}
+    else setPlaying(wasPlaying);
+  }});
+$('cover-btn').onclick = () => coverage.toggle();
 const calc = createCalculator($('calc'), $('biz'), {
   onBiz: on => {
     document.body.classList.toggle('pitching', on);
@@ -455,6 +467,7 @@ addEventListener('keydown', e => {
   if (k === ' ') {e.preventDefault(); setPlaying(!playing); return;}
   if (k === 'x') return setXray(!xray);
   if (k === 'm') return calc.toggle();
+  if (k === 'g') return coverage.toggle();
   if (k === 'b') return calc.business();
   if (k === 'escape' && calc.bizOpen) return calc.business(false);
   if (k === 'escape' && calc.isOpen) return calc.open(false);
@@ -507,7 +520,7 @@ renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (fly) {const k = Math.min(1, (now - fly.t0) / fly.ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     controls.target.lerpVectors(fly.fromT, fly.toT, e); camera.position.lerpVectors(fly.fromP, fly.toP, e); if (k >= 1) fly = null;}
-  moveByKeys(dt); controls.update();
+  moveByKeys(dt); controls.update(); coverage.update(now);
   if (playing) {minute = Math.min(12 * 60, minute + dt * 6 * speed); if (mode === 'tunnel') tunnelT += dt * speed;}
   $('clock').textContent = clockText(minute);
   const today = mode === 'today';
