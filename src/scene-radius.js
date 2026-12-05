@@ -7,6 +7,8 @@ const GREEN = '#36D399';
 const fmt1 = new Intl.NumberFormat('en-CH', {maximumFractionDigits: 1});
 const fmt0 = new Intl.NumberFormat('en-CH', {maximumFractionDigits: 0});
 const MIN = 300, MAX = 9000;
+// Assumed pallets per business per day (our assumption, editable in the panel; not from data).
+const ASSUMED = {restaurant: ['Restaurants', .3], cafe: ['Cafés', .15], hotel: ['Hotels', 1], school: ['Schools (canteens)', .3], hospital: ['Hospitals', 5]};
 
 export function createRadiusTool({element, canvas, camera, controls, terrain, planner}) {
   const group = new T.Group(); group.visible = false; group.renderOrder = 30;
@@ -20,14 +22,20 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
   const insideDots = new T.Points(insideGeo, new T.PointsMaterial({color: GREEN, size: 9, sizeAttenuation: false, depthTest: false, transparent: true, fog: false}));
   insideDots.renderOrder = 33; group.add(insideDots);
 
-  let active = false, radius = 2000, stores = [], pois = [], mode = 'city', dragging = false, dirty = true;
+  let active = false, radius = 2000, stores = [], pois = [], mode = 'city', dragging = false, dirty = true, includeOthers = true;
+  const rate = Object.fromEntries(Object.entries(ASSUMED).map(([k, [, v]]) => [k, v]));
 
   const panel = document.createElement('div');
   panel.className = 'radius-panel'; panel.hidden = true;
   panel.innerHTML = `
     <div class="radius-head"><b>Demand radius</b><button type="button" class="radius-close" aria-label="Close demand radius">×</button></div>
     <div class="radius-total"><strong data-r="pallets">0</strong><span>pallets / day</span></div>
+    <div class="radius-split"><div><span>Supermarkets</span><b data-r="sm"></b><em>modelled</em></div><div data-r="obox"><span>Other businesses</span><b data-r="ob"></b><em>assumed</em></div></div>
     <p class="radius-sub" data-r="stores"></p>
+    <details class="radius-assume"><summary><label><input type="checkbox" data-r="others" checked> Count other businesses</label></summary>
+      <p>Our assumption, pallets per business per day:</p>
+      <div class="radius-rates">${Object.entries(ASSUMED).map(([k, [n, v]]) => `<label><span>${n} <i data-c="${k}"></i></span><input type="number" min="0" max="50" step="0.05" value="${v}" data-rate="${k}"></label>`).join('')}</div>
+    </details>
     <label class="radius-slider"><span>Radius <b data-r="km"></b></span><input type="range" min="${MIN}" max="${MAX}" step="50" data-r="range" aria-label="Radius around our hub in metres"></label>
     <p class="radius-hint">Drag the circle's edge (or the white dot) to resize. The map still moves as usual.</p>`;
   const toggle = document.createElement('button');
@@ -41,7 +49,7 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
   function stats() {
     const h = hubXZ(); if (!h) return {pallets: 0, inside: [], businesses: 0, total: 0};
     const r2 = radius * radius, inside = [];
-    let pallets = 0, total = 0, businesses = 0;
+    let pallets = 0, total = 0, businesses = 0, other = 0;const byCat = {};
     for (const s of stores) {
       const v = Number(s.palletsPerDay ?? s.eligible ?? 0) || 0; total += v;
       const [x, z] = project(s.lon, s.lat);
@@ -50,9 +58,9 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
     for (const p of pois) {
       if (!Number.isFinite(p.lon) || !Number.isFinite(p.lat)) continue;
       const [x, z] = project(p.lon, p.lat);
-      if ((x - h[0]) ** 2 + (z - h[1]) ** 2 <= r2) businesses++;
+      if ((x - h[0]) ** 2 + (z - h[1]) ** 2 <= r2) {businesses++;byCat[p.category] = (byCat[p.category] || 0) + 1;other += rate[p.category] || 0;}
     }
-    return {pallets, inside, businesses, total};
+    return {pallets, inside, businesses, total, other, byCat};
   }
   function refresh() {
     const h = hubXZ();
@@ -69,8 +77,13 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
     const pos = new Float32Array(s.inside.length * 3);
     s.inside.forEach(([x, z], i) => {pos.set([x, (terrain.height?.(x, z) ?? h[2]) + 70, z], i * 3);});
     insideGeo.setAttribute('position', new T.BufferAttribute(pos, 3)); insideGeo.computeBoundingSphere();
-    q('pallets').textContent = fmt1.format(s.pallets);
-    q('stores').textContent = fmt0.format(s.inside.length) + ' supermarkets' + (s.total ? ' · ' + fmt0.format(s.pallets / s.total * 100) + '% of Zürich demand' : '') + (pois.length ? ' · ' + fmt0.format(s.businesses) + ' other businesses' : '');
+    const other = includeOthers ? s.other : 0;
+    q('pallets').textContent = fmt1.format(s.pallets + other);
+    q('sm').textContent = fmt1.format(s.pallets);
+    q('ob').textContent = includeOthers ? fmt1.format(s.other) : 'off';
+    q('obox').classList.toggle('off', !includeOthers);
+    q('stores').textContent = fmt0.format(s.inside.length) + ' supermarkets · ' + fmt0.format(s.businesses) + ' other businesses inside';
+    for (const k of Object.keys(ASSUMED)) {const el = panel.querySelector('[data-c="' + k + '"]'); if (el) el.textContent = '×' + fmt0.format(s.byCat[k] || 0);}
     q('km').textContent = fmt1.format(radius / 1000) + ' km';
     range.value = String(radius);
     range.style.setProperty('--p', ((radius - MIN) / (MAX - MIN) * 100) + '%');
@@ -84,6 +97,9 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
   toggle.onclick = () => setActive(!active);
   panel.querySelector('.radius-close').onclick = () => setActive(false);
   range.oninput = () => {radius = +range.value; refresh();};
+  q('others').onchange = e => {includeOthers = e.target.checked; refresh();};
+  q('others').onclick = e => e.stopPropagation();
+  panel.querySelectorAll('[data-rate]').forEach(inp => inp.oninput = () => {const v = Number(inp.value); if (Number.isFinite(v) && v >= 0) {rate[inp.dataset.rate] = v; refresh();}});
 
   // Drawing: in radius mode a drag on the map sets the radius to the pointer's distance from the hub.
   const raycaster = new T.Raycaster(), ndc = new T.Vector2();
