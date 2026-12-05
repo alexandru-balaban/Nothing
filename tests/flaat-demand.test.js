@@ -1,7 +1,109 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calculateFlow, estimateRecord, footprintDemand, readDemandProfiles, safeUrl} from '../src/flaat/demand.js';
-import {evidenceForBuilding, readFreightEvidence} from '../src/flaat/evidence.js';
+import {calculateFlow, estimateRecord, footprintDemand, readDemandProfiles, safeUrl} from '../src/freight/demand.js';
+import {evidenceForBuilding, readFreightEvidence} from '../src/freight/evidence.js';
+import {geometryArea, matchesBuilding, readBuildingRegistry, readEstablishments} from '../src/freight/buildings.js';
+import {activityScenario, readScenarioCoefficients, scenarioDefaults} from '../src/freight/scenario.js';
+import {readFileSync} from 'node:fs';
+
+const scenarioCoefficients = readScenarioCoefficients(JSON.parse(readFileSync(new URL('../public/data/freight-coefficients.json', import.meta.url))));
+
+test('commercial scenario uses 100 m² BGF denominator and total flow without inventing directional halves', () => {
+    const building = {records: [{area: 100, gklas: 1230}]};
+    const estimate = activityScenario(building, [], scenarioCoefficients);
+    assert.equal(estimate.tonnes, 0.63);
+    assert.equal(estimate.base, 1.26);
+    assert.equal(estimate.direction, 'total');
+    assert.equal(estimate.inbound, undefined);
+    assert.equal(estimate.outbound, undefined);
+    assert.equal(activityScenario(building, [], scenarioCoefficients, {...scenarioDefaults, payloadKg: 1000}).base, 0.63);
+    assert.equal(activityScenario(building, [], scenarioCoefficients, {...scenarioDefaults, statistic: 'mean'}).tonnes, 16.12);
+});
+
+test('mixed office footprint shares one area among distinct commercial activities and excludes duplicate representations', () => {
+    const building = {records: [{area: 300, gklas: 1220}]};
+    const entries = [
+        {id: 'osm:node:1', tags: {shop: 'supermarket'}, potentialDuplicateIds: ['osm:way:2']},
+        {id: 'osm:way:2', tags: {shop: 'supermarket'}},
+        {id: 'osm:node:3', tags: {shop: 'supermarket'}},
+        {id: 'osm:node:4', tags: {amenity: 'food_court'}},
+        {id: 'osm:node:5', tags: {office: 'government'}}
+    ];
+    const estimate = activityScenario(building, entries, scenarioCoefficients);
+    assert.equal(estimate.excludedDuplicates, 1);
+    assert.equal(estimate.allocation.length, 3);
+    assert.equal(estimate.allocation.reduce((sum, entry) => sum + entry.areaM2, 0), 300);
+    assert.ok(Math.abs(estimate.tonnes - 0.69) < 1e-10);
+    assert.equal(activityScenario(building, [...entries, entries[0]], scenarioCoefficients).tonnes, estimate.tonnes);
+    const residentialShop = activityScenario({records: [{area: 100, gklas: 1122}]}, [entries[0]], scenarioCoefficients);
+    assert.equal(residentialShop.base, 1.26);
+});
+
+test('unknown activity, missing or overlapping areas and invalid assumptions do not become zero demand', () => {
+    for (const building of [{records: []}, {records: [{area: 100, gklas: 1122}]},
+        {records: [{area: null, gklas: 1230}]}, {records: [{area: 100, gklas: 1230}, {area: 100, gklas: 1220}]}]) {
+        assert.equal(activityScenario(building, [], scenarioCoefficients).status, 'unknown');
+    }
+    const building = {records: [{area: 100, gklas: 1230}]};
+    for (const change of [{payloadKg: 0}, {payloadKg: NaN}, {floors: -1}, {areaShare: 2}, {statistic: 'q1'},
+        {sensitivityFactor: 0.5}, {sensitivityFactor: Number.MAX_VALUE}]) {
+        assert.equal(activityScenario(building, [], scenarioCoefficients, {...scenarioDefaults, ...change}).status, 'unknown');
+    }
+    assert.equal(activityScenario(building, [], scenarioCoefficients, {...scenarioDefaults, areaShare: 0}).base, 0);
+    const zero = new Map(scenarioCoefficients);
+    zero.set('retail', {...zero.get('retail'), median: 0});
+    const estimate = activityScenario(building, [], zero);
+    assert.equal(estimate.base, 0);
+    assert.equal(estimate.roundedBenchmarkZero, true);
+});
+
+test('researched waterworks and unsupported mapped uses cannot fall back to industrial freight', () => {
+    const building = {records: [{egid: 123, area: 100, gklas: 1251}]};
+    const reviewed = new Map([[123, {name: 'Waterworks', rationale: 'Piped water is not pallet freight.'}]]);
+    assert.equal(activityScenario(building, [], scenarioCoefficients, scenarioDefaults, reviewed).status, 'unknown');
+    for (const tags of [{industrial: 'water_works'}, {amenity: 'hospital'}, {amenity: 'school'}]) {
+        assert.equal(activityScenario(building, [{id: 'osm:node:1', tags}], scenarioCoefficients).status, 'unknown');
+    }
+});
+
+test('full registry retains mixed classes and unmatched identities but rejects broken associations', () => {
+    const residential = {egid: 1, index: 0, gklas: 1122, gstat: 1004, area: 80};
+    const office = {egid: 2, index: 0, gklas: 1220, gstat: 1004, area: 6000};
+    const unmatched = {egid: 3, index: null, gklas: null, gstat: 1004, area: null};
+    const data = {footprintCount: 2, buildings: [residential, office, unmatched]};
+    const records = readBuildingRegistry(data, 2);
+    assert.equal(records, data.buildings);
+    const shared = {records: records.slice(0, 2)};
+    assert.equal(matchesBuilding(shared, 'residential', false), true);
+    assert.equal(matchesBuilding(shared, 'office', true), true);
+    assert.equal(shared.records.length, 2);
+    assert.equal(matchesBuilding({records: [residential]}, 'residential', true), false);
+    assert.equal(matchesBuilding({records: []}, 'all', false), true);
+    assert.equal(matchesBuilding({records: []}, 'unknown', false), true);
+    assert.equal(matchesBuilding({records: []}, 'unknown', true), false);
+    for (const invalid of [{...office, index: 2}, {...office, egid: 1}, {...office, area: -1}]) {
+        assert.throws(() => readBuildingRegistry({...data, buildings: [residential, invalid]}, 2));
+    }
+    assert.throws(() => readBuildingRegistry(data, 3));
+});
+
+test('derived footprint area does not replace missing official GAREA or create freight', () => {
+    const ring = [[10, 20], [14, 20], [14, 23], [10, 23]];
+    assert.equal(geometryArea(ring), 12);
+    assert.equal(geometryArea([...ring].reverse()), 12);
+    const building = {egid: 123, area: null, geometryArea: geometryArea(ring)};
+    assert.equal(estimateRecord(building, undefined, 10).inbound.status, 'unknown');
+});
+
+test('establishment imports preserve unlinked source entries but cannot attach out-of-range geometry', () => {
+    const entry = {id: 'osm:node:123', name: null, index: null, tags: {shop: 'bakery'}, employeeCount: null};
+    const entries = [entry, {...entry, id: 'osm:way:456', index: 1}];
+    assert.equal(readEstablishments({footprintCount: 2, establishments: entries}, 2), entries);
+    assert.equal(entries[0].employeeCount, null);
+    assert.throws(() => readEstablishments({footprintCount: 2, establishments: [{...entry, index: 2}]}, 2));
+    assert.throws(() => readEstablishments({footprintCount: 2, establishments: [{...entry, tags: {shop: 3}}]}, 2));
+    assert.throws(() => readEstablishments({footprintCount: 2, establishments: [{...entry, id: 'javascript:123'}]}, 2));
+});
 
 const daily = {method: 'daily_pallets', unit: 'EUP', low: 4, base: 8, high: 12};
 const record = {egid: 123, index: 7, gklas: 1252, area: 5000};

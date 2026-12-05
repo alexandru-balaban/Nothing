@@ -1,0 +1,94 @@
+{
+  "id": "svi-2019-003",
+  "title": "Kennwerte der Verkehrserzeugung in Güterverkehr und Logistik",
+  "researchProject": "SVI 2019/003",
+  "reportNumber": "1749",
+  "publicationDate": "2023-06",
+  "publicationDatePrecision": "month, as printed in report",
+  "officialLandingPageDates": {
+    "publicationYear": 2023,
+    "validFrom": "2023-06-01",
+    "cenValidFrom": "2023-06-28",
+    "labels": ["Publikationsjahr", "Gültig ab", "CEN gültig ab"],
+    "note": "Landing-page fields verified 2026-12-05. Validity dates are preserved as labeled, not asserted as an exact report publication day."
+  },
+  "language": "de",
+  "authors": ["Martin Ruesch", "Paolo Todesco", "Jan Lordieck", "Tobias Rieder", "Philipp Hegi", "Matteo Tanadini", "Claude Renaux"],
+  "researchInstitutions": ["Rapp AG", "Zurich Data Scientists"],
+  "publisher": "UVEK / Bundesamt für Strassen ASTRA",
+  "distributor": "VSS",
+  "landingPage": "https://www.mobilityplatform.ch/de/1749.html",
+  "downloadUrl": "https://myvss.mobilityplatform.ch/vss/account/publication/3132/download/pdf/",
+  "metadataUrl": "https://www.research-collection.ethz.ch/handle/20.500.11850/659689",
+  "accessedOn": "2026-12-05",
+  "access": {
+    "downloadVerified": true,
+    "httpStatus": 200,
+    "contentType": "application/pdf",
+    "pages": 215,
+    "sha256": "28e1ca159dbe92c6b9715fa3a07ea65eac9e4e4d6c4dca3e2f466f651bf4c5db",
+    "note": "Public direct download succeeded despite a shop price/login prompt. Report page 4 states that the download is free.",
+    "redistributionLicense": null,
+    "rightsNote": "No open redistribution license for the full report was confirmed. Free access is not a redistribution license. The PDF is not included in the repository."
+  },
+  "review": {
+    "fullTextReviewedBeforeExtraction": true,
+    "pdfPageCount": 215,
+    "parsedPageCount": 215,
+    "allPageImagesAndTablesVisuallyVerified": false,
+    "exhaustiveOcrVerificationPerformed": false,
+    "method": "Read full embedded text extracted with pdftotext -layout and the parsed 215-page PDF. Page-image review was selective, including image-only questionnaire, site-study appendices and project conclusion; this does not establish exhaustive image/table or OCR verification. Transcribed selected embedded-text table rows without recalculation.",
+    "pageNumberConvention": "Printed report page numbers, not PDF viewer indices.",
+    "output": "public/data/freight-coefficients.json",
+    "supplementaryOutput": "data-inputs/research/svi-2019-003-supplement.json",
+    "tables": [
+      {"number": 17, "page": 87, "subject": "Tonnes per FTE per operating day, without rail siding"},
+      {"number": 19, "page": 89, "subject": "Vehicle movements per FTE per operating day, without rail siding"},
+      {"number": 21, "page": 91, "subject": "Tonnes per 100 square metres gross floor area per operating day, without rail siding"},
+      {"number": 23, "page": 93, "subject": "Vehicle movements per 100 square metres gross floor area per operating day, without rail siding"}
+    ]
+  },
+  "survey": {
+    "geography": "Switzerland",
+    "zurichSpecificCalibration": false,
+    "period": "2022-05/2022-08",
+    "usableQuestionnaires": 248,
+    "method": "Establishment survey reporting a typical week and site-specific operating days per week.",
+    "sampleSizeMeaning": "Number of observations in the published row; varies with available numerator and denominator data. Facility rows are subsets of sector rows, not additional independent samples."
+  },
+  "coefficientCoverage": {
+    "complete": false,
+    "initialPublicTotalRecords": 32,
+    "supplementDirectionalRecords": 16,
+    "supplementSidingRoadMovementTotalRecords": 4,
+    "supplementRawPerEstablishmentContextRows": 8,
+    "directionalScope": "Logistik sector and Warenverteilzentrum, without siding; tonnes and vehicle movements, each per FTE and per 100 m² BGF, separate attraction and production.",
+    "sidingScope": "Road vehicle movements only, Logistik and Warenverteilzentrum, total attraction plus production, per FTE and per 100 m² BGF.",
+    "establishmentScope": "Table 16 raw means for four sectors plus Warenverteilzentrum, Büro, Gastro and Hotel; not transferable prediction coefficients.",
+    "verification": "Supplement numeric fields cross-checked directly against original PDF embedded text using pdftotext page extraction. No new page-image verification claimed.",
+    "unfulfilled": "Not all relevant source rows/statistics are extracted. No measured gate-entry/gate-exit split, rail-only tonnage, or automatic citywide applicability."
+  },
+  "interpretation": [
+    {"pages": [21, 22, 85, 86], "note": "Each delivery or dispatch corresponds to two vehicle movements: arrival and departure. Total trip rates already include these movements; do not double them again."},
+    {"pages": [85, 86], "note": "Tables report total attraction plus production, not separate inbound and outbound rates. Vehicle movements include vans and trucks. Tonnage generally includes road and rail; this extraction selects only tables without rail sidings."},
+    {"pages": [85, 86], "note": "Typical-week totals were divided by each site's actual operating days per week. Betriebstag is not a calendar day or a fixed 250-day annual convention."},
+    {"pages": [87, 89, 91, 93], "note": "VZÄ means full-time-equivalent employment, not employee headcount. BGF means gross floor area, not footprint, parcel area or storage area. Floor-area coefficients use 100 square metres."},
+    {"pages": [86], "note": "Median, arithmetic mean, standard deviation, first quartile and third quartile are published descriptive statistics. Quartiles are not confidence intervals. Values are rounded to two decimal places; published zeros do not establish absence of freight."}
+  ],
+  "limitations": [
+    {"pages": [97, 98, 99, 100, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132], "note": "High dispersion, small facility samples, nonresponse and underreporting limit site-level use. Validation often underestimates observed counts, while counts can include service or passenger traffic."},
+    {"pages": [65, 129, 130, 131, 132], "note": "National-statistics/NOGA rates are not suitable for direct prediction at individual buildings or sites. This subset instead contains establishment-survey coefficients, still not Zurich building ground truth."},
+    {"pages": [77, 78, 150], "note": "Report sector/NOGA groupings and survey facility categories are different classifications. No validated one-to-one building-use crosswalk is supplied."},
+    {"pages": [87, 88, 92, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173], "note": "The initial 32-record public subset excludes siding tables and detailed appendix rows. A separate supplement captures selected directional and siding-road-movement records and raw per-establishment context. Source issues include disagreement between siding logistics narrative and table 18, inconsistent Handel statistics in table 22, appendix quartile headings and some pooled appendix means. No source figures were silently corrected."},
+    {"pages": [], "note": "No establishment microdata, trained model artifact, Zurich building labels or usable Zurich prediction benchmark was obtained. No regression model or synthetic coefficients are included."},
+    {"pages": [87, 89, 91, 93], "note": "Automatic citywide prediction is unsupported: GWR has no FTE employment denominator, NOGA business counts are not employment counts, and GAREA has not been established as the report's BGF denominator. Do not substitute or automatically convert these fields. No city-total calibration target is supplied."}
+  ],
+  "relatedGuidance": {
+    "id": "SVI Merkblatt 2024/03",
+    "url": "https://www.svi.ch/media/upload/publications_de/f8229dfd_SVI_Merkblatt_2024-03_241215_d.pdf",
+    "approvedOn": "2024-04-08",
+    "publicationPageDate": "2024-12-15",
+    "rightsNote": "Leaflet permits copying with source attribution; that permission has not been assumed to cover the full report.",
+    "usedForNumericExtraction": false
+  }
+}

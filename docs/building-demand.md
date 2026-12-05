@@ -1,6 +1,6 @@
 # Building demand
 
-The `/flaat/` map estimates inbound Europallets (EUP) per operating day for building-level scenarios, prioritising large facilities. Estimates are not observed shipment demand, CST data, or evidence of CST eligibility.
+The main viewer's **2D** mode shows building-level freight scenarios. Default map values are total mass-equivalent reference loads per site operating day, not physical pallet counts, observed shipment demand, CST data, or evidence of CST eligibility.
 
 ## Run and inspect
 
@@ -8,17 +8,46 @@ The `/flaat/` map estimates inbound Europallets (EUP) per operating day for buil
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173/flaat/>. The default filter selects GWR records with `GAREA ≥ 5,000 m²`. Select a coloured footprint or use **Inspect building**.
+Open <http://127.0.0.1:5173/>, choose **2D**, then click a building. The compact popup shows available address, EGID, registered use, ground area, floors, mapped business names, and the modeled total. There is no freight sidebar.
 
-- **Map inbound estimate** selects low, base, or high. These are scenarios, not statistical confidence bounds.
-- Open **Published data** for source-reported quantities, periods, scope, and links. Linked evidence also appears when inspecting an associated building.
-- The inspection panel shows inbound and outbound separately, calculation inputs, confidence, rationale, and source links when available.
-- Blank class-rate overrides use building-specific evidence. An override applies to every displayed record in that class, not just the selected building.
-- Overrides calculate `GAREA / 1,000 × rate`, in EUP/operating day. They replace inbound only and collapse low/base/high to one value. Outbound remains unchanged.
+- Open **Calculation and sources** for allocations, benchmark references, limitations, and researched profiles.
+- Settings select median or mean, assumed commercial floors and area share, reference kg/EUP, and sensitivity factor. Changes recalculate the activity scenarios across the map.
+- Close the popup with its close button, Escape, or an outside click. Panning closes selection.
+- The existing 3D view, playback, calculator, and service-coverage calculations remain separate from this layer.
 
-## Calculations
+## Activity-based reference loads
 
-[The calculation engine](../src/flaat/demand.js) accepts the following methods. Each produces low/base/high values independently.
+[The scenario engine](../src/freight/scenario.js) transfers six published SVI 2019/003 Table 21 area-rate benchmarks from the [coefficient catalog](../public/data/freight-coefficients.json). Source rates describe total attraction plus production, in tonnes per 100 m² BGF per site operating day, at surveyed Swiss establishments without rail sidings.
+
+| Modeled activity | Source coefficient ID |
+|---|---|
+| Retail | `t21-handel` |
+| Restaurants and similar food/drink uses | `t21-gastro` |
+| Hotels and similar accommodation | `t21-hotel` |
+| Offices | `t21-buero` |
+| Production/craft | `t21-produktion` |
+| Warehousing | `t21-logistik` |
+
+This OSM-tag crosswalk is a planning assumption, not verified NOGA classification or local applicability. Published medians are survey summaries; their local transfer remains a low-confidence, unvalidated scenario. Applicable mapped activities take precedence over registry-use proxies. Commercial GWR classes provide a fallback only when no mapped activities exist; mapped unsupported uses do not receive that fallback. Residential records without an applicable commercial activity remain unknown.
+
+```text
+assumed commercial BGF = GAREA × assumed commercial floors × commercial share
+area per activity type = assumed commercial BGF ÷ distinct supported activity types
+total tonnes/operating day = Σ(area per type ÷ 100 × published rate for that type)
+reference EUP/operating day = total tonnes × 1,000 ÷ reference kg/EUP
+```
+
+Defaults use the published sample **median**, one assumed commercial floor, commercial share 1, and **500 kg/reference load**. One floor avoids multiplying by unverified commercial storeys; share 1 is an explicit full-ground-floor scenario, not measured commercial occupancy. Area is divided equally among distinct supported activity **types**, not tenants. Duplicate flags prevent repeated activity records from being counted; the engine never assigns the full building area to every POI.
+
+The 500 kg value is an editable normalization, not an observed average payload, representative sector load, or pallet limit. No palletisation share is supplied or inferred. Physical pallet counts remain unknown. Changing the reference to 1,000 kg halves the displayed equivalents without changing modeled tonnes.
+
+The chosen sensitivity factor defaults to 2: low/base/high are `base ÷ 2 / base / base × 2`. These are assumption sensitivities, not source quartiles, confidence intervals, or prediction bounds. The total is not automatically halved into inbound and outbound; neither direction is established.
+
+The current default configuration produces reference-load scenarios for **7,236 footprints**. This is computed scenario coverage, not measured freight coverage or model validation. Source BGF, local sector applicability, rail status, allocation, palletisation, and payload remain unverified. Positive GAREA and one unambiguous GWR record are required; shared or missing records remain unknown. A rounded source median of zero does not establish zero freight.
+
+## Researched-profile calculations
+
+[The researched-profile engine](../src/freight/demand.js) accepts the following methods. Each produces low/base/high values independently. These profiles remain separate from the generic activity transfer.
 
 | Method | EUP per operating day |
 |---|---|
@@ -36,17 +65,17 @@ Flows declare EUP as their output unit. Mass conversion requires explicit compat
 
 ## Published freight evidence
 
-The separate [evidence dataset](../public/data/freight-evidence.json), accessed on 2026-12-05, contains nine public-source records. These do not replace the three numerical scenarios or resolve the 16 unknown building profiles.
+The separate [evidence dataset](../public/data/freight-evidence.json), accessed on 2026-12-05, contains nine public-source records. These do not replace the three numerical researched scenarios or resolve the 16 unknown building profiles.
 
 - **Engrosmarkt:** 2026 sources report approximately 800 tonnes/day and 800 tonnes/night. These overlapping reports are not additive. The reported capability of 60–100 heavy trucks/night is not observed traffic; 60–70 trucks unloaded/day is a historical 2011 report, not a current count.
 - **Herdern:** an undated case study reports approximately 300,000 rail pallet movements/year across goods receipt and dispatch, plus 15–25 rail wagons/day describing the same operation. Reporting year, operating days, and pallet standard are unknown. Site-wide traffic is not allocated to a selected footprint or the Pfingstweidstrasse 101 office.
 - **Basel retail:** a 2016 report describes approximately 5–10 pallets/delivery for small branches, 15–25 for medium branches, and strictly more than 30 for large branches. These are external benchmarks, not observed Neumarkt demand or building-size assignments.
 
-Source units and denominators remain unchanged. None of these records automatically establishes daily EUP demand: tonnes, vehicles, wagons, and unspecified pallets are not verified Europallets. Missing directions and dates remain unknown. Use **Published data** to inspect the source-specific limits; unmapped sites and benchmarks remain available there without implying a building allocation.
+Source units and denominators remain unchanged. None of these records automatically establishes daily EUP demand: tonnes, vehicles, wagons, and unspecified pallets are not verified Europallets. Missing directions and dates remain unknown. The dataset retains unmapped sites and benchmarks without implying a building allocation; associated researched-profile sources appear under **Calculation and sources**.
 
-## Scenario coverage
+## Researched-profile coverage
 
-The [dataset](../public/data/building-demand.json), researched on 2026-12-05, covers 19 spatially associated GWR records with GAREA ≥ 5,000 m². Three have low-confidence numerical scenarios; 16 remain unknown. Smaller buildings have no building-specific estimates.
+The [dataset](../public/data/building-demand.json), researched on 2026-12-05, covers 19 spatially associated GWR records with GAREA ≥ 5,000 m². Three have low-confidence numerical scenarios; 16 remain unknown. These 19 profiles take precedence: the generic activity transfer is not applied to their buildings. Their separate inbound/outbound scenarios appear in the popup disclosure, not as generic total map values. Smaller buildings have no researched profiles, but may receive activity-based reference-load scenarios.
 
 | Scenario scope | Inbound EUP/operating day, low / base / high | Basis |
 |---|---|---|
@@ -76,11 +105,11 @@ Values must be finite, non-negative, and ordered `low ≤ base ≤ high`. Area-b
 
 Inbound and outbound are separate flows. Do not add them as unique goods demand: the same goods may enter and leave a facility. Neither flow automatically represents cargo suitable for CST or a verified customer commitment.
 
-When multiple GWR records share a footprint, the map shows `Multiple · ?`. The panel keeps estimates per record; it does not sum unverified allocations.
+When multiple GWR records share a footprint, the generic total remains unknown. The popup lists records separately and does not sum unverified allocations.
 
 ## Provenance and limits
 
-[The UI](../src/flaat/main.js) loads version-1 demand profiles from `public/data/building-demand.json`. Profiles identify the EGID and map index, name, rationale, confidence, flow inputs, and source links. Missing or invalid demand metadata leaves the classified map usable with a demand-unavailable status.
+[The viewer integration](../src/freight/view.js) loads version-1 demand profiles from `public/data/building-demand.json`, the full registry, OSM activity inventory, and coefficient catalog. Profiles identify the EGID and map index, name, rationale, confidence, flow inputs, and source links. Missing demand inputs do not establish zero freight.
 
 Confidence is a profile label (`low`, `medium`, `high`, or `unknown`), not a calculated probability or validation of throughput. Read each rationale and source before reusing an estimate. A facility website can support identity or activity without establishing pallets/day; modeled rates remain assumptions.
 

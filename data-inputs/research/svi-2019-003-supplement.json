@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "sourceId": "svi-2019-003",
+  "sourceUrl": "https://myvss.mobilityplatform.ch/vss/account/publication/3132/download/pdf/",
+  "sourceMetadataPath": "data-inputs/research/svi-2019-003.json",
+  "publicationDate": "2023-06",
+  "automaticApplication": false,
+  "coverageComplete": false,
+  "extractionMethod": "Selected rows checked against original PDF embedded text and layout-preserving extraction. No new page-image verification claimed.",
+  "pageNumberConvention": "Printed report page numbers; these selected pages also match PDF page indices.",
+  "directionDefinitions": {
+    "attraction": "Angezogene: received tonnes, or both vehicle movements associated with deliveries to the establishment. Attraction movements are not just gate entries.",
+    "production": "Erzeugte: dispatched tonnes, or both vehicle movements associated with dispatches from the establishment. Production movements are not just gate exits.",
+    "total_attraction_plus_production": "Sum of attraction and production activity, not a directional split.",
+    "table16": "Raw survey means with source headings ausg. and eing.; do not reinterpret as independently measured gate exits and entries."
+  },
+  "appendixStatistics": {
+    "fieldOrder": ["median", "mean", "standardDeviation", "publishedQuartile2", "q3", "sampleSize"],
+    "publishedQuartile2Label": "2. Quartil",
+    "q1Mapped": false,
+    "note": "The printed appendix labels the lower quartile column 2. Quartil even though the median is separate and values/context suggest a first quartile. Preserve the published label; do not silently map this field to Q1.",
+    "timeBasis": "Appendix section headings say pro Werktag; section 5.3, pp. 85–86, defines these survey rates using each site's operating days. Preserve this wording discrepancy.",
+    "statisticsAreNotAdditive": "Separate medians, quartiles and standard deviations must not be summed to derive total statistics."
+  },
+  "directionalRecords": [
+    {"id":"p170-logistik-attraction","sector":"Logistik","facility":null,"metric":"tonnes","denominator":"fte","unit":"t / VZÄ / Betriebstag","railSiding":"without","direction":"attraction","page":170,"statistics":[1.02,2.72,3.78,0.17,3.57,40]},
+    {"id":"p170-logistik-production","sector":"Logistik","facility":null,"metric":"tonnes","denominator":"fte","unit":"t / VZÄ / Betriebstag","railSiding":"without","direction":"production","page":170,"statistics":[1.77,3.09,3.97,0.31,4.33,40]},
+    {"id":"p170-warenverteilzentrum-attraction","sector":"Logistik","facility":"Warenverteilzentrum","sourceLabel":"Warenverteilz.","metric":"tonnes","denominator":"fte","unit":"t / VZÄ / Betriebstag","railSiding":"without","direction":"attraction","page":170,"statistics":[0.36,0.77,1.17,0.05,0.84,16]},
+    {"id":"p170-warenverteilzentrum-production","sector":"Logistik","facility":"Warenverteilzentrum","sourceLabel":"Warenverteilz.","metric":"tonnes","denominator":"fte","unit":"t / VZÄ / Betriebstag","railSiding":"without","direction":"production","page":170,"statistics":[0.50,0.85,1.16,0.10,1.05,16]},
+    {"id":"p173-logistik-attraction","sector":"Logistik","facility":null,"metric":"tonnes","denominator":"gross_floor_area_100m2","unit":"t / 100 m² BGF / Betriebstag","railSiding":"without","direction":"attraction","page":173,"statistics":[1.01,4.21,9.17,0.28,3.24,40]},
+    {"id":"p173-logistik-production","sector":"Logistik","facility":null,"metric":"tonnes","denominator":"gross_floor_area_100m2","unit":"t / 100 m² BGF / Betriebstag","railSiding":"without","direction":"production","page":173,"statistics":[1.11,5.53,10.81,0.29,3.86,40]},
+    {"id":"p173-warenverteilzentrum-attraction","sector":"Logistik","facility":"Warenverteilzentrum","sourceLabel":"Warenverteilz.","metric":"tonnes","denominator":"gross_floor_area_100m2","unit":"t / 100 m² BGF / Betriebstag","railSiding":"without","direction":"attraction","page":173,"statistics":[0.42,2.14,3.41,0.12,1.79,16]},
+    {"id":"p173-warenverteilzentrum-production","sector":"Logistik","facility":"Warenverteilzentrum","sourceLabel":"Warenverteilz.","metric":"tonnes","denominator":"gross_floor_area_100m2","unit":"t / 100 m² BGF / Betriebstag","railSiding":"without","direction":"production","page":173,"statistics":[0.47,3.20,6.29,0.12,1.79,16]},
+    {"id":"p164-logistik-attraction","sector":"Logistik","facility":null,"metric":"vehicle_movements","denominator":"fte","unit":"Fahrten / VZÄ / Betriebstag","railSiding":"without","direction":"attraction","page":164,"statistics":[0.25,0.89,2.33,0.15,0.73,51]},
+    {"id":"p164-logistik-production","sector":"Logistik","facility":null,"metric":"vehicle_movements","denominator":"fte","unit":"Fahrten / VZÄ / Betriebstag","railSiding":"without","direction":"production","page":164,"statistics":[0.20,0.75,1.35,0.12,0.50,51]},
+    {"id":"p164-warenverteilzentrum-attraction","sector":"Logistik","facility":"Warenverteilzentrum","sourceLabel":"Warenverteilz.","metric":"vehicle_movements","denominator":"fte","unit":"Fahrten / VZÄ / Betriebstag","railSiding":"without","direction":"attraction","page":164,"statistics":[0.23,1.14,3.28,0.14,0.77,23]},
+    {"id":"p164-warenverteilzentrum-production","sector":"Logistik","facility":"Warenverteilzentrum","sourceLabel":"Warenverteilz.","metric":"vehicle_movements","denominator":"fte","unit":"Fahrten / VZÄ / Betriebstag","railSiding":"without","direction":"production","page":164,"statistics":[0.18,0.71,1.33,0.08,0.68,23]},
+    {"id":"p167-logistik-attraction","sector":"Logistik","facility":null,"metric":"vehicle_movements","denominator":"gross_floor_area_100m2","unit":"Fahrten / 100 m² BGF / Betriebstag","railSiding":"without","direction":"attraction","page":167,"statistics":[0.27,1.42,3.56,0.11,0.94,51]},
+    {"id":"p167-logistik-production","sector":"Logistik","facility":null,"metric":"vehicle_movements","denominator":"gross_floor_area_100m2","unit":"Fahrten / 100 m² BGF / Betriebstag","railSiding":"without","direction":"production","page":167,"statistics":[0.25,2.08,5.53,0.09,0.91,51]},
+    {"id":"p167-warenverteilzentrum-attraction","sector":"Logistik","facility":"Warenverteilzentrum","sourceLabel":"Warenverteilz.","metric":"vehicle_movements","denominator":"gross_floor_area_100m2","unit":"Fahrten / 100 m² BGF / Betriebstag","railSiding":"without","direction":"attraction","page":167,"statistics":[0.37,2.18,4.96,0.15,0.98,23]},
+    {"id":"p167-warenverteilzentrum-production","sector":"Logistik","facility":"Warenverteilzentrum","sourceLabel":"Warenverteilz.","metric":"vehicle_movements","denominator":"gross_floor_area_100m2","unit":"Fahrten / 100 m² BGF / Betriebstag","railSiding":"without","direction":"production","page":167,"statistics":[0.35,1.76,4.95,0.11,1.44,23]}
+  ],
+  "railSidingRoadMovementRecords": {
+    "note": "These are road van-plus-truck movements at sites using rail sidings, not rail train movements or rail-only goods coefficients.",
+    "direction": "total_attraction_plus_production",
+    "railSiding": "with",
+    "statisticsFieldOrder": ["median", "mean", "standardDeviation", "q1", "q3", "sampleSize"],
+    "records": [
+      {"id":"t20-logistik","sector":"Logistik","facility":null,"metric":"vehicle_movements","denominator":"fte","unit":"Fahrten / VZÄ / Betriebstag","table":20,"page":90,"statistics":[0.62,7.31,20.36,0.44,2.27,28]},
+      {"id":"t20-warenverteilzentrum","sector":"Logistik","facility":"Warenverteilzentrum","metric":"vehicle_movements","denominator":"fte","unit":"Fahrten / VZÄ / Betriebstag","table":20,"page":90,"statistics":[0.56,8.33,24.67,0.36,1.71,15]},
+      {"id":"t24-logistik","sector":"Logistik","facility":null,"metric":"vehicle_movements","denominator":"gross_floor_area_100m2","unit":"Fahrten / 100 m² BGF / Betriebstag","table":24,"page":94,"statistics":[0.49,2.65,4.28,0.29,3.44,28]},
+      {"id":"t24-warenverteilzentrum","sector":"Logistik","facility":"Warenverteilzentrum","metric":"vehicle_movements","denominator":"gross_floor_area_100m2","unit":"Fahrten / 100 m² BGF / Betriebstag","table":24,"page":94,"statistics":[0.48,1.44,2.11,0.29,1.00,15]}
+    ]
+  },
+  "perEstablishmentContext": {
+    "table": 16,
+    "page": 82,
+    "statistic": "published_arithmetic_mean_raw_survey_values",
+    "railSiding": "pooled_with_and_without",
+    "unit": "Published Fahrten/Tag and t/Tag per establishment; not per FTE or per area.",
+    "fieldOrder": ["establishments", "establishmentsWithSiding", "meanFte", "meanBgfM2", "meanOutgoingMovementsPerDay", "meanIncomingMovementsPerDay", "meanOutgoingTonnesPerDay", "meanIncomingTonnesPerDay"],
+    "records": [
+      {"sector":"Logistik","facility":null,"values":[80,28,204,25488,96,114,579,517]},
+      {"sector":"Produktion","facility":null,"values":[58,8,96,60642,44,12,545,73]},
+      {"sector":"Handel","facility":null,"values":[32,4,355,26883,19,23,114,148]},
+      {"sector":"Dienstleistung","facility":null,"values":[78,1,59,1377,1,2,0,0]},
+      {"sector":"Logistik","facility":"Warenverteilzentrum","sourceLabel":"Warenverteilz.","values":[38,15,304,31139,106,127,609,495]},
+      {"sector":"Dienstleistung","facility":"Büro","sidingCountSourceToken":"-","values":[18,null,69,839,2,1,1,1]},
+      {"sector":"Dienstleistung","facility":"Gastro","sidingCountSourceToken":"-","values":[18,null,58,457,2,2,0,0]},
+      {"sector":"Dienstleistung","facility":"Hotel","sidingCountSourceToken":"-","values":[9,null,38,4474,1,3,0,0]}
+    ],
+    "missingValueNote": "For Büro, Gastro and Hotel the source uses a dash in the siding-count column. Preserve as null with the source token rather than silently converting it to zero.",
+    "limitations": [
+      "Contextual sample means, not transferable per-business prediction coefficients.",
+      "Per-variable valid observation counts, medians, dispersion and quartiles are not supplied in table 16. Establishment counts must not be represented as the sample size of every activity variable.",
+      "Table 16 says Tag rather than explicitly Betriebstag. The operating-day definition in section 5.3 applies explicitly to normalized intensity tables; do not silently impose that time basis on raw means.",
+      "Published tonnes/day values are rounded to integers; zeros do not imply no goods activity."
+    ]
+  },
+  "remainingCoverage": [
+    {"pages":[162,163,164,165,166,167,168,169,170,171,172,173],"status":"partial","note":"Appendices publish further sectors, facilities, siding strata and directions. This supplement extracts only Logistik and Warenverteilzentrum without siding for attraction/production. Other rows remain unextracted, not absent from the source."},
+    {"tables":[18,22],"pages":[88,92],"status":"not_extracted","note":"Tonnage at siding sites combines road and rail. Narrative/table disagreements and inconsistent rows require record-level review before inclusion; do not infer rail-only tonnage."},
+    {"table":25,"page":94,"status":"not_extracted","note":"Published mean van shares do not establish site-specific or direction-specific vehicle-class splits."},
+    {"table":26,"page":95,"status":"not_extracted","note":"Published loading/unloading durations are minutes, not freight volumes or movement rates."},
+    {"table":36,"page":111,"status":"not_extracted","note":"Eight individual-site count-study rates per FTE or 100 m² BGF per Werktag, with van/truck distinctions. Not a per-establishment population coefficient; hotel and shopping-centre counts cover entry only (p. 111), and vehicle classification has limitations (pp. 110–112)."}
+  ],
+  "unsupportedUses": [
+    "No completeness claim for all relevant source statistics.",
+    "No measured gate-entry/gate-exit split derived from attraction/production categories.",
+    "No halving of total coefficients. Separate physical gate-direction estimates require measured gate counts with time window, all entrances/exits, vehicle classes and sampling coverage.",
+    "No automatic GWR, NOGA-business-count or GAREA application, no citywide rates and no city-total calibration target."
+  ]
+}

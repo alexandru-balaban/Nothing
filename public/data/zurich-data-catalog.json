@@ -1,0 +1,646 @@
+{
+  "version": 1,
+  "geography": {
+    "destination": "City of Zürich municipality, BFS 261, not the canton or metropolitan area",
+    "districts": 12,
+    "boundarySource": "zurich-districts",
+    "municipalBoundaryMethod": "Dissolve the 12 official adm_stadtkreise_v district polygons (a view of adm_stadtkreise_a); do not use a bounding box or postcode extent.",
+    "origins": "Switzerland; national origin zones and corridors are supported conceptually, but a national building or establishment inventory is deferred.",
+    "coordinateSystems": ["EPSG:2056", "EPSG:4326"],
+    "verificationDate": "2026-12-05",
+    "statusDefinitions": {
+      "acquired": "A complete dataset is saved locally and inspected.",
+      "accessible": "Public source or endpoint verified; verification scope is recorded in accessed.evidence. Does not mean downloaded locally.",
+      "restricted": "Official source confirms an application, contract, eligibility or licensing gate for the requested detail.",
+      "unavailable": "Official source explicitly rules out the requested product.",
+      "not_verified": "A usable access route has not been established."
+    },
+    "acquisitionNote": "The project building pipeline acquired the complete GWR buildings, entrances and official district polygons. Their acquired statuses and accessed.acquisition records reflect verified local files and public/data/zurich-buildings.json.gz provenance. The research pipeline also acquired and reviewed the SVI 2019/003 report and saved selected structured extracts; the report PDF remains outside the repository. A verified pre-existing OSM Switzerland snapshot was processed into public/data/zurich-establishments.json.gz; its original retrieval date is unknown. Other entries record only their stated verification scope; they must not be treated as acquired."
+  },
+  "datasets": [
+    {
+      "id": "zurich-gwr-buildings",
+      "name": "Gebäudebestand der Stadt Zürich — BAU550OD5501",
+      "organization": "Statistik Stadt Zürich",
+      "landingUrl": "https://data.stadt-zuerich.ch/dataset/bau_gwr_gebaeude_best_od5501",
+      "downloadUrl": "https://data.stadt-zuerich.ch/dataset/bau_gwr_gebaeude_best_od5501/download/BAU550OD5501.csv",
+      "license": "CC0; http://www.opendefinition.org/licenses/cc-zero",
+      "publicationDate": "2023-06-14",
+      "referenceYear": 2026,
+      "updateFrequency": "Daily full replacement",
+      "resolution": "Individual municipal building, EGID; LV95 point, not a footprint",
+      "attributes": ["EGID", "GGDENR", "GGDENAME", "EGRID", "GKODE", "GKODN", "GSTAT", "GKAT", "GKLAS", "GAREA (m²)", "GVOL (m³)", "GASTW", "GANZWHG", "GBAUJ", "GEXPDAT"],
+      "limitations": [
+        "Building classification is not the NOGA activity of occupants; mixed-use buildings require separate allocation.",
+        "No tenants, employment, deliveries, commodity flows or origin-destination observations.",
+        "Select existing buildings using GSTAT; do not interpret all register records as operating destinations.",
+        "GAREA is building area, not commercial floor area or loading capacity.",
+        "Source metadata updated 2026-12-05; sampled records have GEXPDAT 2026-12-04. Freeze export date for reproducibility.",
+        "No historical time series in the daily replacement file."
+      ],
+      "accessRestrictions": "Public CSV; no credentials.",
+      "acquisitionStatus": "acquired",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "CKAN package_show metadata and GET of CSV header and initial records inspected; response stream cancelled after sample, not saved.",
+        "metadataUrl": "https://data.stadt-zuerich.ch/api/3/action/package_show?id=bau_gwr_gebaeude_best_od5501",
+        "acquisition": {
+          "pipelineSourceId": "gwr",
+          "retrieved": "2026-12-05",
+          "referenceDate": "2026-12-04",
+          "rawPath": ".local/zurich/sources/buildings.csv",
+          "bytes": 35665358,
+          "sha256": "5cda4af06cc59b592203973524d7b66bbf66a480487f652bfa79ebb29140b7e1",
+          "records": 61913,
+          "existingRecords": 54169,
+          "processedAssetPath": "public/data/zurich-buildings.json.gz",
+          "processedCoverage": {
+            "matchedRecords": 43731,
+            "matchedPolygons": 40991,
+            "unmatchedRecords": 10438,
+            "outsideOfficialBoundary": 0,
+            "missingDistrict": 0
+          },
+          "verification": "Local raw SHA-256 and row count recomputed; hash and source URL match processed registry sources.gwr. Existing and processed match counts are from registry coverage, not a claim of freight activity."
+        }
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "zurich-gwr-entrances",
+      "name": "Gebäudeeingänge der Stadt Zürich — BAU550OD5502",
+      "organization": "Statistik Stadt Zürich",
+      "landingUrl": "https://data.stadt-zuerich.ch/dataset/bau_gwr_gebeingaenge_best_od5502",
+      "downloadUrl": "https://data.stadt-zuerich.ch/dataset/bau_gwr_gebeingaenge_best_od5502/download/BAU550OD5502.csv",
+      "license": "CC0; http://www.opendefinition.org/licenses/cc-zero",
+      "publicationDate": "2023-06-14",
+      "referenceYear": 2026,
+      "updateFrequency": "Daily full replacement",
+      "resolution": "Building entrance; join on EGID, identify entrance using EGID plus EDID",
+      "attributes": ["EGID", "EDID", "EGAID", "DEINR", "ESID", "STRNAME", "DPLZ4", "DPLZNAME", "DKODE", "DKODN", "DOFFADR", "DEXPDAT"],
+      "limitations": [
+        "DEINR is the entrance house number; multiple entrances must not multiply building totals.",
+        "An address entrance is not evidence of a freight entrance, loading dock, legal stopping place or truck-accessible connection.",
+        "Sampled EGAID values include zero; do not assume this identifier is populated.",
+        "Sampled export date is 2026-12-04; freeze the same vintage as buildings."
+      ],
+      "accessRestrictions": "Public CSV; no credentials.",
+      "acquisitionStatus": "acquired",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "CKAN metadata and CSV header/initial records inspected; partial GET only, no local acquisition.",
+        "metadataUrl": "https://data.stadt-zuerich.ch/api/3/action/package_show?id=bau_gwr_gebeingaenge_best_od5502",
+        "acquisition": {
+          "pipelineSourceId": "entrances",
+          "retrieved": "2026-12-05",
+          "referenceDate": "2026-12-04",
+          "rawPath": ".local/zurich/sources/entrances.csv",
+          "bytes": 8315337,
+          "sha256": "1b2985b13dc2ea75db8e1bb8987727d18d52bb734070bfd277b32182b128e6cd",
+          "records": 65084,
+          "processedAssetPath": "public/data/zurich-buildings.json.gz",
+          "existingBuildingRecordsWithAddress": 52343,
+          "verification": "Local raw SHA-256 and row count recomputed; hash and source URL match registry sources.entrances. Address coverage is registry coverage.recordsWithAddress, not the number of freight entrances."
+        }
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "zurich-districts",
+      "name": "Official Stadtkreise polygons and dissolved municipal perimeter",
+      "organization": "Stadt Zürich, GIS-Zentrum, Geomatik + Vermessung",
+      "landingUrl": "https://data.stadt-zuerich.ch/dataset/geo_stadtkreise",
+      "downloadUrl": "https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Stadtkreise?SERVICE=WFS&REQUEST=GetFeature&VERSION=1.1.0&TYPENAME=adm_stadtkreise_v&SRSNAME=EPSG:4326&OUTPUTFORMAT=GeoJSON",
+      "license": "CC0; http://www.opendefinition.org/licenses/cc-zero",
+      "publicationDate": null,
+      "referenceYear": 2026,
+      "updateFrequency": "Every two weeks; source metadata last updated 2026-12-03",
+      "resolution": "12 official city district polygons based on official cadastral survey",
+      "attributes": ["geometry", "kname", "knr", "objectid", "objid"],
+      "limitations": [
+        "Use polygon view adm_stadtkreise_v, based on adm_stadtkreise_a, not label points adm_stadtkreise_beschr_p.",
+        "Municipal perimeter is a derived dissolve, not an independently acquired municipal-boundary file.",
+        "The catalog's geojson_link resource URL returned an HTML download application, not GeoJSON; use the verified WFS GetFeature URL.",
+        "Apply a documented boundary-point rule and inspect invalid geometry before spatial assignment."
+      ],
+      "accessRestrictions": "Public WFS; capabilities report no fees and no access constraints.",
+      "acquisitionStatus": "acquired",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Discovery verification inspected browser landing page, CKAN metadata, WFS capabilities and in-memory EPSG:4326 responses for adm_stadtkreise_a and adm_stadtkreise_v: 12 features each. Separately, the project pipeline acquired adm_stadtkreise_a in EPSG:2056 as recorded below; discovery downloadUrl is not the raw acquisition URL.",
+        "metadataUrl": "https://data.stadt-zuerich.ch/api/3/action/package_show?id=geo_stadtkreise",
+        "acquisition": {
+          "pipelineSourceId": "districts",
+          "url": "https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Stadtkreise?SERVICE=WFS&REQUEST=GetFeature&VERSION=1.1.0&TYPENAME=adm_stadtkreise_a&outputFormat=application%2Fjson&SRSNAME=EPSG%3A2056",
+          "layer": "adm_stadtkreise_a",
+          "coordinateSystem": "EPSG:2056",
+          "retrieved": "2026-12-05",
+          "referenceDate": null,
+          "referenceDateNote": "WFS has no per-feature reference date; retrieved date identifies snapshot",
+          "rawPath": ".local/zurich/sources/districts.geojson",
+          "pipelineInputPath": "data-inputs/zurich-districts.geojson",
+          "bytes": 645097,
+          "sha256": "715f6de7e9329bc77fdb5315217661512aa47212d85a91cd4bd93a53ac72dd76",
+          "features": 12,
+          "attributes": ["geometry", "bezeichnung", "name", "objectid", "objid", "entstehung"],
+          "processedAssetPath": "public/data/zurich-buildings.json.gz",
+          "verification": "Both local polygon files independently hashed and parsed: identical SHA-256, 12 features, declared EPSG:2056. Hash and acquisition URL match registry sources.districts. Municipal perimeter remains a derived union, not an independently acquired municipality layer."
+        }
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "swissbuildings3d",
+      "name": "swissBUILDINGS3D 3.0 Beta — official geometry with EGID",
+      "organization": "Federal Office of Topography swisstopo",
+      "landingUrl": "https://swisstopo.admin.ch/en/landscape-model-swissbuildings3d-3-0-beta",
+      "downloadUrl": "https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissbuildings3d_3_0/items?bbox=8.45,47.3,8.65,47.45&limit=1",
+      "license": "Free geodata with source attribution; https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices",
+      "publicationDate": "2022-04-04",
+      "referenceYear": null,
+      "updateFrequency": "Three-year update cycle; updated areas published twice yearly",
+      "resolution": "Tiled 3D buildings and separated roofs, facades and footprints; LV95/LN02; stated horizontal/vertical accuracy ±30–50 cm",
+      "attributes": ["EGID where integrated", "building geometry", "footprint geometry in separated-elements product", "height", "object type", "usage/name where supplied"],
+      "limitations": [
+        "downloadUrl is a verified STAC discovery API, not a complete Zürich geometry download; follow assets and pagination.",
+        "The bounding box is discovery only, not the municipal filter.",
+        "Official page confirms EGID in City of Zürich since June 2023 and throughout canton ZH in November 2026.",
+        "The inspected STAC item swissbuildings3d_3_0_2016_1091-23 has observation datetime 2016-01-01 and updated timestamp 2025-01-18. Publication/update date is not observation year.",
+        "DWG and GDB asset links were returned; binary geometry and actual EGID completeness were not inspected.",
+        "Do not confuse roof outline with ground footprint or infer occupancy from geometry."
+      ],
+      "accessRestrictions": "Public STAC metadata and published free geodata; no credentials used.",
+      "acquisitionStatus": "accessible",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official product documentation and spatial STAC request returned one Zürich tile with DWG/GDB asset URLs. Assets not downloaded."
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "statent-public-hectares",
+      "name": "STATENT 2024 public employment and establishments by hectare",
+      "organization": "Federal Statistical Office BFS, GEOSTAT",
+      "landingUrl": "https://statistik.admin.ch/de/asset/36793063",
+      "downloadUrl": "https://data.geo.admin.ch/ch.bfs.betriebszaehlungen/betriebszaehlungen_2024/betriebszaehlungen_2024_ha_2056.csv",
+      "license": "OPEN-BY, source attribution required; https://statistik.admin.ch/de/nutzungsbedingungen",
+      "publicationDate": "2026-08-20",
+      "referenceYear": 2024,
+      "updateFrequency": "Annual",
+      "resolution": "100 × 100 m hectare cells; NOGA 2008 two-digit divisions visible in public CSV",
+      "attributes": ["ERHJAHR", "PUBJAHR", "RELI", "NOLOC", "E_KOORD", "N_KOORD", "B08T (establishments)", "B08EMPT (employment)", "B08VZAT (full-time equivalents)", "B08xxAS", "B08xxEMP", "B08xxVZA"],
+      "limitations": [
+        "Public cells are not named businesses, building records or a six-digit-NOGA establishment register.",
+        "Official GEOSTAT page states absolute values 1–4 are published as class 4. Treat these as intervals, not exact counts.",
+        "Cell coordinates identify the southwest corner, not a business entrance.",
+        "Disaggregation to buildings is a modelled allocation and must preserve aggregate totals and suppression uncertainty.",
+        "Use the separate NOLOC file to assess non-geocoded records; do not assume complete point location.",
+        "Data description: https://dam-api.bfs.admin.ch/hub/api/dam/assets/36792962/master ; variable list: https://dam-api.bfs.admin.ch/hub/api/dam/assets/36792967/master"
+      ],
+      "accessRestrictions": "Public aggregate CSV; finer or unclassified data require a separate agreement.",
+      "acquisitionStatus": "accessible",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official asset page, GEOSTAT privacy text, STAC item and actual CSV header inspected; partial stream only.",
+        "metadataUrl": "https://data.geo.admin.ch/api/stac/v0.9/collections/ch.bfs.betriebszaehlungen/items/betriebszaehlungen_2024"
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "statent-establishment-microdata",
+      "name": "STATENT establishment-level activity and employment — requested detailed product",
+      "organization": "Federal Statistical Office BFS",
+      "landingUrl": "https://bfs.admin.ch/de/bekanntgabe-personendaten",
+      "downloadUrl": null,
+      "license": null,
+      "publicationDate": null,
+      "referenceYear": null,
+      "updateFrequency": "Annual source; approved extract and variables determined per request",
+      "resolution": "Requested local establishment detail; released geography, identifiers and NOGA depth must be approved",
+      "attributes": ["Requested: establishment location", "Requested: local employment and FTE", "Requested: detailed NOGA", "Requested: joinable building or address identifiers, subject to approval"],
+      "limitations": [
+        "Requested fields are not a verified delivered schema or a promise of access.",
+        "BFS has no duty to supply microdata; eligibility, purpose, data minimisation and statistical confidentiality apply.",
+        "The service permits non-person-related statistics, research and planning, not unrestricted identified commercial prospecting.",
+        "Anonymisation can prevent building-level linkage; explicit permission is needed for linkage and output publication.",
+        "Never reverse-engineer suppressed public cells into named establishment employment."
+      ],
+      "accessRestrictions": "Privacy contract, legal/purpose review, secure delivery and possible preparation fees. No application submitted.",
+      "acquisitionStatus": "restricted",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official BFS individual-data service and GEOSTAT statement allowing justified unclassified data under privacy contract inspected; no microdata accessed."
+      },
+      "requestAccess": {
+        "organization": "BFS, Sektion Qualität, Recht, Geschäftsverwaltung; datenschutzvertraege@bfs.admin.ch",
+        "contactUrl": "https://bfs.admin.ch/de/bekanntgabe-personendaten",
+        "procedure": "Describe statistical/planning purpose, institution, geographic scope, years, minimum variables, desired linkage, security arrangements and publication outputs. Ask BFS to route STATENT-specific review and confirm whether identified establishment/building linkage is legally possible. Sign approved privacy contract and agree fees before secure delivery."
+      }
+    },
+    {
+      "id": "uid-register",
+      "name": "UID register — public legal-entity identification",
+      "organization": "Federal Statistical Office BFS, UID",
+      "landingUrl": "https://www.bfs.admin.ch/unternehmensidentifikation-uid",
+      "downloadUrl": null,
+      "license": null,
+      "publicationDate": null,
+      "referenceYear": null,
+      "updateFrequency": "Ongoing administrative maintenance",
+      "resolution": "UID legal entity; not the BUR local-establishment unit",
+      "attributes": ["Public core: UID", "Public core: name", "Public core: address", "Public core: commercial-register and VAT-register information"],
+      "limitations": [
+        "Official FAQ explicitly distinguishes UID legal entities from BUR numbers identifying local units.",
+        "Economic activity and BUR address are additional attributes restricted to authorised administration; do not assume public NOGA from a webservice schema.",
+        "Registered address may be headquarters, domicile or correspondence rather than a delivery establishment.",
+        "No public bulk file or successful programmatic entity query verified in this task.",
+        "Not a count of delivery destinations or local jobs."
+      ],
+      "accessRestrictions": "Public core search via https://www.uid.admin.ch/ ; additional attributes restricted. API credentials and bulk rights not established.",
+      "acquisitionStatus": "accessible",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official UID landing page and detailed public/restricted attribute FAQ inspected; no entity extract acquired."
+      },
+      "requestAccess": {
+        "organization": "BFS UID; uid@bfs.admin.ch",
+        "contactUrl": "https://www.bfs.admin.ch/unternehmensidentifikation-uid",
+        "procedure": "Ask about permitted public-core batch matching and technical limits. Do not request or imply administrative UID-Stelle privileges for an ineligible private service."
+      }
+    },
+    {
+      "id": "zefix-lindas",
+      "name": "Zefix active legal entities through LINDAS",
+      "organization": "Federal Commercial Registry Office EHRA; LINDAS distribution",
+      "landingUrl": "https://register.ld.admin.ch/.well-known/dataset/foj-zefix",
+      "downloadUrl": "https://register.ld.admin.ch/query/",
+      "license": "Provide-the-Source; https://ld.admin.ch/vocabulary/TermsOfUse/Provide-the-Source ; legal basis https://www.bj.admin.ch/bj/de/home/wirtschaft/handelsregister/rechtsgrundlagen.html",
+      "publicationDate": "2021-07-01",
+      "referenceYear": null,
+      "updateFrequency": "Daily; metadata last modified 2026-12-04",
+      "resolution": "Active commercial-register legal entity and registered domicile",
+      "attributes": ["company/name", "registered seat", "domicile address", "entity resource identifier"],
+      "limitations": [
+        "Legal-entity register is not a complete local-establishment census and does not establish actual goods handling at an address.",
+        "Public dataset description does not promise employment, establishment-level NOGA or freight activity.",
+        "downloadUrl is a SPARQL endpoint, not a bulk CSV file.",
+        "A one-triple query verified graph availability only; Zürich entity extraction and address/EGID matching remain unperformed.",
+        "Do not conflate open LINDAS access with permission or authentication requirements of the separate Zefix REST API."
+      ],
+      "accessRestrictions": "Public LINDAS graph query succeeded without credentials; attribute reuse requires source acknowledgement.",
+      "acquisitionStatus": "accessible",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official dataset metadata inspected. GET SELECT ?s ?p ?o WHERE { GRAPH <https://lindas.admin.ch/foj/zefix> { ?s ?p ?o } } LIMIT 1 returned one CSV triple; no establishment inventory downloaded."
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "bfs-heavy-freight-aggregate",
+      "name": "GTS public heavy-vehicle transport performance, ts-x-11.05-GTS-E26",
+      "organization": "Federal Statistical Office BFS, Sektion Mobilität",
+      "landingUrl": "https://bfs.admin.ch/asset/de/ts-x-11.05-GTS-E26",
+      "downloadUrl": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36931396/master",
+      "license": "OPEN-BY; https://statistik.admin.ch/de/nutzungsbedingungen",
+      "publicationDate": "2026-11-26",
+      "referenceYear": "1993–2025",
+      "updateFrequency": "Annual",
+      "resolution": "Switzerland, by registration, heavy-vehicle type and domestic/import/export/transit traffic",
+      "attributes": ["REF_YEAR", "IMMATRICULATION", "VEH_TYPE", "TRAFFIC_TYPE", "OBS_VALUE (million tonne-kilometres)", "OBS_STATUS"],
+      "limitations": [
+        "National aggregate transport performance is not tonnes, trips, deliveries, vehicle counts or a Zürich OD matrix.",
+        "GTS synthesises GTE for Swiss heavy vehicles and GQGV for foreign heavy vehicles; do not label the combined table as Swiss GTE alone.",
+        "Use for national consistency checks, not proportional building-level flow claims."
+      ],
+      "accessRestrictions": "Public CSV; no credentials.",
+      "acquisitionStatus": "accessible",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official table metadata and actual CSV header/rows inspected; sample only, not saved."
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "bfs-light-freight-aggregate",
+      "name": "LWE 2023 public transport-performance composition by commodity",
+      "organization": "Federal Statistical Office BFS, Sektion Mobilität",
+      "landingUrl": "https://statistik.admin.ch/de/asset/33046967",
+      "downloadUrl": null,
+      "license": "OPEN-BY; https://statistik.admin.ch/de/nutzungsbedingungen",
+      "publicationDate": "2024-11-26",
+      "referenceYear": 2023,
+      "updateFrequency": "Irregular; official GTS page lists LWE waves 1993, 1998, 2013, 2023",
+      "resolution": "Switzerland, light goods vehicles, national commodity composition",
+      "attributes": ["commodity group", "transport-performance composition", "reference year"],
+      "limitations": [
+        "Official chart and explanatory text verified; a machine-readable underlying data file was not established.",
+        "The chart reports 18% non-market goods in 2023, including tradespeople's tools/materials. Not all van travel is parcel or merchandise delivery.",
+        "Shares of tonne-kilometres are not shares of vehicles, stops or trips.",
+        "No public building-level or Zürich OD data in this chart; a 2023 national survey is not daily current operations."
+      ],
+      "accessRestrictions": "Public published chart; detailed records require the separate BFS microdata procedure.",
+      "acquisitionStatus": "accessible",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official LWE chart landing page, publication metadata and explanatory text inspected; no numeric data file acquired."
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "bfs-freight-microdata",
+      "name": "GTE / LWE / GQGV anonymised freight survey microdata",
+      "organization": "Federal Statistical Office BFS, Sektion Mobilität",
+      "landingUrl": "https://bfs.admin.ch/bfs/de/home/statistiken/mobilitaet-verkehr/erhebungen/gts.html",
+      "downloadUrl": null,
+      "license": null,
+      "publicationDate": null,
+      "referenceYear": null,
+      "updateFrequency": "GTE annually since 2008; LWE irregular, latest listed 2023; GQGV periodic",
+      "resolution": "Sampled vehicle movements and goods transport; available anonymised OD precision must be agreed with BFS",
+      "attributes": ["Requested: survey weights and sample design", "Requested: origin/destination geography", "Requested: commodity", "Requested: tonnes", "Requested: vehicle-km and tonne-km", "Requested: vehicle class", "Requested: empty runs and survey date"],
+      "limitations": [
+        "Requested attributes are a specification for discussion, not a verified extract schema.",
+        "GTE measures Swiss heavy goods vehicles; it excludes the light-vehicle population covered by LWE and cannot alone represent all freight.",
+        "Do not treat an anonymised sample as a census or assume EGID, exact addresses or city-district OD will be released.",
+        "Tonnes measure transported mass; tonne-km combine mass and distance; vehicle-km include driving; trips and stops need distinct definitions.",
+        "Zürich-only estimates require sampling-error and confidentiality review; small flows may not be publishable.",
+        "Approval for research does not imply commercial publication rights or building-level re-identification rights."
+      ],
+      "accessRestrictions": "Official GTS page offers anonymised individual data to researchers under a privacy contract; no credentials used and no request sent.",
+      "acquisitionStatus": "restricted",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official GTS survey scope, wave years, named responsible section and explicit individual-data order procedure inspected.",
+        "procedureUrl": "https://bfs.admin.ch/de/bekanntgabe-personendaten"
+      },
+      "requestAccess": {
+        "organization": "BFS Sektion Mobilität; verkehr@bfs.admin.ch; +41 58 463 64 68",
+        "contactUrl": "https://bfs.admin.ch/bfs/de/home/statistiken/mobilitaet-verkehr/erhebungen/gts.html",
+        "procedure": "Prepare project purpose, organisation, years/waves, Swiss origins and Zürich destination geography, minimum variables, weighting/uncertainty needs, linkage and output plan. Order by email to verkehr@bfs.admin.ch as specified by BFS. Obtain legal/method review, privacy contract, fee agreement and secure delivery; clarify commercial-use eligibility before promising access."
+      }
+    },
+    {
+      "id": "are-amg-freight-matrices",
+      "name": "ARE AMG / national model public freight vehicle matrices",
+      "organization": "Federal Office for Spatial Development ARE, VM-UVEK",
+      "landingUrl": "https://www.are.admin.ch/de/datenzugang",
+      "downloadUrl": "https://zenodo.org/api/records/5906620/files/Fahrtenmatrizen_2010_MSP_MIV_GV_OEV.zip/content",
+      "license": "CC BY 4.0, verified Zenodo record metadata",
+      "publicationDate": null,
+      "referenceYear": "2010 base; perspectives 2020, 2030, 2040",
+      "updateFrequency": "Model releases, not a live operational feed",
+      "resolution": "Model transport zones; AMG upstream freight flows between 271 regions",
+      "attributes": ["modelled OD vehicle trips", "LI (delivery vans)", "LW (trucks)", "LZ (truck/semitrailer combinations)", "model year", "time-period/scenario identifier"],
+      "limitations": [
+        "Download URL is one advertised morning-peak archive, not the full set or a freight-only extract. Its binary contents were not inspected.",
+        "Prefer a documented DWV/DTV matrix for daily analysis; MSP, ASP and DWV are not interchangeable.",
+        "AMG upstream tonnes are converted to vehicles with empty-run assumptions, then disaggregated and assigned; model output is not observed building delivery OD.",
+        "The older 2010/2040 release is publicly listed; do not substitute it silently for the 2016 AMG update or 2050 perspectives.",
+        "Source-specific agreement may be required for other current models, synthetic population or structural data.",
+        "Municipal/district destination aggregation needs a documented zone crosswalk; no building freight attribution is justified directly."
+      ],
+      "accessRestrictions": "Listed older matrices open on Zenodo. Other ARE products mix open downloads, requests and usage contracts; select the exact product before asserting access.",
+      "acquisitionStatus": "accessible",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official ARE data-access and freight-method pages inspected. Zenodo API record 3251588 resolved to release 5906620 and returned file list and cc-by-4.0 license. No ZIP downloaded.",
+        "metadataUrl": "https://zenodo.org/api/records/3251588",
+        "methodUrl": "https://www.are.admin.ch/de/ngvm"
+      },
+      "requestAccess": {
+        "organization": "ARE VM-UVEK; verkehrsmodellierung@are.admin.ch",
+        "contactUrl": "https://www.are.admin.ch/de/datenzugang",
+        "procedure": "For non-open/current products, identify the exact freight matrix, vintage, vehicle classes, time basis and zones. Provide name, institution, project title/description and end date; ask ARE which contract and redistribution terms apply. Open older files require no request."
+      }
+    },
+    {
+      "id": "gvm-zh2",
+      "name": "GVM-ZH 2 / GVM-ZH19 — regional model and requested freight detail",
+      "organization": "Kanton Zürich, Amt für Mobilität, Kompetenzzentrum Verkehrsmodellierung",
+      "landingUrl": "https://zh.ch/de/mobilitaet/gesamtverkehrsplanung/verkehrsgrundlagen/gesamtverkehrsmodell.html",
+      "downloadUrl": null,
+      "license": null,
+      "publicationDate": null,
+      "referenceYear": "2019 base; 2040 reference and strategy scenarios",
+      "updateFrequency": "Model releases",
+      "resolution": "Macroscopic model network/zones; some public municipality-level demand relationships",
+      "attributes": ["network link loads", "demand relationship matrices", "vehicle/mode and scenario dimensions depending on product"],
+      "limitations": [
+        "The official page distinguishes public tables/matrices/GIS from custom extracts and the full licensed model.",
+        "No freight-specific public OD matrix or full-model file was acquired or verified in this task.",
+        "Do not imply the public general-demand dataset necessarily contains freight tonnes or commodity classes.",
+        "Model is not building delivery observations; external zones require care for origins elsewhere in Switzerland.",
+        "Full model ownership remains with Amt für Mobilität and use is governed by GVMV 722.61."
+      ],
+      "accessRestrictions": "Requested full model/custom freight detail requires specialist model access or an order via KVM; public general outputs also exist.",
+      "acquisitionStatus": "restricted",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official model page, base/scenario years, public-data distinction, GVMV licensing route and KVM contact inspected; no model data downloaded."
+      },
+      "requestAccess": {
+        "organization": "Amt für Mobilität KVM; gesamtverkehrsmodell.afm@vd.zh.ch; +41 43 259 30 70",
+        "contactUrl": "https://www.zh.ch/de/mobilitaet/gesamtverkehrsplanung/verkehrsgrundlagen/verkehrsnachfrage/gesamtverkehrsmodell-lizenz-erwerben-oder-auftrag-erteilen.html",
+        "procedure": "Use the linked model licence/order service. Specify 2019/2040 state, Swiss-origin/Zürich-destination scope, freight vehicle classes, time basis, desired matrices/network outputs and intended publication. Ask KVM to confirm availability, price, specialist requirements and redistribution limits under GVMV."
+      }
+    },
+    {
+      "id": "astra-counts",
+      "name": "SASVZ public traffic-count bulletin, June 2026",
+      "organization": "Federal Roads Office ASTRA",
+      "landingUrl": "https://www.astra.admin.ch/de/monats-und-jahresergebnisse",
+      "downloadUrl": "https://www.astra.admin.ch/dam/de/sd-web/CFoleyqnbt06/Bulletin_2026_06_de.xlsx",
+      "license": null,
+      "publicationDate": "2026-08-11",
+      "referenceYear": 2026,
+      "updateFrequency": "Monthly and annual bulletins",
+      "resolution": "Automatic road-count station / road cross-section; bulletin period",
+      "attributes": ["station-level traffic results; workbook columns not inspected"],
+      "limitations": [
+        "HTTP availability and XLSX MIME type verified; workbook sheets and vehicle-class columns not inspected.",
+        "Do not force all motor-vehicle counts into freight or infer freight share where a classified product is absent.",
+        "Even classified heavy vehicles do not identify commodity, cargo mass, OD or delivery destination.",
+        "Use only compatible classified stations for freight validation and preserve missing/classification flags.",
+        "National road stations do not census municipal local delivery streets."
+      ],
+      "accessRestrictions": "Public XLSX; dataset-specific reuse license not established here.",
+      "acquisitionStatus": "accessible",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official bulletin index and partial binary GET verified application/vnd.openxmlformats-officedocument.spreadsheetml.sheet. Workbook not saved or parsed."
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "osm-road-access",
+      "name": "OpenStreetMap Switzerland snapshot — Zürich activity locations and candidate road/access data",
+      "organization": "OpenStreetMap contributors; Geofabrik extract distribution",
+      "landingUrl": "https://download.geofabrik.de/europe/switzerland.html",
+      "downloadUrl": "https://download.geofabrik.de/europe/switzerland-261201.osm.pbf",
+      "license": "Open Database License 1.0; https://www.openstreetmap.org/copyright",
+      "publicationDate": null,
+      "referenceYear": 2026,
+      "updateFrequency": "Daily source extracts; acquired snapshot reference timestamp 2026-12-01T20:58:13Z",
+      "resolution": "Mapped road segments, restrictions and POIs, with variable completeness",
+      "attributes": ["Processed: typed OSM activity identity, name, category and location", "Processed: safe website where present", "Processed: district and geometric footprint match", "Processed: potential duplicate flags", "Candidate raw network tags, not processed coverage: highway, access, hgv, motor_vehicle, maxweight, maxheight, maxwidth, oneway, restriction relations and conditional access"],
+      "limitations": [
+        "Listed tags are candidate OSM features, not verified coverage for every Zürich street.",
+        "Acquired activity asset is limited public OSM coverage, not a business census, NOGA inventory or verified tenancy register. Employees, NOGA, UID, tenant floor area, ownership and freight demand remain unknown.",
+        "Activity pipeline includes selected nodes and valid closed ways; relations, incomplete/open ways and generic building or land-use features are not activity evidence.",
+        "Exactly one footprint must strictly contain the activity point or valid way centroid. No nearest matching; a geometric link does not prove tenancy or ownership.",
+        "14 potential duplicate records are flagged, not merged. Flags do not establish duplicates, and inferred demand must not be summed.",
+        "Local filename ch-osm-switzerland-20261202.osm.pbf is not the source timestamp. Asset provenance identifies the matching published download by MD5; original retrieval date is unknown.",
+        "Acquisition and activity processing do not establish a parsed, validated truck-routing network or complete restriction coverage.",
+        "Missing restrictions do not prove legal truck access; conditional/time-dependent bans, permits and temporary works need authority validation.",
+        "Public map data does not prove loading-space availability or permission to stop at a building.",
+        "A national network can support Swiss origins without creating a national building inventory.",
+        "Preserve attribution and assess ODbL share-alike obligations for redistributed derived databases."
+      ],
+      "accessRestrictions": "Public extract without contributor personal metadata; no login. Not an official legal road-access register.",
+      "acquisitionStatus": "acquired",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Initial discovery inspected the distributor page and latest-extract link. Later project pipeline processed a pre-existing, checksum-identified snapshot; catalog task inspected processed source/coverage metadata and recomputed the output artifact SHA-256. Discovery date is not the original PBF retrieval date.",
+        "acquisition": {
+          "retrieved": null,
+          "retrievalNote": "Pre-existing local PBF; original retrieval time was not recorded. Verified download URL identifies matching bytes, not the original request.",
+          "verifiedDownloadUrl": "https://download.geofabrik.de/europe/switzerland-261201.osm.pbf",
+          "verifiedDownloadMd5": "4c7ce3c8d3e64f694db82b2757054d5f",
+          "referenceTimestamp": "2026-12-01T20:58:13Z",
+          "snapshotFilename": "ch-osm-switzerland-20261202.osm.pbf",
+          "sha256": "2acbe71d8ca08f403f82df6da211e700e1fdf4153d7903927bcd728ba79a1c98",
+          "processedAssetPath": "public/data/zurich-establishments.json.gz",
+          "processedBytes": 1417609,
+          "processedSha256": "44d8a685b7b2838c8ab9e33799ab97ca7b5372c1032a50d56888b28a2aa9fc08",
+          "preparationScript": "tools/prepare-zurich-establishments.py",
+          "processedCoverage": {
+            "establishments": 11510,
+            "districts": 12,
+            "matchedRecords": 9846,
+            "matchedPolygons": 6088,
+            "unmatchedRecords": 1664,
+            "ambiguousFootprints": 13,
+            "noContainingFootprint": 1651,
+            "withWebsite": 7372,
+            "potentialDuplicateRecords": 14
+          },
+          "districtSourcePath": "data-inputs/zurich-districts.geojson",
+          "districtSha256": "715f6de7e9329bc77fdb5315217661512aa47212d85a91cd4bd93a53ac72dd76",
+          "verification": "Source checksum identity and unknown retrieval date are carried from processed asset provenance; catalog task independently hashed the 1,417,609-byte processed gzip, not the source PBF. Counts are OSM activity coverage, not independently verified operating establishments."
+        }
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "svi-2019-003",
+      "name": "Kennwerte der Verkehrserzeugung in Güterverkehr und Logistik — SVI 2019/003, report 1749",
+      "organization": "UVEK / Bundesamt für Strassen ASTRA; distributed by VSS; research by Rapp AG and Zurich Data Scientists",
+      "landingUrl": "https://www.mobilityplatform.ch/de/1749.html",
+      "downloadUrl": "https://myvss.mobilityplatform.ch/vss/account/publication/3132/download/pdf/",
+      "license": null,
+      "publicationDate": "2023-06",
+      "referenceYear": 2022,
+      "updateFrequency": "One-off research report; survey May–August 2022",
+      "resolution": "Swiss establishment survey, 248 usable questionnaires; descriptive sector/facility rates, not Zürich building observations",
+      "attributes": [
+        "Tonnes per FTE per operating day",
+        "Vehicle movements per FTE per operating day",
+        "Tonnes per 100 m² gross floor area per operating day",
+        "Vehicle movements per 100 m² gross floor area per operating day",
+        "Median, mean, standard deviation, quartiles and row-specific sample size",
+        "Selected attraction/production rates and siding-road-movement rates in supplement"
+      ],
+      "limitations": [
+        "Publication precision is month, as printed in the report. Landing-page validity dates are not an exact publication day.",
+        "Empirical national survey coefficients are not Zürich-specific calibration or verified building-level predictions.",
+        "Automatic application is false. No verified building-level FTE or report-compatible BGF input was acquired. GWR GAREA is not established as BGF; employee headcount is not FTE.",
+        "Vehicle movements include vans and trucks. Each delivery/dispatch corresponds to arrival and departure movements; do not double published movement rates again.",
+        "An operating day is site-specific, not a calendar day or an assumed fixed annual number of days.",
+        "Initial 32 records cover selected total rates without rail sidings. Supplement contains 16 directional records, 4 siding-road-movement totals and 8 raw per-establishment context rows; these are not a complete extraction.",
+        "Raw per-establishment means are context, not transferable prediction coefficients. Facility subsets are not independent additions to sector samples.",
+        "High dispersion, small samples, nonresponse, underreporting and documented source inconsistencies limit site-level use. Quartiles are not confidence intervals.",
+        "All 215 pages were parsed and full embedded text reviewed, but page-image review was selective; exhaustive visual/table/OCR verification is not claimed.",
+        "Public free PDF access does not establish an open redistribution license. The full PDF is not committed.",
+        "No establishment microdata, trained model artifact, Zürich building labels, usable Zürich prediction benchmark or city-total calibration target was obtained."
+      ],
+      "accessRestrictions": "Public PDF download verified by research pipeline without credentials; redistribution license unconfirmed. Selected structured extracts are committed separately; no automatic citywide prediction is enabled.",
+      "acquisitionStatus": "acquired",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Research-pipeline acquisition and review recorded in data-inputs/research/svi-2019-003.json; catalog task inspected that provenance and verified both structured output paths exist.",
+        "metadataUrl": "https://www.research-collection.ethz.ch/handle/20.500.11850/659689",
+        "acquisition": {
+          "pipelineSourceId": "svi-2019-003",
+          "sourceMetadataPath": "data-inputs/research/svi-2019-003.json",
+          "retrieved": "2026-12-05",
+          "url": "https://myvss.mobilityplatform.ch/vss/account/publication/3132/download/pdf/",
+          "contentType": "application/pdf",
+          "sha256": "28e1ca159dbe92c6b9715fa3a07ea65eac9e4e4d6c4dca3e2f466f651bf4c5db",
+          "pages": 215,
+          "parsedPages": 215,
+          "fullEmbeddedTextReviewed": true,
+          "exhaustiveImageVerification": false,
+          "publicationDatePrecision": "month",
+          "processedAssetPath": "public/data/freight-coefficients.json",
+          "processedRecords": 32,
+          "supplementPath": "data-inputs/research/svi-2019-003-supplement.json",
+          "supplementDirectionalRecords": 16,
+          "supplementSidingRoadMovementRecords": 4,
+          "supplementPerEstablishmentContextRows": 8,
+          "automaticApplication": false,
+          "verification": "Acquisition hash and review scope are carried from research-pipeline metadata, not independently rehashed by the catalog task. Complete PDF cached outside the repository; no cache path is asserted here."
+        }
+      },
+      "requestAccess": null
+    },
+    {
+      "id": "bazg-cantonal-trade",
+      "name": "Customs foreign trade — imports by canton and CPA commodity",
+      "organization": "Federal Office for Customs and Border Security BAZG",
+      "landingUrl": "https://bazg.admin.ch/de/schweizerische-aussenhandelsstatistik-kantone",
+      "downloadUrl": "https://www.bazg.admin.ch/dam/de/sd-web/DkH6D1YgOa3a/2_5_imp_cpa_knt_de_rev.xlsx",
+      "license": "Source attribution required; commercial use only with supplier permission. https://www.bazg.admin.ch/de/schweizerische-aussenhandelsstatistik-nutzungsbedingung-der-datensaetze",
+      "publicationDate": "2026-11-13",
+      "referenceYear": "2016–2025",
+      "updateFrequency": "Annual cantonal CPA tables",
+      "resolution": "Canton × CPA commodity × year; not Zürich municipality",
+      "attributes": ["import canton", "CPA commodity group", "year", "published trade measures; workbook units not inspected"],
+      "limitations": [
+        "Cantonal trade is not building-level destination data or domestic Swiss freight OD.",
+        "Official methodology changed in 2020 with back-series to 2016; do not splice earlier regional series without review.",
+        "Customs/enterprise attribution is not proof of physical unloading at a registered company or headquarters.",
+        "Do not turn monetary trade values into tonnes, truck trips or deliveries without explicit units and a separate justified model.",
+        "Workbook HTTP access verified, but its cell units and confidentiality treatment were not parsed.",
+        "Use as external aggregate context only, not as a direct Zürich-building flow feed."
+      ],
+      "accessRestrictions": "Public aggregate download; commercial reuse requires supplier permission according to the official page. No permission requested.",
+      "acquisitionStatus": "accessible",
+      "accessed": {
+        "date": "2026-12-05",
+        "httpStatus": 200,
+        "evidence": "Official cantonal page, methodology and commercial-use restriction inspected. Partial GET confirmed XLSX response; not saved or parsed."
+      },
+      "requestAccess": {
+        "organization": "BAZG Aussenhandelsstatistik; stat@bazg.admin.ch; +41 58 462 66 10",
+        "contactUrl": "https://bazg.admin.ch/de/schweizerische-aussenhandelsstatistik-kantone",
+        "procedure": "Before commercial reuse, describe product, intended republication, table coverage and attribution and request the permission required by published terms. No building-level customs access is implied by this aggregate product."
+      }
+    }
+  ]
+}

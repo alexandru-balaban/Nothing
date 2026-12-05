@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+.local
+.venv
+**/__pycache__
+**/*.pyc
+cst
+data-inputs
+tests
+.openai

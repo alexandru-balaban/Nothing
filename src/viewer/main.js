@@ -14,6 +14,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {loadMapFile, makeTerrain, project} from '../scene-terrain.js';
 import {createCalculator} from './calculator.js';
 import {createCoverage} from './coverage.js';
+import {createBuildingFreight} from '../freight/view.js';
 
 const GREEN = '#da291c', BLUE = '#7fb6ff', RED = '#ff9f1c', ORANGE = '#ffc061';   // GREEN = brand accent (now red); RED/ORANGE = traffic, now amber
 // Approximate positions. Two hubs at the two ends of the tunnel; vans leave from both.
@@ -519,6 +520,8 @@ const calc = createCalculator($('calc'), $('biz'), {
 });
 $('calc-btn').onclick = () => calc.toggle();
 $('presentation-btn').onclick = () => calc.business(true);
+const buildingFreight = createBuildingFreight({camera, controls, canvas: renderer.domElement, terrain, structures,
+  enabled: () => !calc.bizOpen && !coverage.open, labelsEnabled: () => topDown});
 
 let wheelTotal = 0, wheelTime = 0, wheelAdvanceTime = 0, wheelLocked = false;
 $('biz').addEventListener('wheel', e => {
@@ -651,7 +654,7 @@ renderer.setAnimationLoop(now => {
     controls.target.lerpVectors(fly.fromT, fly.toT, e); camera.position.lerpVectors(fly.fromP, fly.toP, e); if (k >= 1) fly = null;}
   adapt((now - (adapt.last ?? now)) / 1000); adapt.last = now;
   if (!calc.bizOpen) moveByKeys(dt);
-  controls.update(); coverage.update(now);
+  controls.update(); coverage.update(now); buildingFreight.update(now);
   if (playing) {minute = Math.min(12 * 60, minute + dt * 6 * speed); if (mode === 'tunnel') tunnelT += dt * speed;}
   $('clock').textContent = clockText(minute);
   const today = mode === 'today';
