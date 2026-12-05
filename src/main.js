@@ -309,7 +309,7 @@ async function initPlanner(){
       const snapshot=await impactPromise;
       if(!snapshot||selectedRow?.id!==winner.id||rankedAt.get(ranking)!==request||JSON.stringify(planner.getConfig())!==JSON.stringify(plan))throw new Error('This design changed. Choose it from the current comparison.');
       openComparison(winner);
-      toast('Replaying '+winner.siteName);
+      toast('Showing '+winner.siteName+' in the city');
     }
   });
 }

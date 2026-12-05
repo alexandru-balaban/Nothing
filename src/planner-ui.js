@@ -94,7 +94,7 @@ export function initPlannerUI(container,options={}){
   <header class="pl-header">
     <div><span class="pl-label">Selected design</span><h2 data-role="design-title">Comparing designs…</h2><p data-role="design-context"></p></div>
     <div class="pl-header-actions"><button type="button" data-a="run" class="pl-btn">Run full simulation</button><button type="button" data-a="edit" class="pl-btn" aria-expanded="false" aria-controls="plan-editor">Edit sites and tunnels</button>
-    <button type="button" data-a="apply" class="pl-btn pl-primary" disabled>Replay this design</button></div>
+    <button type="button" data-a="apply" class="pl-btn pl-primary" disabled>Show in City</button></div>
   </header>
   <div class="pl-kpis" data-role="kpis"></div>
   <div class="pl-body">
@@ -221,7 +221,7 @@ export function initPlannerUI(container,options={}){
     const apply=container.querySelector('[data-a="apply"]');
     apply.disabled=!selected||selected.replayable===false||pending||applyPending;
     container.querySelector('[data-a="run"]').disabled=pending;
-    apply.textContent=applyPending?'Opening replay…':selected&&!selected.feasible?'Replay excluded design':'Replay this design';
+    apply.textContent=applyPending?'Opening the city…':selected&&!selected.feasible?'Show excluded design in City':'Show in City';
     const kpis=get('kpis');kpis.hidden=!selected;
     if(selected){
       const a=atVolume(selected,getVolume().perDay);
