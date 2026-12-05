@@ -27,22 +27,6 @@ export function readBuildingRegistry(data, footprintCount) {
     return data.buildings;
 }
 
-/** Geometry area is derived, never a substitute for official GAREA. */
-export function geometryArea(ring) {
-    let twiceArea = 0;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        twiceArea += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
-    }
-    return Math.abs(twiceArea) / 2;
-}
-
-/** Filters preserve every record on shared footprints; the match selects geometry, not an allocation. */
-export function matchesBuilding(building, category, largeOnly) {
-    return (category === 'all' || category === 'unknown' && !building.records.length ||
-        building.records.some((record) => functionalClass(record.gklas) === category)) &&
-        (!largeOnly || building.records.some((record) => record.area !== null && record.area >= 5000));
-}
-
 /** Only actual source entries with valid map links reach the establishment inspector. */
 export function readEstablishments(data, footprintCount) {
     if (!data || data.footprintCount !== footprintCount || !Array.isArray(data.establishments)) throw new Error('Invalid establishment dataset.');

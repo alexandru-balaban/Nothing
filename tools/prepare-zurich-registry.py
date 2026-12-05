@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pyproj
 import shapely
+from districts import read
 from footprints import Footprints
 
 SOURCE_URL = "https://data.stadt-zuerich.ch/dataset/bau_gwr_gebaeude_best_od5501/download/BAU550OD5501.csv"
@@ -68,17 +69,7 @@ def prepare(source: Path, entrances: Path, districts: Path, footprints: Path, ou
         raise ValueError("Duplicate existing EGID")
 
     # Analyze official geometry in LV95; preserve the original renderer's exact containment contract.
-    geography = json.loads(districts.read_bytes())
-    if geography.get("crs", {}).get("properties", {}).get("name") != "urn:ogc:def:crs:EPSG::2056":
-        raise ValueError("District source must explicitly declare EPSG:2056")
-    district_polygons = [
-        (int(feature["properties"]["name"]), shapely.geometry.shape(feature["geometry"])) for feature in geography["features"]
-    ]
-    if {district for district, _ in district_polygons} != set(range(1, 13)) or any(
-        not polygon.is_valid for _, polygon in district_polygons
-    ):
-        raise ValueError("Expected twelve valid official Zurich district polygons")
-    city = shapely.union_all([polygon for _, polygon in district_polygons])
+    boundary = read(districts)
     geometry = Footprints(footprints)
     to_web = pyproj.Transformer.from_crs(2056, 4326, always_xy=True)
     to_lv95 = pyproj.Transformer.from_crs(4326, 2056, always_xy=True)
@@ -112,9 +103,8 @@ def prepare(source: Path, entrances: Path, districts: Path, footprints: Path, ou
             reason = "strict-containment" if len(candidates) == 1 else "ambiguous-footprints" if candidates else "no-containing-footprint"
             index = candidates[0] if len(candidates) == 1 else None
             official_point = shapely.Point(easting, northing)
-            inside = bool(city.covers(official_point))
-            containing_districts = [district for district, polygon in district_polygons if polygon.covers(official_point)]
-            district = containing_districts[0] if len(containing_districts) == 1 else None
+            inside = bool(boundary.city.covers(official_point))
+            district = boundary.district(official_point)
         reasons[reason] += 1
         if index is not None and index not in metric_areas:
             ring = [(8.53 + px / geometry.longitude_scale, 47.386 - pz / 111180) for px, pz in geometry.structures[index][1]]
@@ -163,30 +153,30 @@ def prepare(source: Path, entrances: Path, districts: Path, footprints: Path, ou
             linked_classes[record["index"]].add(record["gklas"])
     for record in records:
         record["sharedFootprintRecords"] = linked.get(record["index"], 0)
-        record["provenance"] = {
-            "verified": {
-                "category": "VERIFIED",
-                "source": "gwr",
-                "referenceDate": reference,
-                "fields": ["egid", "gstat", "gklas", "gkat", "area", "floors", "easting", "northing"],
-            },
-            "derived": {
-                "category": "DERIVED",
-                "fields": ["lon", "lat", "x", "z", "index", "district", "mappedFootprintArea"],
-                "sources": ["gwr", "footprints", "districts"],
-            },
-            "estimated": {
-                "category": "ESTIMATED",
-                "fields": ["grossFloorAreaProxy"],
-                "method": "GWR GAREA × GASTW; not measured gross or usable floor area; never allocated to tenants",
-            },
-            "unknown": ["height", "commercialArea", "employees", "inbound", "outbound"],
-            "address": {
-                "category": "DERIVED",
-                "source": "entrances",
-                "method": "Only a unique DOFFADR=1 address; conflicting official addresses are omitted",
-            },
-        }
+    provenance = {
+        "verified": {
+            "category": "VERIFIED",
+            "source": "gwr",
+            "referenceDate": reference,
+            "fields": ["egid", "gstat", "gklas", "gkat", "area", "floors", "easting", "northing"],
+        },
+        "derived": {
+            "category": "DERIVED",
+            "fields": ["lon", "lat", "x", "z", "index", "district", "mappedFootprintArea"],
+            "sources": ["gwr", "footprints", "districts"],
+        },
+        "estimated": {
+            "category": "ESTIMATED",
+            "fields": ["grossFloorAreaProxy"],
+            "method": "GWR GAREA × GASTW; not measured gross or usable floor area; never allocated to tenants",
+        },
+        "unknown": ["height", "commercialArea", "employees", "inbound", "outbound"],
+        "address": {
+            "category": "DERIVED",
+            "source": "entrances",
+            "method": "Only a unique DOFFADR=1 address; conflicting official addresses are omitted",
+        },
+    }
     coverage = {
         "sourceRecords": len(rows),
         "existingRecords": len(records),
@@ -223,7 +213,7 @@ def prepare(source: Path, entrances: Path, districts: Path, footprints: Path, ou
     sources["districts"]["referenceDateNote"] = "WFS has no per-feature reference date; retrieved date identifies snapshot"
     sources["footprints"] = {"asset": "map-structures.json.gz", "sha256": geometry.sha256, "jsonSha256": geometry.json_sha256}
     payload = {
-        "version": 1,
+        "version": 2,
         "source": sources["gwr"],
         "sources": sources,
         "exportDate": reference,
@@ -231,6 +221,7 @@ def prepare(source: Path, entrances: Path, districts: Path, footprints: Path, ou
         "footprintJsonSha256": sources["footprints"]["jsonSha256"],
         "footprintCount": len(geometry.structures),
         "coverage": coverage,
+        "provenance": provenance,
         "scope": "GGDENR=261 and GSTAT=1004; retain official records outside district union and report discrepancies",
         "projection": "Analysis EPSG:2056; web EPSG:4326 via PROJ; renderer x=(lon-8.53)*111320*cos(47.386deg), z=(47.386-lat)*111180",
         "matching": "Exactly one valid original footprint strictly contains the point in renderer coordinates; no nearest match; mixed classes retained",
@@ -267,7 +258,7 @@ def main() -> None:
     ]:
         path = supplied or args.cache / name
         if supplied is None:
-            with urllib.request.urlopen(url, timeout=120) as response:  # noqa: S310 — fixed official HTTPS source URLs
+            with urllib.request.urlopen(url, timeout=120) as response:
                 path.write_bytes(response.read())
         paths.append(path)
     coverage = prepare(*paths, root / "public/data/map-structures.json.gz", args.output, retrieved)

@@ -38,8 +38,9 @@ def test_preparation_keeps_mixed_classes_and_unmatched_official_records(tmp_path
         "EGID,GGDENR,GSTAT,GKLAS,GKAT,GAREA,GASTW,GKODE,GKODN,GEXPDAT\n"
         "1,261,1004,1220,1060,100,3,2680000,1240000,2026-12-04\n"
         "2,261,1004,1122,1020,200,2,2680000,1240000,2026-12-04\n"
-        "3,261,1004,1263,1060,,,2680500,1240000,2026-12-04\n"
+        "3,261,1004,1263,1060,,,2681000,1240000,2026-12-04\n"
         "4,262,1004,1220,1060,100,3,2680000,1240000,2026-12-04\n"
+        "5,261,1004,1220,1060,100,3,2800000,1240000,2026-12-04\n"
     )
     entrances.write_text(
         "EGID,EDID,STRNAME,DEINR,DPLZ4,DOFFADR,DEXPDAT\n1,0,Testweg,1,8000,1,2026-12-04\n1,1,Testweg,3,8000,1,2026-12-04\n"
@@ -71,15 +72,20 @@ def test_preparation_keeps_mixed_classes_and_unmatched_official_records(tmp_path
     module.prepare(source, entrances, districts, footprints, output, "2026-12-05")
     payload = json.loads(gzip.decompress(output.read_bytes()))
     records = payload["buildings"]
-    assert [record["egid"] for record in records] == [1, 2, 3]
-    assert [record["index"] for record in records] == [0, 0, None]
+    assert [record["egid"] for record in records] == [1, 2, 3, 5]
+    assert [record["index"] for record in records] == [0, 0, None, None]
     assert payload["coverage"]["mixedClassFootprints"] == 1
     assert records[0]["address"] is None
     assert records[0]["entranceCount"] == 2
     assert records[0]["grossFloorAreaProxy"] == 300
-    assert records[0]["provenance"]["estimated"]["category"] == "ESTIMATED"
+    assert payload["provenance"]["estimated"]["category"] == "ESTIMATED"
+    assert all("provenance" not in record for record in records)
     assert records[2]["grossFloorAreaProxy"] is None
     assert records[2]["inbound"] is None
-    assert payload["coverage"]["existingRecords"] == 3
+    assert records[2]["insideOfficialBoundary"] is True
+    assert records[2]["district"] is None
+    assert records[3]["insideOfficialBoundary"] is False
+    assert records[3]["district"] is None
+    assert payload["coverage"]["existingRecords"] == 4
     assert payload["sources"]["gwr"]["referenceDate"] == "2026-12-04"
     assert payload["sources"]["footprints"]["sha256"] == payload["footprintSha256"]

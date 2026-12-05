@@ -15,6 +15,7 @@ import osmium
 import pyproj
 import shapely
 import shapely.geometry
+from districts import read
 from footprints import Footprints
 
 AMENITIES = {
@@ -161,17 +162,7 @@ class Establishments(osmium.SimpleHandler):
     def __init__(self, districts: Path, footprints: Path) -> None:
         """Load the official boundary and original renderer footprint contract."""
         super().__init__()
-        geography = json.loads(districts.read_bytes())
-        if geography.get("crs", {}).get("properties", {}).get("name") != "urn:ogc:def:crs:EPSG::2056":
-            raise ValueError("Official district geometry must explicitly declare EPSG:2056")
-        self.districts = [
-            (int(feature["properties"]["name"]), shapely.geometry.shape(feature["geometry"])) for feature in geography["features"]
-        ]
-        if len(self.districts) != 12 or {number for number, _ in self.districts} != set(range(1, 13)):
-            raise ValueError("Expected all twelve official districts")
-        if any(not geometry.is_valid or geometry.is_empty for _, geometry in self.districts):
-            raise ValueError("Invalid official district geometry")
-        self.city = shapely.union_all([geometry for _, geometry in self.districts])
+        self.boundary = read(districts)
         self.to_lv95 = pyproj.Transformer.from_crs(4326, 2056, always_xy=True)
         self.to_web = pyproj.Transformer.from_crs(2056, 4326, always_xy=True)
         self.footprints = Footprints(footprints)
@@ -211,13 +202,12 @@ class Establishments(osmium.SimpleHandler):
     def retain(self, feature: osmium.osm.OSMObject, tags: dict[str, str], easting: float, northing: float, method: str) -> None:
         """Retain boundary-clipped points, without snapping or assigning tenant area."""
         point = shapely.Point(easting, northing)
-        if not self.city.covers(point):
+        if not self.boundary.city.covers(point):
             self.skipped["outside-city-selected-node-or-way"] += 1
             return
         longitude, latitude = self.to_web.transform(easting, northing)
         x, z = self.footprints.project(longitude, latitude)
         matches = self.footprints.containing(x, z)
-        districts = [number for number, polygon in self.districts if polygon.covers(point)]
         osm_type = "node" if isinstance(feature, osmium.osm.Node) else "way"
         address = {key.removeprefix("addr:"): value for key, value in tags.items() if key.startswith("addr:") and key in TAG_KEYS}
         self.records.append(
@@ -231,7 +221,7 @@ class Establishments(osmium.SimpleHandler):
                 "index": matches[0] if len(matches) == 1 else None,
                 "coordinates": {"lon": longitude, "lat": latitude, "easting": easting, "northing": northing},
                 "address": address or None,
-                "district": districts[0] if len(districts) == 1 else None,
+                "district": self.boundary.district(point),
                 "employeeCount": None,
                 "nogaCode": None,
                 "potentialDuplicateIds": [],

@@ -12,7 +12,6 @@
     "format:check": "prettier --check \"**/*.{js,mjs,cjs}\""
   },
   "dependencies": {
-    "lucide": "^0.563.0",
     "three": "^0.180.0"
   },
   "devDependencies": {

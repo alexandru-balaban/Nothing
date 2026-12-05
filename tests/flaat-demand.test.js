@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculateFlow, estimateRecord, footprintDemand, readDemandProfiles, safeUrl} from '../src/freight/demand.js';
-import {evidenceForBuilding, readFreightEvidence} from '../src/freight/evidence.js';
-import {geometryArea, matchesBuilding, readBuildingRegistry, readEstablishments} from '../src/freight/buildings.js';
+import {readBuildingRegistry, readEstablishments} from '../src/freight/buildings.js';
 import {activityScenario, readScenarioCoefficients, scenarioDefaults} from '../src/freight/scenario.js';
 import {readFileSync} from 'node:fs';
 
@@ -73,14 +72,6 @@ test('full registry retains mixed classes and unmatched identities but rejects b
     const data = {footprintCount: 2, buildings: [residential, office, unmatched]};
     const records = readBuildingRegistry(data, 2);
     assert.equal(records, data.buildings);
-    const shared = {records: records.slice(0, 2)};
-    assert.equal(matchesBuilding(shared, 'residential', false), true);
-    assert.equal(matchesBuilding(shared, 'office', true), true);
-    assert.equal(shared.records.length, 2);
-    assert.equal(matchesBuilding({records: [residential]}, 'residential', true), false);
-    assert.equal(matchesBuilding({records: []}, 'all', false), true);
-    assert.equal(matchesBuilding({records: []}, 'unknown', false), true);
-    assert.equal(matchesBuilding({records: []}, 'unknown', true), false);
     for (const invalid of [{...office, index: 2}, {...office, egid: 1}, {...office, area: -1}]) {
         assert.throws(() => readBuildingRegistry({...data, buildings: [residential, invalid]}, 2));
     }
@@ -88,10 +79,7 @@ test('full registry retains mixed classes and unmatched identities but rejects b
 });
 
 test('derived footprint area does not replace missing official GAREA or create freight', () => {
-    const ring = [[10, 20], [14, 20], [14, 23], [10, 23]];
-    assert.equal(geometryArea(ring), 12);
-    assert.equal(geometryArea([...ring].reverse()), 12);
-    const building = {egid: 123, area: null, geometryArea: geometryArea(ring)};
+    const building = {egid: 123, area: null, geometryArea: 12};
     assert.equal(estimateRecord(building, undefined, 10).inbound.status, 'unknown');
 });
 
@@ -203,36 +191,12 @@ test('demand boundary rejects duplicate associations and unsafe source links', (
     assert.equal(safeUrl('data:text/html,broken'), null);
 });
 
-const published = {id: 'synthetic-mass', name: 'Synthetic site', buildingEgids: [123], kind: 'site',
-    metricLabel: 'Reported throughput', value: 800, unit: 'tonnes/day', scope: 'Whole market',
-    direction: 'Throughput; direction unspecified', referencePeriod: '2026 report', publicationDate: null,
-    sourceUrl: 'https://example.org/report', sourceTitle: 'Public report', sourceCategory: 'PUBLIC_DATA',
-    accessed: '2026-12-05', notes: ['Approximate mass, not observed Europallet counts.']};
-
 test('published mass and per-delivery benchmarks cannot become daily Europallet demand', () => {
-    const records = readFreightEvidence({version: 1, records: [published,
-        {...published, id: 'synthetic-benchmark', kind: 'benchmark', buildingEgids: [], value: undefined,
-            low: 5, high: 10, unit: 'pallets/delivery', scope: 'Basel retail comparison, not Zürich'}]});
-    assert.equal(calculateFlow(records[0]).status, 'unknown');
-    assert.equal(calculateFlow(records[1]).status, 'unknown');
-    assert.deepEqual(evidenceForBuilding(records, 123).map((entry) => entry.id), ['synthetic-mass']);
-    assert.deepEqual(evidenceForBuilding(records, 124), []);
-    assert.equal(estimateRecord(record, {inbound: daily}).inbound.base, 8);
-});
-
-test('published evidence rejects invalid quantities, unsafe links and ambiguous site assignments', () => {
-    for (const change of [
-        {value: -1}, {value: Infinity}, {value: '800'}, {value: null},
-        {value: undefined, low: 10, high: 5}, {value: undefined, low: 5},
-        {low: 5, high: 10}, {sourceUrl: 'javascript:alert(1)'},
-        {buildingEgids: ['123']}, {kind: 'benchmark'}, {lowerBoundExclusive: true}, {value: undefined}
+    for (const flow of [
+        {value: 800, unit: 'tonnes/day'},
+        {low: 5, high: 10, unit: 'pallets/delivery'},
+        {lowerBound: 30, lowerBoundExclusive: true, unit: 'pallets/delivery'}
     ]) {
-        assert.throws(() => readFreightEvidence({version: 1, records: [{...published, ...change}]}));
+        assert.equal(calculateFlow(flow).status, 'unknown');
     }
-    const unknown = readFreightEvidence({version: 1, records: [{...published, direction: null}]});
-    assert.equal(unknown[0].direction, null);
-    const bound = readFreightEvidence({version: 1,
-        records: [{...published, value: undefined, lowerBound: 30, lowerBoundExclusive: true, unit: 'pallets/delivery'}]});
-    assert.equal(bound[0].lowerBound, 30);
-    assert.equal(calculateFlow(bound[0]).status, 'unknown');
 });

@@ -81,6 +81,8 @@ Both registry and activity preparation use shared validation of the twelve valid
 
 Registry asset version 2 stores shared field metadata once at `root.provenance`, not on each building. External consumers must read `root.provenance` instead of `record.provenance`. It retains the verified, derived, estimated, unknown, and address metadata, including field lists and qualification notes. Building values, `match`, `sharedFootprintRecords`, and nulls remain per record; source dates and hashes remain in `root.sources`. This normalization does not change provenance claims or turn missing values into observations.
 
+Regeneration also refreshes the address note to describe the existing static generator, not the retired database; address values and selection rules are unchanged.
+
 | Coverage measure | Count |
 |---|---:|
 | Existing municipal GWR records | 54,169 |
@@ -141,7 +143,7 @@ The three existing numerical profiles cover Carmelo's Fleischshop, the identifie
 
 Empirical citywide coverage requires operational observations and independent validation of activity, area, allocation, and output units. The implemented transfer expands scenario availability only. It does not propagate the three researched profiles as fitted coefficients or supply missing residential demand.
 
-Training inputs must be labeled as observations, assumptions, or simulator outputs. The existing [cost surrogate](../tools/train-surrogate.py) learns simulated operating costs; it is not an empirical building-demand or OD model.
+Any future training inputs must be labeled as observations, assumptions, or simulator outputs. The grocery planner uses explicit costs and routing calculations, not a trained cost surrogate.
 
 Before reporting predictive accuracy, define the observed target, sample and exclusions, spatial/temporal holdout, leakage controls, baseline, metrics, and uncertainty. No new demand-model accuracy, calibrated probabilities, or coverage performance is claimed here.
 
@@ -158,7 +160,7 @@ npm ci
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173/> when Vite uses its default port; otherwise use the printed address. Choose **2D**, then click a building for its compact popup. **Calculation and sources** exposes assumptions, editable reference-load settings, and researched evidence. No freight sidebar, map search, or classification filters are provided. The existing 3D view, playback, calculator, and service-coverage model are unchanged.
+Open <http://127.0.0.1:5173/> when Vite uses its default port; otherwise use the printed address. Choose **2D**, then click a building for its compact popup. **Calculation and sources** exposes assumptions, editable reference-load settings, and researched evidence. No freight sidebar, map search, or classification filters are provided. The main 3D viewer's rail route and animation are hardcoded illustrations, not a historical passenger-train replay.
 
 ```sh
 npm test
