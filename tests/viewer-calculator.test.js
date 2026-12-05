@@ -1,13 +1,15 @@
-// The city viewer's calculator copies the app's best-site numbers so it can run without the
-// route optimisation. This test recomputes them from the app's model and fails if they drift.
+// The city viewer's calculator uses the app's cost formulas and best-site numbers so it can run
+// without the route optimisation. Set to the app's own 39 km alignment (no train leg, no storage),
+// it must reproduce the app; the 3 km Vorbahnhof → Europaallee case then only changes inputs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createDefaultPlan, optimizeInfrastructure, paybackYears} from '../src/infrastructure.js';
-import {DEFAULTS, compute, line, stateFor, breakEvenHours} from '../src/viewer/calculator.js';
+import {DEFAULTS, compute, derive, line, stateFor, breakEvenHours, railPerPallet} from '../src/viewer/calculator.js';
 // The app's setting: 40% of inbound pallets go back out, line open 18 h, no storage income.
-const APP = {...DEFAULTS, storagePrice: 0};
+const ROW_KM = 1322893782.8172 / 32e6;   // the app's shell km incl. its outside-corridor penalty
+const APP = {...DEFAULTS, storagePrice: 0, rail: 0, tunnelKm: ROW_KM, hubCapex: 5.1058};
 const appState = perDay => ({inDay: perDay, outDay: perDay * .4, hours: 18});
 
 const file = name => readFileSync(new URL('../public/data/' + name, import.meta.url));
@@ -31,10 +33,13 @@ const app = perDay => {
 test('calculator defaults match the app model for the best site', () => {
   near(DEFAULTS.direct, row.directPerEup, .005, 'direct');
   near(DEFAULTS.road + DEFAULTS.handling + DEFAULTS.hub, row.totalPerEup - row.tunnelPerEup, .005, 'chain');
-  near((DEFAULTS.tunnelCapital + DEFAULTS.tunnelRunning) * 1e6, fixed, 1e4, 'tunnel fixed cost');
-  near(DEFAULTS.tunnelCapital * 1e6, row.tunnelCapitalPerYear, 1e4, 'tunnel capital');
-  near(DEFAULTS.capex * 1e6, row.totalCapex, 1e6, 'capex');
+  const d = derive(APP);
+  near(d.tunnelCapex, row.tunnelCapex, 1e4, 'tunnel investment');
+  near(d.capital + d.upkeep, fixed, 1e4, 'tunnel fixed cost');
+  near(d.capital, row.tunnelCapitalPerYear, 1e4, 'tunnel capital');
+  near(d.capex, row.totalCapex, 1e5, 'capex');
   near(line(DEFAULTS, 18).perDirection * days, row.annualLineCapacity, 1, 'line capacity');
+  near(DEFAULTS.rail, railPerPallet(), 1e-3, 'train cost');
 });
 
 test('calculator results match the app at several volumes', () => {
@@ -49,12 +54,12 @@ test('calculator results match the app at several volumes', () => {
   near(compute(APP, appState(6667)).breakEven, 16577, 2, 'break-even');
 });
 
-test('line: one carrier every 2 s at 36 km/h fills 39 km with 1,950 pallets per direction', () => {
+test('line: one carrier every 2 s at 36 km/h fills 3 km with 150 pallets per direction', () => {
   const l = line(DEFAULTS, 2);
-  near(l.spacing, 20, 1e-9, 'spacing'); assert.equal(l.slots, 1950); assert.equal(l.perDirection, 3600);
+  near(l.spacing, 20, 1e-9, 'spacing'); assert.equal(l.slots, 150); assert.equal(l.perDirection, 3600);
   const r = compute(DEFAULTS, {inDay: 1800, outDay: 1800, hours: 2});
-  near(r.needHours, 1, 1e-9, 'hours needed'); assert.equal(r.stored, 3600);
-  near(r.storageYear, 3600 * DEFAULTS.storagePrice * DEFAULTS.days, 1e-6, 'storage income');
+  near(r.needHours, 1, 1e-9, 'hours needed'); assert.equal(r.stored, 300);
+  near(r.storageYear, 300 * DEFAULTS.storagePrice * DEFAULTS.days, 1e-6, 'storage income');
   assert.equal(compute(DEFAULTS, {inDay: 1800, outDay: 1800, hours: 24}).stored, 0);   // never stops, nothing parked
   // fewer hours cost less to run
   assert.ok(compute(DEFAULTS, {inDay: 1800, outDay: 1800, hours: 2}).running < compute(DEFAULTS, {inDay: 1800, outDay: 1800, hours: 18}).running);
@@ -71,6 +76,9 @@ test('discounted payback is never shorter than simple payback', () => {
 test('volume is 1,800 pallets an hour each way times the hours the line runs', () => {
   assert.deepEqual(stateFor(DEFAULTS, 8), {inDay: 14400, outDay: 14400, hours: 8});
   const be = breakEvenHours(DEFAULTS);
-  assert.ok(be > 5 && be < 8, `new tunnel break-even ${be} h`);
+  assert.ok(be > .5 && be < 2, `3 km tunnel break-even ${be} h`);
+  const beApp = breakEvenHours(APP);
+  assert.ok(beApp > 5 && beApp < 8, `39 km tunnel break-even ${beApp} h`);
+  near(derive(DEFAULTS).tunnelCapex, (32 * 3 * 1.22 + 154) * 1e6, 1, '3 km investment');
   near(compute(DEFAULTS, stateFor(DEFAULTS, be)).total, DEFAULTS.direct, .01, 'cost equals truck at break-even');
 });

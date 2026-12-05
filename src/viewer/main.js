@@ -1,7 +1,7 @@
 // Zürich city viewer: the app's 3D Zürich with Cities: Skylines-style controls and a small
-// simulation. "Today" sends trucks into the city along real streets; "With tunnel" draws the
-// one tunnel line to two hubs (Hauptbahnhof and Europaallee), then the many small last-mile
-// routes out to every store.
+// simulation. "Today" sends trucks into the city along real streets; "With tunnel" shows trains
+// arriving on today's rail at Vorbahnhof, the 3 km tunnel to Europaallee, then the many small
+// van routes from both ends out to every store.
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
@@ -16,15 +16,15 @@ import {createCalculator} from './calculator.js';
 import {createCoverage} from './coverage.js';
 
 const GREEN = '#36D399', BLUE = '#7fb6ff', RED = '#ff4d3d', ORANGE = '#ff8a5b';
-// Approximate positions. Two separate hubs, as in the «Stadtraum HB 2050» area.
+// Approximate positions. Two hubs at the two ends of the tunnel; vans leave from both.
 const HUBS = [
-  {id: 'hb', name: 'Hauptbahnhof', lon: 8.5403, lat: 47.3779},
-  {id: 'ea', name: 'Europaallee', lon: 8.5330, lat: 47.3768},
+  {id: 'vb', name: 'Vorbahnhof', tag: 'RAIL HUB', lon: 8.5000, lat: 47.3885},
+  {id: 'ea', name: 'Europaallee', tag: 'CITY HUB', lon: 8.5330, lat: 47.3768},
 ];
-// Tunnel: one line in from the Limmattal along the rail corridor, splitting near Langstrasse.
-const MAIN = [[8.371, 47.4085], [8.401, 47.4040], [8.425, 47.4010], [8.447, 47.3980], [8.468, 47.3945],
-  [8.4875, 47.3912], [8.503, 47.3880], [8.514, 47.3855], [8.523, 47.3825]];
-const BRANCH = {hb: [[8.523, 47.3825], [8.531, 47.3800], [8.5403, 47.3779]], ea: [[8.523, 47.3825], [8.528, 47.3792], [8.5330, 47.3768]]};
+// Trains bring the pallets on today's rail line from the Limmattal to Vorbahnhof.
+const RAIL_IN = [[8.371, 47.4085], [8.401, 47.4040], [8.425, 47.4010], [8.447, 47.3980], [8.468, 47.3945], [8.4875, 47.3912], [8.5000, 47.3885]];
+// The tunnel: about 3 km along the track field, Vorbahnhof → Europaallee.
+const MAIN = [[8.5000, 47.3885], [8.5075, 47.3872], [8.5175, 47.3855], [8.5265, 47.3812], [8.5330, 47.3768]];
 const TRUCK_ENTRY = [8.385, 47.4055];     // where trucks from the consolidation hub reach the map
 const DEPTH = 34, TRUCKS_TODAY = 40;
 
@@ -335,14 +335,13 @@ const trucks = truckStores.map((s, i) => {
 // ---------- tunnel: underground tube and a surface "route" line for the sim ----------
 const tunnel = new T.Group(); scene.add(tunnel);
 const under = arr => arr.map(([lon, lat]) => {const p = point(lon, lat); p.y -= DEPTH; return p;});
-const curves = [new T.CatmullRomCurve3(under(MAIN), false, 'centripetal'),
-  new T.CatmullRomCurve3(under(BRANCH.hb), false, 'centripetal'), new T.CatmullRomCurve3(under(BRANCH.ea), false, 'centripetal')];
+const curves = [new T.CatmullRomCurve3(under(MAIN), false, 'centripetal')];
 const tubeMat = new T.MeshBasicMaterial({color: BLUE, transparent: true, opacity: .4, depthWrite: false, fog: false});
 const coreMat = new T.MeshBasicMaterial({color: BLUE, fog: false});
 for (const c of curves) tunnel.add(new T.Mesh(new T.TubeGeometry(c, 500, 9, 14, false), tubeMat), new T.Mesh(new T.TubeGeometry(c, 500, 2.2, 8, false), coreMat));
 const lens = curves.map(c => c.getLength());
-const MAINCOUNT = Math.floor(lens[0] / 120);
-const boxes = new T.InstancedMesh(new T.BoxGeometry(10, 9, 13), new T.MeshBasicMaterial({color: GREEN, fog: false}), MAINCOUNT + 16);
+const MAINCOUNT = Math.floor(lens[0] / 40);
+const boxes = new T.InstancedMesh(new T.BoxGeometry(10, 9, 13), new T.MeshBasicMaterial({color: GREEN, fog: false}), MAINCOUNT);
 tunnel.add(boxes);
 const hubPts = HUBS.map(h => point(h.lon, h.lat));
 for (const p of hubPts) {
@@ -353,11 +352,16 @@ for (const p of hubPts) {
   const beacon = new T.Mesh(new T.CylinderGeometry(6, 16, 380, 14, 1, true), new T.MeshBasicMaterial({color: GREEN, transparent: true, opacity: .22, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false}));
   beacon.position.set(p.x, p.y + 190, p.z); scene.add(beacon); p.beacon = beacon;
 }
-// The "one line": the tunnel drawn above ground in tunnel mode, revealed from the west to the hubs.
-const routeLine = thickLines(segPositions(new T.CatmullRomCurve3([...MAIN, ...BRANCH.hb.slice(1)].map(([lon, lat]) => point(lon, lat, 30)), false, 'centripetal').getPoints(260)), BLUE, 9, {depthTest: false, order: 20});
-const branchLine = thickLines(segPositions(new T.CatmullRomCurve3(BRANCH.ea.map(([lon, lat]) => point(lon, lat, 30)), false, 'centripetal').getPoints(40)), BLUE, 9, {depthTest: false, order: 20});
+// Tunnel mode, drawn above ground: first today's rail line in (white), then the 3 km tunnel (blue).
+const railCurve = new T.CatmullRomCurve3(RAIL_IN.map(([lon, lat]) => point(lon, lat, 24)), false, 'centripetal');
+const routeLine = thickLines(segPositions(railCurve.getPoints(220)), '#dfe8ee', 4, {depthTest: false, order: 20, opacity: .85});
+const branchLine = thickLines(segPositions(new T.CatmullRomCurve3(MAIN.map(([lon, lat]) => point(lon, lat, 30)), false, 'centripetal').getPoints(80)), BLUE, 10, {depthTest: false, order: 21});
 scene.add(routeLine, branchLine);
 const ROUTE_SEGS = routeLine.geometry.attributes.instanceStart.count, BRANCH_SEGS = branchLine.geometry.attributes.instanceStart.count;
+// A freight train running in on the rail line.
+const railLen = railCurve.getLength(), WAGONS = 14;
+const train = new T.InstancedMesh(new T.BoxGeometry(16, 14, 26), new T.MeshBasicMaterial({color: '#dfe8ee', fog: false, depthTest: false}), WAGONS);
+train.renderOrder = 22; scene.add(train);
 
 // ---------- the "many small lines": last mile from the nearer hub to every store ----------
 const hubTrees = hubPts.map(p => dijkstra(nearestNode(p.x, p.z, connected)));
@@ -377,8 +381,9 @@ vans.count = 0; vans.renderOrder = 19; scene.add(vans);
 let mode = 'today', xray = false;
 function label(html, cls, pos, when) {const el = document.createElement('div'); el.className = 'label ' + cls; el.innerHTML = html; document.body.append(el); return {el, pos, when};}
 const labels = [
-  ...HUBS.map((h, i) => Object.assign(label('<small>HUB 2050</small>' + h.name, 'hub', hubPts[i].clone().setY(hubPts[i].y + 380)), {side: i ? -1 : 1})),
-  label('<small>TUNNEL</small>from the Limmattal', 'tunnel', point(...MAIN[1], 200), () => mode === 'tunnel' || xray),
+  ...HUBS.map((h, i) => Object.assign(label(`<small>${h.tag}</small>` + h.name, 'hub', hubPts[i].clone().setY(hubPts[i].y + 380)), {side: i ? -1 : 1})),
+  label('<small>TUNNEL · 3 KM</small>Vorbahnhof → Europaallee', 'tunnel', point(...MAIN[2], 240), () => mode === 'tunnel' || xray),
+  label('<small>TRAINS ARRIVE</small>on today\'s rail', 'tunnel', point(...RAIL_IN[3], 200), () => mode === 'tunnel'),
   label('<small>TRUCKS ENTER</small>from the motorway', 'tunnel', ground(...nodeXZ[entry], 220), () => mode === 'today'),
 ];
 const v3 = new T.Vector3();
@@ -409,7 +414,7 @@ function setPlaying(p) {playing = p; $('play').textContent = p ? '❚❚' : '▶
 function setMode(m) {
   mode = m; tunnelT = 0; minute = 326;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  toast(m === 'today' ? 'Today: 40 trucks drive in from the motorway' : 'With the tunnel: one line in, many small routes out');
+  toast(m === 'today' ? 'Today: 40 trucks drive in from the motorway' : 'With the tunnel: trains to Vorbahnhof, 3 km under the city, vans from both ends');
   setPlaying(true);
 }
 $('play').onclick = () => setPlaying(!playing);
@@ -539,12 +544,20 @@ renderer.setAnimationLoop(now => {
   }
   for (const l of corridorLines) l.material.opacity = today ? .9 : .4;
 
-  // Tunnel sequence: the one line first (3 s), then the small last-mile routes (5 s), then vans.
+  // Tunnel sequence: the rail line in (1.5 s), the tunnel (1.5 s), then the small van routes (5 s).
   const showTunnel = !today;
-  routeLine.visible = branchLine.visible = lmLine.visible = vans.visible = showTunnel;
+  routeLine.visible = branchLine.visible = lmLine.visible = vans.visible = train.visible = showTunnel;
   const p1 = Math.min(1, tunnelT / 3), p2 = Math.max(0, Math.min(1, (tunnelT - 3) / 5));
-  routeLine.geometry.instanceCount = Math.floor(ROUTE_SEGS * p1);
-  branchLine.geometry.instanceCount = p1 > .9 ? Math.floor(BRANCH_SEGS * Math.min(1, (p1 - .9) * 10)) : 0;
+  routeLine.geometry.instanceCount = Math.floor(ROUTE_SEGS * Math.min(1, p1 * 2));
+  branchLine.geometry.instanceCount = Math.floor(BRANCH_SEGS * Math.max(0, p1 * 2 - 1));
+  if (showTunnel) {   // train loops along the rail line into Vorbahnhof
+    const head = ((now / 1000) * speed * 260) % (railLen + 600);
+    for (let w = 0; w < WAGONS; w++) {
+      const d = Math.min(railLen, Math.max(0, head - w * 30)) / railLen;
+      q.setFromUnitVectors(Z, railCurve.getTangentAt(d)); m4.compose(railCurve.getPointAt(d), q, ONE); train.setMatrixAt(w, m4);
+    }
+    train.instanceMatrix.needsUpdate = true;
+  }
   const shown = Math.floor(lastMile.length * p2);
   lmLine.geometry.instanceCount = lmOffsets[shown];
   let vanCount = 0;
@@ -569,8 +582,7 @@ renderer.setAnimationLoop(now => {
 
   // Containers in the tunnel (always flowing; seen from above in x-ray).
   let bi = 0; const flow = (now / 1000) * 30 * speed;
-  for (let i = 0; i < MAINCOUNT; i++) {const t = ((i * 120 + flow) % lens[0]) / lens[0]; q.setFromUnitVectors(Z, curves[0].getTangentAt(t)); m4.compose(curves[0].getPointAt(t), q, ONE); boxes.setMatrixAt(bi++, m4);}
-  for (let c = 1; c < 3; c++) for (let i = 0; i < 8; i++) {const t = ((i * 60 + flow) % lens[c]) / lens[c]; q.setFromUnitVectors(Z, curves[c].getTangentAt(t)); m4.compose(curves[c].getPointAt(t), q, ONE); boxes.setMatrixAt(bi++, m4);}
+  for (let i = 0; i < MAINCOUNT; i++) {const t = ((i * 40 + flow) % lens[0]) / lens[0]; q.setFromUnitVectors(Z, curves[0].getTangentAt(t)); m4.compose(curves[0].getPointAt(t), q, ONE); boxes.setMatrixAt(bi++, m4);}
   boxes.count = bi; boxes.instanceMatrix.needsUpdate = true;
   for (const p of hubPts) p.beacon.material.opacity = .16 + .1 * Math.sin(now / 500);
 

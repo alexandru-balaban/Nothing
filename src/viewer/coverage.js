@@ -6,8 +6,9 @@
 //   other places   1,942 restaurants, cafés, hotels, schools, hospitals (OpenStreetMap) at the app's
 //                  assumed pallets per place (restaurant 0.3, café 0.15, hotel 1, school 0.3, hospital 5)
 //   all other businesses  estimated from building floor area inside the city (offices, shops, workshops):
-//                  ILLUSTRATIVE — the rate is set so that the whole city adds up to about twice the
-//                  tunnel's break-even volume, i.e. covering about half of Zürich reaches break-even.
+//                  ILLUSTRATIVE — the rate is set so that the whole city needs about 23,300 pallets a
+//                  day (first calibrated against the 39 km tunnel's break-even; kept fixed since, because
+//                  demand doesn't depend on which tunnel is built).
 import * as T from 'three';
 import {DEFAULTS, breakEvenHours, compute, stateFor, int, money} from './calculator.js';
 
@@ -15,7 +16,7 @@ const GREEN = '#36D399';
 const STORE_PALLETS = 279.5 / 166;
 const RATES = {restaurant: .3, cafe: .15, hotel: 1, school: .3, hospital: 5};
 const FLOOR_PER_BUSINESS = 450;   // m² of floor area per estimated business (assumption)
-const CITY_FACTOR = 2.05;         // whole-city demand ≈ this × break-even volume (illustrative)
+const CITY_DEMAND = 23300;        // pallets a day for the whole city (illustrative, see above)
 
 function hull(points) {   // convex hull (monotone chain) of [x, z]
   const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -53,7 +54,7 @@ export function createCoverage({scene, camera, controls, canvas, terrain, map, s
   const realTotal = real.reduce((s, r) => s + r.pallets, 0);
   const floorTotal = bArea.reduce((s, a) => s + a, 0);
   const breakEvenDay = (breakEvenHours(DEFAULTS) ?? 24) * DEFAULTS.ratePerHour;
-  const cityDemand = CITY_FACTOR * breakEvenDay;
+  const cityDemand = CITY_DEMAND;
   const perFloor = Math.max(0, cityDemand - realTotal) / floorTotal;   // pallets per m² of floor per day (illustrative)
 
   // ---------- visuals: grey city outside the circle ----------
@@ -128,7 +129,7 @@ export function createCoverage({scene, camera, controls, canvas, terrain, map, s
     c('biz').textContent = int(d.n); c('pal').textContent = int(d.total);
     const share = d.total / cityDemand;
     c('share').textContent = Math.round(Math.min(1, share) * 100) + '%';
-    const top = Math.max(cityDemand, breakEvenDay * 1.2);
+    const top = cityDemand;
     c('fill').style.width = Math.min(100, d.total / top * 100) + '%';
     c('be').style.left = breakEvenDay / top * 100 + '%';
     const ok = d.total >= breakEvenDay;
