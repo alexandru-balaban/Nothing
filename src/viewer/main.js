@@ -29,12 +29,12 @@ const renderer = new T.WebGLRenderer({antialias: true, powerPreference: 'high-pe
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 stage.append(renderer.domElement);
 const scene = new T.Scene();
-scene.background = new T.Color('#0b1118');
-scene.fog = new T.FogExp2('#0e1a24', .000042);
+scene.background = new T.Color('#0e1a24');
+scene.fog = new T.FogExp2('#0e1a24', .000022);
 const camera = new T.PerspectiveCamera(40, 1, 3, 100000);
 const controls = new OrbitControls(camera, renderer.domElement);
 Object.assign(controls, {enableDamping: true, dampingFactor: .1, screenSpacePanning: false, maxPolarAngle: Math.PI * .47,
-  minPolarAngle: .05, minDistance: 60, maxDistance: 26000, rotateSpeed: .55, zoomSpeed: .9});
+  minPolarAngle: .05, minDistance: 60, maxDistance: 40000, rotateSpeed: .55, zoomSpeed: .9});
 controls.mouseButtons = {LEFT: T.MOUSE.PAN, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.ROTATE};
 controls.touches = {ONE: T.TOUCH.PAN, TWO: T.TOUCH.DOLLY_ROTATE};
 
@@ -151,6 +151,87 @@ const trees = new T.InstancedMesh(treeGeo, new T.MeshBasicMaterial({vertexColors
   });
 }
 terrain.group.add(trees);
+
+// ---------- made-up countryside around the real map, so zooming out never shows a void ----------
+// Everything outside the mapped area (hills, fields, forests, villages, roads) is invented scenery.
+const X0 = EX, X1 = EX + (ENX - 1) * ES, Z0 = EZ, Z1 = EZ + (ENZ - 1) * ES;
+const CX = (X0 + X1) / 2, CZ = (Z0 + Z1) / 2, OUT = 60000;
+const hash2 = (x, z) => {const v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return v - Math.floor(v);};
+function vnoise(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), w = zf * zf * (3 - 2 * zf);
+  const a = hash2(xi, zi), b = hash2(xi + 1, zi), c = hash2(xi, zi + 1), d = hash2(xi + 1, zi + 1);
+  return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
+}
+const fbm = (x, z) => vnoise(x / 9000, z / 9000) * .6 + vnoise(x / 3500 + 7, z / 3500) * .28 + vnoise(x / 1200 + 3, z / 1200 - 5) * .12;
+const edgeDist = (x, z) => Math.hypot(Math.max(X0 - x, 0, x - X1), Math.max(Z0 - z, 0, z - Z1));
+let edgeMean = 0; {let k = 0; for (let i = 0; i <= 20; i++) for (const [x, z] of [[X0 + (X1 - X0) * i / 20, Z0], [X0 + (X1 - X0) * i / 20, Z1], [X0, Z0 + (Z1 - Z0) * i / 20], [X1, Z0 + (Z1 - Z0) * i / 20]]) {edgeMean += terrain.height(x, z); k++;} edgeMean /= k;}
+function fillerHeight(x, z) {
+  const d = edgeDist(x, z);
+  if (d <= 0) return terrain.height(x, z) - 40;          // under the real map
+  const edge = terrain.height(Math.min(X1, Math.max(X0, x)), Math.min(Z1, Math.max(Z0, z)));
+  const t = Math.min(1, d / 5000), t2 = t * t * (3 - 2 * t);
+  const hills = edgeMean - 40 + fbm(x, z) * 520 * (.4 + .6 * Math.min(1, d / 20000));
+  return edge * (1 - t2) + hills * t2 - 1.5;
+}
+{
+  const N = 360, g = new T.PlaneGeometry(OUT * 2, OUT * 2, N, N); g.rotateX(-Math.PI / 2); g.translate(CX, 0, CZ);
+  const pos = g.attributes.position, col = new Float32Array(pos.count * 3), c = new T.Color();
+  const field = ['#2b4a40', '#31533f', '#3a5a44', '#2d473d', '#3d5f48'].map(x => new T.Color(x)), forest = new T.Color('#1d3d33');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), y = fillerHeight(x, z); pos.setY(i, y);
+    const f = vnoise(x / 1800 + 11, z / 1800 - 4);
+    c.copy(f > .62 ? forest : field[Math.floor(hash2(Math.floor(x / 700), Math.floor(z / 700)) * field.length)]);
+    c.multiplyScalar(.85 + .3 * fbm(x * 3, z * 3)); col.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals();
+  const land = new T.Mesh(g, new T.MeshBasicMaterial({vertexColors: true})); land.renderOrder = -1; scene.add(land);
+}
+// Villages and forests on the invented land.
+const villages = [];
+for (let i = 0; villages.length < 70 && i < 2000; i++) {
+  const x = CX + (rand() * 2 - 1) * OUT * .8, z = CZ + (rand() * 2 - 1) * OUT * .8;
+  if (edgeDist(x, z) < 1200 || vnoise(x / 1800 + 11, z / 1800 - 4) > .6) continue;
+  villages.push({x, z, r: 250 + rand() * (villages.length < 8 ? 1400 : 600)});
+}
+{
+  const spots = [];
+  for (const v of villages) {
+    const n = Math.round(v.r * v.r / 9000);
+    for (let i = 0; i < n; i++) {const a = rand() * 6.28, r = Math.sqrt(rand()) * v.r; spots.push([v.x + Math.cos(a) * r, v.z + Math.sin(a) * r, v.r > 900]);}
+  }
+  const houses = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), new T.MeshBasicMaterial(), spots.length);
+  const m = new T.Matrix4(), pos = new T.Vector3(), sc = new T.Vector3(), rot = new T.Quaternion(), Yax = new T.Vector3(0, 1, 0);
+  const cols = [...PALETTE.low.map(p => p.roof), PALETTE.tall.roof].map(c => new T.Color(c));
+  spots.forEach(([x, z, town], i) => {
+    const big = town && rand() < .15, w = 12 + rand() * (big ? 30 : 14);
+    sc.set(w, (big ? 24 + rand() * 50 : 7 + rand() * 12) * 1.95, w * (.7 + rand() * .8)); pos.set(x, fillerHeight(x, z) - 2, z);
+    houses.setMatrixAt(i, m.compose(pos, rot.setFromAxisAngle(Yax, rand() * 3.14), sc));
+    houses.setColorAt(i, cols[Math.floor(rand() * cols.length)].clone().multiplyScalar(.7 + rand() * .3));
+  });
+  scene.add(houses);
+  const woods = [];
+  for (let i = 0; woods.length < 40000 && i < 400000; i++) {
+    const x = CX + (rand() * 2 - 1) * OUT * .7, z = CZ + (rand() * 2 - 1) * OUT * .7;
+    if (edgeDist(x, z) > 200 && vnoise(x / 1800 + 11, z / 1800 - 4) > .64) woods.push([x, z]);
+  }
+  const wood = new T.InstancedMesh(treeGeo, new T.MeshBasicMaterial(), woods.length);
+  const shades = ['#2a6b48', '#2f7d4f', '#24603f', '#3a8a53'].map(c => new T.Color(c));
+  woods.forEach(([x, z], i) => {const r = 9 + rand() * 7; sc.set(r, r * 1.5, r); pos.set(x, fillerHeight(x, z) - 2, z);
+    wood.setMatrixAt(i, m.compose(pos, rot.identity(), sc)); wood.setColorAt(i, shades[Math.floor(rand() * shades.length)]);});
+  scene.add(wood);
+  // Country roads: each village to its nearest neighbour and the bigger towns towards the city.
+  const rp = [], seg = (a, b) => {const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 300); for (let k = 0; k < n; k++) {
+    const p0 = [a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n], p1 = [a.x + (b.x - a.x) * (k + 1) / n, a.z + (b.z - a.z) * (k + 1) / n];
+    if (edgeDist(...p0) < 50 || edgeDist(...p1) < 50) continue;
+    rp.push(p0[0], fillerHeight(...p0) + 3, p0[1], p1[0], fillerHeight(...p1) + 3, p1[1]);}};
+  for (const v of villages) {
+    let best = null, bd = Infinity; for (const o of villages) {const d = Math.hypot(o.x - v.x, o.z - v.z); if (o !== v && d < bd) {bd = d; best = o;}}
+    if (best) seg(v, best);
+    if (v.r > 900) seg(v, {x: Math.min(X1, Math.max(X0, v.x)), z: Math.min(Z1, Math.max(Z0, v.z))});
+  }
+  const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rp, 3));
+  scene.add(new T.LineSegments(rg, new T.LineBasicMaterial({color: '#4a6470'})));
+}
 
 // Everyday traffic: small cars shuttling along city streets (not the freight model).
 const CAR_ROADS = new Set(['primary', 'secondary', 'tertiary', 'minor', 'trunk']);
@@ -280,7 +361,7 @@ $('play').onclick = () => setPlaying(!playing);
 document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));});
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('xray').onclick = () => setXray(!xray);
-const calc = createCalculator($('calc'));
+const calc = createCalculator($('calc'), $('biz'));
 $('calc-btn').onclick = () => calc.toggle();
 
 // ---------- camera keys and buttons ----------
@@ -292,7 +373,9 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === ' ') {e.preventDefault(); setPlaying(!playing); return;}
   if (k === 'x') return setXray(!xray);
-  if (k === 'c') return calc.toggle();
+  if (k === 'm') return calc.toggle();
+  if (k === 'b') return calc.business();
+  if (k === 'escape' && calc.bizOpen) return calc.business(false);
   if (k === 'escape' && calc.isOpen) return calc.open(false);
   if (k === 'h') return home();
   if (k === 't') return setMode('today');

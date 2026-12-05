@@ -18,6 +18,14 @@ const DEFAULTS = {
   days: 300,              // operating days per year
   lineCapacity: 32400,    // pallets per day the line can carry
 };
+// "Existing infrastructure" scenario: the same model with the new tunnel shell and its fit-out
+// set to zero. Kept: the connections (CHF 154 m) and the hubs (CHF 5.1 m), with capital and
+// maintenance scaled the same way as in the app. Use of existing rail paths is not priced:
+// put that cost into "Tunnel per pallet" if you have a figure.
+const SCENARIOS = {
+  new: {...DEFAULTS},
+  existing: {...DEFAULTS, tunnelCapital: 78.1458 * 154 / 1767.93, tunnelRunning: 13.2595 * 154 / 1767.93, capex: 159.1},
+};
 const FIELDS = [
   ['direct', 'Direct truck', 'CHF/pallet'], ['road', 'Road to and from tunnel', 'CHF/pallet'],
   ['handling', 'Handling', 'CHF/pallet'], ['hub', 'City hub', 'CHF/pallet'], ['hubRunning', 'Hub running (payback)', 'CHF/pallet'],
@@ -47,12 +55,13 @@ export function compute(v, perDay) {
     yearly: (v.direct - total) * n, payback: surplus > 0 ? v.capex * 1e6 / surplus : Infinity, share: perDay / v.lineCapacity};
 }
 
-export function createCalculator(root) {
+export function createCalculator(root, biz) {
   const values = {...DEFAULTS};
-  let perDay = 6667, editing = false;
+  let perDay = 6667, editing = false, infra = 'new';
   root.innerHTML = `
     <div class="calc-head"><div><small>CALCULATOR</small><b>Fill the tunnel</b></div>
-      <div class="calc-actions"><button class="calc-edit" aria-pressed="false" title="Change any value">✎ Edit values</button><button class="calc-close" aria-label="Close calculator" title="Close (C)">×</button></div></div>
+      <div class="calc-actions"><button class="calc-biz" aria-pressed="false" title="Business model (B)">Business model</button><button class="calc-edit" aria-pressed="false" title="Change any value">✎ Edit values</button><button class="calc-close" aria-label="Close calculator" title="Close (M)">×</button></div></div>
+    <div class="calc-infra" role="group" aria-label="Infrastructure"><button data-infra="new" aria-pressed="true">New tunnel</button><button data-infra="existing" aria-pressed="false">Existing infrastructure</button></div>
     <label class="calc-vol"><span><b data-o="perDay"></b> pallets/day <em data-o="share"></em></span>
       <input type="range" min="0" max="1000" step="1" aria-label="Pallets per day"></label>
     <div class="calc-gap"><div class="calc-bar"><i data-o="barT"></i><s data-o="barD"></s></div>
@@ -90,18 +99,36 @@ export function createCalculator(root) {
   }
   const fill = () => {for (const i of inputs) i.value = values[i.dataset.k];};
   slider.value = sliderFromDay(perDay); fill();
-  slider.oninput = () => {perDay = Math.round(dayFromSlider(+slider.value)); render();};
+  slider.oninput = () => {perDay = Math.round(dayFromSlider(+slider.value)); render(); if (!biz.hidden) renderBiz();};
   for (const i of inputs) i.oninput = () => {const x = parseFloat(i.value); if (Number.isFinite(x) && x >= 0) {values[i.dataset.k] = x; render();}};
   root.querySelector('.calc-edit').onclick = e => {editing = !editing; fields.hidden = !editing; e.currentTarget.setAttribute('aria-pressed', String(editing));};
-  root.querySelector('.calc-reset').onclick = () => {Object.assign(values, DEFAULTS); fill(); render();};
+  root.querySelector('.calc-reset').onclick = () => {Object.assign(values, SCENARIOS[infra]); fill(); render();};
+  const setInfra = k => {infra = k; Object.assign(values, SCENARIOS[k]); fill(); render();
+    root.querySelectorAll('[data-infra]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.infra === k)));};
+  root.querySelectorAll('[data-infra]').forEach(b => b.onclick = () => setInfra(b.dataset.infra));
+  const bizBtn = root.querySelector('.calc-biz');
+  const openBiz = on => {biz.hidden = !on; root.classList.toggle('with-biz', on); bizBtn.setAttribute('aria-pressed', String(on)); if (on) renderBiz();};
+  bizBtn.onclick = () => openBiz(biz.hidden);
+  function renderBiz() {
+    const a = compute(SCENARIOS.new, perDay), b = compute(SCENARIOS.existing, perDay);
+    const pb = r => !Number.isFinite(r.payback) ? 'never' : r.payback >= 100 ? '100+ yrs' : r.payback.toFixed(1) + ' yrs';
+    const cell = (r, k) => k === 'total' ? `<b class="${r.total <= SCENARIOS.new.direct ? 'good' : 'bad'}">${chf(r.total)}</b>` :
+      k === 'yearly' ? `<b class="${r.yearly >= 0 ? 'good' : 'bad'}">${money(r.yearly)}</b>` : k === 'payback' ? `<b>${pb(r)}</b>` : `<b>${r.breakEven ? int(r.breakEven) : 'none'}</b>`;
+    biz.querySelector('[data-biz=table]').innerHTML = `<tr><th>At ${int(perDay)} pallets/day</th><th>New tunnel</th><th>Existing</th></tr>` +
+      [['total', 'Cost per pallet (truck ' + chf(SCENARIOS.new.direct) + ')'], ['yearly', 'Yearly result vs trucks'], ['payback', 'Payback'], ['be', 'Break-even pallets/day']]
+        .map(([k, n]) => `<tr><td>${n}</td><td>${cell(a, k)}</td><td>${cell(b, k)}</td></tr>`).join('');
+  }
+  biz.querySelector('.biz-close').onclick = () => openBiz(false);
   // Typing in the calculator must not move the camera or trigger other shortcuts.
   root.addEventListener('keydown', e => {if (e.target.matches('input')) e.stopPropagation();});
   render();
   const api = {
-    open: on => {root.hidden = !on; document.getElementById('calc-btn')?.setAttribute('aria-pressed', String(on));},
+    open: on => {root.hidden = !on; if (!on) openBiz(false); document.getElementById('calc-btn')?.setAttribute('aria-pressed', String(on));},
     toggle: () => api.open(root.hidden),
+    business: on => {if (on) api.open(true); openBiz(on ?? biz.hidden);},
+    get bizOpen() {return !biz.hidden;},
     get isOpen() {return !root.hidden;},
   };
-  root.querySelector('.calc-close').onclick = () => api.open(false);
+  root.querySelector('.calc-close').onclick = () => {api.open(false); openBiz(false);};
   return api;
 }

@@ -72,6 +72,42 @@
   .calc-fields[hidden]{display:none}
   .calc-fields input{font:inherit;color:var(--ink);background:#ffffff0d;border:1px solid var(--rule);border-radius:6px;padding:4px 6px;width:100%}
   .calc-fields em{font-style:normal;font-size:11px}
+  .calc-infra{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px;padding:3px;border-radius:10px;background:#ffffff0a;border:1px solid var(--rule)}
+  .calc .calc-infra button{border:0;background:transparent;padding:7px 6px}
+  .calc .calc-infra button[aria-pressed=true]{background:var(--blue);color:#06101c}
+  .biz{position:fixed;left:14px;top:14px;bottom:110px;width:min(540px,calc(100vw - 460px));overflow:auto;padding:18px 20px;border-radius:14px;background:#0b1118f7;border:1px solid var(--rule);box-shadow:0 20px 60px #0008;z-index:31;user-select:text}
+  .biz[hidden]{display:none}
+  .biz small{font-size:10px;letter-spacing:.14em;color:var(--accent);font-weight:700}
+  .biz h2{font-size:26px;line-height:1.1;margin:4px 0 10px}
+  .biz h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:18px 0 8px}
+  .biz p{font-size:14px;line-height:1.5;margin:0 0 8px;color:#cfe0d8}
+  .biz .flows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .biz .flow{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:#ffffff06}
+  .biz .flow b{display:block;font-size:13px;margin-bottom:6px}
+  .biz .flow.in b{color:var(--accent)} .biz .flow.out b{color:var(--blue)}
+  .biz ul{margin:0;padding-left:16px;font-size:13px;line-height:1.55;color:#cfe0d8}
+  .biz table{width:100%;border-collapse:collapse;font-size:13px}
+  .biz th{text-align:left;color:var(--dim);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--rule)}
+  .biz td{padding:7px 4px;border-bottom:1px solid #ffffff10}
+  .biz .good{color:var(--accent)} .biz .bad{color:var(--red)}
+  .biz .x{position:absolute;right:14px;top:14px;font:inherit;color:var(--ink);background:#ffffff10;border:1px solid var(--rule);border-radius:8px;padding:4px 10px;cursor:pointer}
+  .biz .fine{font-size:11px;color:var(--dim);margin-top:12px}
+  .biz .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:5px;background:#ffffff14;color:var(--dim);margin-left:4px;vertical-align:1px}
+  /* Full-screen calculator; the business model takes the right half when open. */
+  .calc{inset:0;right:0;top:0;width:auto;max-height:none;border-radius:0;border:0;padding:44px max(40px,calc(50vw - 540px)) 40px;background:#070c12f0;backdrop-filter:blur(8px)}
+  .calc.with-biz{padding-left:40px;padding-right:calc(50vw + 32px)}
+  .calc-head b{font-size:30px} .calc-head small{font-size:12px}
+  .calc-vol{margin-top:22px} .calc-vol b{font-size:46px} .calc-vol span{font-size:16px}
+  .calc-bar{height:18px;border-radius:9px} .calc-gap-row{font-size:15px}
+  .calc-grid{grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+  .calc.with-biz .calc-grid{grid-template-columns:repeat(2,1fr)}
+  .calc-grid div{padding:14px 16px} .calc-grid b{font-size:28px} .calc-grid span{font-size:13px}
+  .calc-fields{grid-template-columns:1fr 1fr;column-gap:24px}
+  .calc.with-biz .calc-fields{grid-template-columns:1fr}
+  .calc-infra{max-width:420px} .calc .calc-infra button{font-size:14px}
+  .calc button{font-size:14px;padding:7px 12px}
+  .biz{left:auto;right:0;top:0;bottom:0;width:50vw;border-radius:0;border:0;border-left:1px solid var(--rule);padding:44px 40px;z-index:32}
+  .biz h2{font-size:34px} .biz p{font-size:16px} .biz ul,.biz table{font-size:15px}
   .calc-note{font-size:11px;color:var(--dim);margin:10px 0 0}
 .label.hub.left{transform-origin:right bottom}
 </style>
@@ -87,6 +123,27 @@
   <button data-act="home" title="Back to the hubs (H)" aria-label="Back to the hubs">⌂</button>
 </div>
 <div class="toast" id="toast"></div>
+<div class="biz" id="biz" hidden role="dialog" aria-label="Business model">
+  <button class="x biz-close" aria-label="Close business model">×</button>
+  <small>BUSINESS MODEL</small>
+  <h2>Zürich plans a car-free station area.<br>We deliver its goods.</h2>
+  <p>The City of Zürich's «Stadtraum Hauptbahnhof 2050» plan takes cars out of the station area. The shops, hotels, restaurants and offices there still need goods every day, and the plan doesn't say how they get in. We fill that gap.</p>
+  <p>Goods come in underground to two hubs, <b>Hauptbahnhof</b> and <b>Europaallee</b>. Small electric vans and cargo bikes do the last few hundred metres. On the way back, the containers carry the city's outbound flows instead of going out empty.</p>
+  <h3>Two directions, one container</h3>
+  <div class="flows">
+    <div class="flow in"><b>↓ Into the city</b><ul><li>Groceries and retail pallets</li><li>Hotel supplies: clean linen, minibar, amenities</li><li>Restaurant food and drinks</li><li>Office supplies and parcels</li></ul></div>
+    <div class="flow out"><b>↑ Out of the city</b><ul><li>Cardboard and PET for recycling <span class="tag">in the model</span></li><li>Hotel laundry: dirty linen to the laundry <span class="tag">idea</span></li><li>Empty crates, kegs and pallets <span class="tag">idea</span></li><li>Parcel returns and sorted waste <span class="tag">idea</span></li></ul></div>
+  </div>
+  <h3>Who pays</h3>
+  <ul>
+    <li><b>Retailers, hotels, restaurants:</b> a fee per pallet below what the truck costs them today</li>
+    <li><b>Recyclers and laundries:</b> a fee for the outbound trip they would otherwise drive</li>
+    <li><b>The city:</b> the goods side of its car-free plan, without trucks in the station area</li>
+  </ul>
+  <h3>New tunnel or existing infrastructure</h3>
+  <table data-biz="table"></table>
+  <p class="fine">"Existing" is the same model with the new tunnel shell and fit-out set to zero: only the connections and the two hubs are built. Using existing rail paths at night is not priced; add it under "Tunnel per pallet" in the calculator. Outbound flows other than cardboard and PET are ideas, not in the numbers. The 2050 plan is the city's; how goods reach the area is our proposal.</p>
+</div>
 <div class="calc" id="calc" hidden role="dialog" aria-label="Tunnel calculator"></div>
 
 <div class="dock" role="toolbar" aria-label="Simulation">
@@ -101,7 +158,7 @@
     <button class="today" data-mode="today" aria-pressed="true" title="Today: trucks drive in (T)">Today</button>
     <button data-mode="tunnel" aria-pressed="false" title="With the tunnel (Y)">With tunnel</button>
   </div>
-  <div class="seg"><button id="xray" aria-pressed="false" title="X-ray (X)">X-ray</button><button id="calc-btn" aria-pressed="false" title="Calculator (C)">Calculator</button></div>
+  <div class="seg"><button id="xray" aria-pressed="false" title="X-ray (X)">X-ray</button><button id="calc-btn" aria-pressed="false" title="Calculator (M)">Calculator</button></div>
   <div class="stats">
     <div class="stat red"><b id="s-trucks">0</b><small>trucks in city</small></div>
     <div class="stat"><b id="s-pallets">0</b><small>pallets delivered</small></div>
@@ -113,7 +170,7 @@
   <div><i style="background:#ff4d3d"></i>Rush-hour delay (measured, Kanton Zürich)</div>
   <div><i style="background:#ff8a5b;height:7px;width:7px;border-radius:2px"></i>Trucks (illustrative)</div>
   <div><i style="background:#7fb6ff"></i>Freight tunnel · <i style="background:#36D399"></i>Last-mile routes</div>
-  <div style="margin-top:6px"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Q</kbd><kbd>E</kbd> turn <kbd>R</kbd><kbd>F</kbd> zoom <kbd>Space</kbd> play <kbd>X</kbd> x-ray <kbd>C</kbd> calculator</div>
+  <div style="margin-top:6px"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Q</kbd><kbd>E</kbd> turn <kbd>R</kbd><kbd>F</kbd> zoom <kbd>Space</kbd> play <kbd>X</kbd> x-ray <kbd>M</kbd> calculator <kbd>B</kbd> business</div>
   <p>Tunnel route and hub positions are approximate. Delay lines: Kanton Zürich travel times, Sept 2025.</p>
 </div>
 <div id="loading">Loading Zürich…</div>
