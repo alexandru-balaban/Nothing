@@ -19,6 +19,8 @@
   .tools{position:fixed;right:14px;top:14px;display:flex;flex-direction:column;gap:6px}
   .tools button{width:42px;height:42px;border-radius:10px;background:var(--panel);border:1px solid var(--rule);font-weight:700;font-size:15px}
   .tools button:hover{border-color:#da291c88}
+  .tools button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .tools button:disabled{opacity:.35;cursor:default}
   /* Cities: Skylines-style bottom toolbar */
   .dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:stretch;gap:10px;padding:8px;border-radius:16px;background:var(--panel);border:1px solid var(--rule);box-shadow:0 18px 50px #0009}
   .seg{display:flex;align-items:center;gap:4px;padding:4px;border-radius:11px;background:#ffffff08}
@@ -247,6 +249,8 @@
 <div id="stage" aria-label="3D map of Zürich"></div>
 <div class="bar"><b>nothing<i>.</i></b><span>Zürich · city viewer</span><button class="pitch-link" id="presentation-btn" title="Presentation (B)">▶ Presentation</button></div>
 <div class="tools" aria-label="Camera">
+  <button id="view-2d" aria-label="2D top-down view" aria-pressed="false" title="2D top-down view">2D</button>
+  <button id="view-3d" aria-label="3D perspective view" aria-pressed="true" title="3D perspective view">3D</button>
   <button data-act="zin" title="Zoom in (R)" aria-label="Zoom in">+</button>
   <button data-act="zout" title="Zoom out (F)" aria-label="Zoom out">−</button>
   <button data-act="left" title="Turn left (Q)" aria-label="Turn left">⟲</button>
