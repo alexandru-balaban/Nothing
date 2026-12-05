@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zürich · City viewer · nothing.</title>
+<link rel="icon" href="/mark.svg">
+<style>
+  @font-face{font-family:Inter;src:url('/fonts/interface.woff2') format('woff2');font-weight:100 900;font-display:swap}
+  :root{--accent:#36D399;--ink:#e8f3ee;--dim:#8fa59a;--panel:#0b1118e6;--rule:#ffffff1f}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b1118;color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+  #stage{position:fixed;inset:0}
+  #stage canvas{display:block;width:100%;height:100%;outline:none}
+  .bar{position:fixed;top:16px;left:16px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--rule);backdrop-filter:blur(8px)}
+  .bar b{font-weight:850;letter-spacing:-.04em;font-size:19px}.bar b i{font-style:normal;color:var(--accent)}
+  .bar span{font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .tools{position:fixed;right:16px;top:16px;display:flex;flex-direction:column;gap:6px}
+  .tools button,.xray{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0 12px;border-radius:10px;background:var(--panel);border:1px solid var(--rule);color:var(--ink);font:700 15px Inter,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
+  .tools button:hover,.xray:hover{border-color:#36d39988}
+  .xray{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);height:48px;padding:0 20px;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+  .xray[aria-pressed="true"]{background:var(--accent);color:#06231a;border-color:var(--accent)}
+  .keys{position:fixed;left:16px;bottom:16px;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--rule);font-size:12px;color:var(--dim);line-height:1.7}
+  .keys kbd{display:inline-block;min-width:20px;padding:0 5px;margin-right:3px;border-radius:5px;border:1px solid #ffffff33;color:var(--ink);font:600 11px Inter,sans-serif;text-align:center}
+  .label{position:fixed;left:0;top:0;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%);padding:6px 10px;border-radius:8px;background:#0b1118f0;border:1.5px solid var(--accent);font:700 12px/1.2 Inter,sans-serif;text-align:center}
+  .label small{display:block;font-size:9px;letter-spacing:.16em;color:var(--accent);font-weight:800}
+  .label.tunnel{border-color:#7fb6ff}.label.tunnel small{color:#7fb6ff}
+  #loading{position:fixed;inset:0;display:grid;place-items:center;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);background:#0b1118;transition:opacity .4s}
+  @media(max-width:700px){.keys{display:none}}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="3D map of Zürich"></div>
+<div class="bar"><b>nothing<i>.</i></b><span>Zürich · city viewer</span></div>
+<div class="tools" aria-label="Camera">
+  <button data-act="zin" title="Zoom in (R)" aria-label="Zoom in">+</button>
+  <button data-act="zout" title="Zoom out (F)" aria-label="Zoom out">−</button>
+  <button data-act="left" title="Turn left (Q)" aria-label="Turn left">⟲</button>
+  <button data-act="right" title="Turn right (E)" aria-label="Turn right">⟳</button>
+  <button data-act="home" title="Back to the hub (H)" aria-label="Back to the hub">⌂</button>
+</div>
+<button class="xray" type="button" aria-pressed="false" title="X-ray view (X)">X-ray · see the tunnel</button>
+<div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Q</kbd><kbd>E</kbd> turn · <kbd>R</kbd><kbd>F</kbd> / scroll zoom<br>left-drag move · right-drag rotate · <kbd>X</kbd> x-ray · <kbd>H</kbd> hub</div>
+<div id="loading">Loading Zürich…</div>
+<script type="module" src="/src/viewer/main.js"></script>
+</body>
+</html>
