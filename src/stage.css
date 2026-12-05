@@ -79,3 +79,19 @@ select:focus:not(:focus-visible){outline:none!important}
 .pl-payback.good strong{color:var(--accent)!important}.pl-payback.slow strong{color:#f0b429!important}.pl-payback.bad strong{color:#ff6b57!important}
 .pl-payback{cursor:help}
 .activity-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important}
+/* price gap bar (replaces the verdict sentence) */
+.decision-verdict.vgap{background:transparent!important;border:0!important;padding:4px 0 0!important;color:var(--text)!important}
+.vgap-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.vgap-head b{font-size:30px;font-weight:850;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.vgap.ok .vgap-head b{color:var(--accent)}.vgap.bad .vgap-head b{color:#ff6b57}
+.vgap-head span{font-size:13px;color:var(--dim)}
+.vgap-track{position:relative;height:14px;border-radius:7px;background:#1a2530;overflow:visible}
+.vgap-track i{position:absolute;top:0;bottom:0;display:block}
+.vgap-fill{left:0;border-radius:7px 0 0 7px;background:var(--accent)}
+.vgap.bad .vgap-fill{background:#7c8aa0}
+.vgap-diff{background:repeating-linear-gradient(135deg,#36d39955 0 6px,#36d39922 6px 12px);border-radius:0 7px 7px 0}
+.vgap.bad .vgap-diff{background:#ff6b57}
+.vgap-truck{width:3px;margin-left:-1.5px;top:-5px!important;bottom:-5px!important;background:#ff8a5b;border-radius:2px}
+.vgap-scale{position:relative;height:18px;margin-top:6px;font-size:11px;color:var(--dim)}
+.vgap-scale span{position:absolute;white-space:nowrap}
+.vgap-scale span+span{transform:translateX(-100%);color:#ff8a5b;font-weight:700}

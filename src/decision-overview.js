@@ -203,8 +203,15 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
     part('p-road').textContent=cents.format(r.directPerEup);
     if(part('returns-label'))part('returns-label').title=returnsOn?'(−'+currency(r.returnCredit)+' per pallet · '+count.format(Math.round(row.dailyEup*RETURN_FLOW.share))+' return pallets/day, ~'+count.format(Math.round(row.dailyEup*RETURN_FLOW.share/16))+' truck trips out of the city saved · hypothesis)':'(hypothesis, off)';
     const gap=r.directPerEup-r.totalPerEup,v=part('verdict');
-    v.className='decision-verdict '+(gap>=0?'ok':'bad');
-    v.textContent=gap>=0?'The tunnel chain is '+currency(gap)+' per pallet cheaper than the truck.':'The truck is '+currency(-gap)+' per pallet cheaper. The tunnel costs '+currency(r.tunnelPerEup)+' of that.';
+    v.className='decision-verdict vgap '+(gap>=0?'ok':'bad');
+    part('p-hub').style.color=gap>=0?'#36D399':'#ff6b57';
+    // One track scaled to the higher price: green = tunnel chain, marker = truck, shaded = the gap.
+    const top=Math.max(r.totalPerEup,r.directPerEup),pt=r.totalPerEup/top*100,pd=r.directPerEup/top*100,pct=Math.round(Math.abs(gap)/r.directPerEup*100);
+    v.innerHTML='<div class="vgap-head"><b>'+(gap>=0?'−':'+')+cents.format(Math.abs(gap))+'</b><span>CHF / pallet '+(gap>=0?'cheaper':'dearer')+' than the truck · '+pct+'%</span></div>'+
+      '<div class="vgap-track"><i class="vgap-fill" style="width:'+Math.min(pt,pd).toFixed(1)+'%"></i>'+
+      '<i class="vgap-diff" style="left:'+Math.min(pt,pd).toFixed(1)+'%;width:'+Math.abs(pd-pt).toFixed(1)+'%"></i>'+
+      '<i class="vgap-truck" style="left:'+pd.toFixed(1)+'%"></i></div>'+
+      '<div class="vgap-scale"><span>0</span><span style="left:'+pd.toFixed(1)+'%">Truck '+cents.format(r.directPerEup)+'</span></div>';
     const be=breakEvenDay(atVolume(row,perDay));
     part('be').textContent=be?'Break-even at '+count.format(be)+' pallets/day'+(lineDay?' ('+decimal.format(be/lineDay*100)+'% of line capacity)':'')+'. Above that, the tunnel may cost up to '+currency(r.directPerEup-(r.totalPerEup-r.tunnelPerEup))+' per pallet in total.':'At this site no tunnel volume beats the truck: the hub, handling and last mile alone cost more than direct delivery.';
     // curve
