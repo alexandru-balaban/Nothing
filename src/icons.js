@@ -1,3 +1,0 @@
-import {createIcons, MapPin, Layers2, ChevronDown, SlidersHorizontal, Package, Coins, RailSymbol, Timer, Waypoints, Box, Truck, TrainTrack, Plus, Minus, LocateFixed, Maximize2, Minimize2, Layers, Pause, Play, Warehouse, ChartNoAxesCombined, Database, X, NotebookText, ChevronRight, CarFront, TrainFront, Activity, Info, Store, Download} from 'lucide/dist/esm/lucide/src/lucide.js';
-const icons={MapPin,Layers2,ChevronDown,SlidersHorizontal,Package,Coins,RailSymbol,Timer,Waypoints,Box,Truck,TrainTrack,Plus,Minus,LocateFixed,Maximize2,Minimize2,Layers,Pause,Play,Warehouse,ChartNoAxesCombined,Database,X,NotebookText,ChevronRight, CarFront, TrainFront, Activity, Info, Store, Download};
-export function refreshIcons(){createIcons({icons});}
