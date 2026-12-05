@@ -73,3 +73,4 @@ select:focus:not(:focus-visible){outline:none!important}
 .twin-extent select{min-height:38px;border-radius:9px!important;font-weight:650;cursor:pointer}
 .twin-extent select:hover{border-color:#36d39966!important}
 .shell-retailer select,.decision-location select{background-image:none!important;padding-right:4px!important}
+.activity-panel{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) auto!important}

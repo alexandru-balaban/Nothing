@@ -195,7 +195,6 @@ export function createTwinReplay(container,{onSeek}={}) {
       c.globalAlpha=1;c.filter='none';
     }
     if(!city)placeNames(c,ll=>{const q=project(ll);return [q[0]*v.scale+v.x,q[1]*v.scale+v.y];},w,h);
-    for(const track of trackLines)drawLine(c,track.path,v,'#8fa59a22',.7);
     drawLine(c,cityBorder,v,'#8fa59a66',1,true);
     for(const road of corridors) {
       const ratio=road[context.period||'am']/road.off;
@@ -209,7 +208,7 @@ export function createTwinReplay(container,{onSeek}={}) {
     if(card.key==='tunnel'&&row?.path)drawLine(c,row.path.map(project),v,colors.shuttle,3,true);
     const origin=row?.origin;
     const stationNames={'Zürich Altstetten':'Altstetten','Zürich HB':'Zürich HB','Zürich Oerlikon':'Oerlikon'};
-    const stationLabels=city?(context.rail?.stations||[]).filter(s=>stationNames[s.name]).map(s=>({xy:s.xy,name:stationNames[s.name],color:'#8fa59a'})):[];
+    const stationLabels=[];
     const places=[...stationLabels,{xy:origin&&[origin.lon,origin.lat],name:'Consolidation hub',color:'#cfe0d7'},
 
       ...(trace&&storePoint?[{xy:storePoint,name:example.name,color:'#3c2526'}]:[])];
@@ -281,7 +280,6 @@ export function createTwinReplay(container,{onSeek}={}) {
       ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(card.base,0,0);ctx.scale(dpr,dpr);
       const v=card.v;
       for(const p of cars)dot(ctx,v,p,'#8fa59a55',1.5);
-      for(const t of trainPoints)train(ctx,v,t);
       const peak=counterResponse?.largest;
       if(peak&&Math.floor(minute/60)===peak.hour){
         const p=project([peak.lon,peak.lat]),x=p[0]*v.scale+v.x,y=p[1]*v.scale+v.y;

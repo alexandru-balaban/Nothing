@@ -149,6 +149,7 @@ function updateViewLabels(){
 function sceneMode(){return view==='rail'&&!selectedTrainId?'rail-overview':view;}
 function focusTrain(id){setView('rail',String(id));}
 function setView(mode,trainId=null){
+  if(mode==='rail')mode='city'; // passenger rail removed from the product
   selectedTrainId=mode==='rail'?trainId:null;
   if(mode==='rail')estimator?.setSide('trains');
   $('#map-legend').innerHTML=mode==='rail'?'<span class="rail-legend-chip">S / IC</span> Train service <span class="rail-legend-chip">3 trains</span> Nearby trains':streetLegend;
@@ -215,8 +216,6 @@ function updateAmbientUI(){
   const cityTrains=trains.filter(t=>t.inCity!==false);
   if(selectedTrainId&&!trains.some(t=>String(t.id)===selectedTrainId)){selectedTrainId=null;scene?.setMode(sceneMode());scene?.setRailFocus?.(null);updateViewLabels();}
   const time=replayCivil(minute);updateTrainList?.(trains,selectedTrainId,time,!!transport.rail);
-  $('#trains-now').textContent=transport.rail&&minute<1440?String(cityTrains.length):'–';
-  $('#rail-detail').textContent=minute>=1440?'Beyond the archived day':transport.rail?'Inside Zürich municipality · '+time:'Loading rail records';
   $('#activity-date').textContent=minute>=1440?'Outside 17 November observation day':road?new Date(road.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Zurich'})+' · Zürich time':'Archive loading';
   const caption=$('#focus-caption');
   let text='';
@@ -459,7 +458,7 @@ function init(){
     notify:toast
   });
   refreshIcons();resetPlayButton();drawFleet();drawNotes();
-  $('#all-trains').onclick=()=>setView('rail');
+  $('#all-trains').onclick=()=>setView('city');
   workspace.start();
   loadTwin().catch(e=>showError('Comparison maps could not load. '+e.message,()=>location.reload()));
   $$('[data-display]').forEach(b=>b.onclick=()=>{

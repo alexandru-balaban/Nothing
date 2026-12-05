@@ -4,7 +4,7 @@ const pages = {
   replay: ['Traffic replay', 'Compare the same deliveries with and without the tunnel.'],
 };
 const aliases = {simulator:'overview', 'infrastructure-planner':'designs', network:'replay', analytics:'replay'};
-const modes = ['city','traffic','rail','follow','tunnel'];
+const modes = ['city','traffic','follow','tunnel'];
 
 export function readWorkspace(url) {
   const hash = url.hash.slice(1);

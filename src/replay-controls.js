@@ -3,7 +3,6 @@ import './replay-controls.css';
 const mapViews = [
   ['city', 'City overview'],
   ['traffic', 'Road traffic'],
-  ['rail', 'Passenger rail'],
   ['follow', 'Delivery vehicle'],
   ['tunnel', 'Freight tunnel'],
 ];
@@ -11,7 +10,6 @@ const mapViews = [
 const inspectorPanels = [
   ['places', 'Store demand'],
   ['fleet', 'Delivery fleet'],
-  ['trains', 'Passenger trains'],
 ];
 
 function mountChoice(slot, labelText, choices, onChange) {
