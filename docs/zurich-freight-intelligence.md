@@ -77,7 +77,9 @@ For operational validation, request establishment/site identifiers, verified del
 
 The [registry pipeline](../tools/prepare-zurich-registry.py) selects municipality `GGDENR=261` and existing status `GSTAT=1004`, including residential and office uses. The [compressed registry](../public/data/zurich-buildings.json.gz) contains 54,169 records from the 2026-12-04 export, retrieved on 2026-12-05.
 
-It dissolves all twelve official `adm_stadtkreise_a` district polygons in EPSG:2056, checks municipal containment, and assigns districts. All retained records fall inside this boundary and have a district. District geometry has a retrieval date, not an invented feature reference date. Coordinates are explicitly transformed for map display.
+Both registry and activity preparation use shared validation of the twelve valid official `adm_stadtkreise_a` district polygons in EPSG:2056. Municipal and district checks include polygon boundaries (`covers`); ambiguous district assignments remain unknown. All retained registry records fall inside this boundary and have a district. District geometry has a retrieval date, not an invented feature reference date. Coordinates are explicitly transformed for map display.
+
+Registry asset version 2 stores shared field metadata once at `root.provenance`, not on each building. External consumers must read `root.provenance` instead of `record.provenance`. It retains the verified, derived, estimated, unknown, and address metadata, including field lists and qualification notes. Building values, `match`, `sharedFootprintRecords`, and nulls remain per record; source dates and hashes remain in `root.sources`. This normalization does not change provenance claims or turn missing values into observations.
 
 | Coverage measure | Count |
 |---|---:|
