@@ -7,6 +7,10 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {loadMapFile, makeTerrain, project} from '../scene-terrain.js';
 import {createCalculator} from './calculator.js';
 
@@ -31,7 +35,7 @@ stage.append(renderer.domElement);
 const scene = new T.Scene();
 scene.background = new T.Color('#0e1a24');
 scene.fog = new T.FogExp2('#0e1a24', .000022);
-const camera = new T.PerspectiveCamera(40, 1, 3, 100000);
+const camera = new T.PerspectiveCamera(40, 1, 3, 260000);
 const controls = new OrbitControls(camera, renderer.domElement);
 Object.assign(controls, {enableDamping: true, dampingFactor: .1, screenSpacePanning: false, maxPolarAngle: Math.PI * .47,
   minPolarAngle: .05, minDistance: 60, maxDistance: 40000, rotateSpeed: .55, zoomSpeed: .9});
@@ -155,7 +159,7 @@ terrain.group.add(trees);
 // ---------- made-up countryside around the real map, so zooming out never shows a void ----------
 // Everything outside the mapped area (hills, fields, forests, villages, roads) is invented scenery.
 const X0 = EX, X1 = EX + (ENX - 1) * ES, Z0 = EZ, Z1 = EZ + (ENZ - 1) * ES;
-const CX = (X0 + X1) / 2, CZ = (Z0 + Z1) / 2, OUT = 60000;
+const CX = (X0 + X1) / 2, CZ = (Z0 + Z1) / 2, OUT = 90000;
 const hash2 = (x, z) => {const v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return v - Math.floor(v);};
 function vnoise(x, z) {
   const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), w = zf * zf * (3 - 2 * zf);
@@ -256,6 +260,30 @@ for (let i = 0; villages.length < 70 && i < 2000; i++) {
   }
   const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rp, 3));
   scene.add(new T.LineSegments(rg, new T.LineBasicMaterial({color: '#4a6470'})));
+}
+
+// Sky: a dark gradient dome with a faint glow at the horizon.
+{
+  const sky = new T.Mesh(new T.SphereGeometry(95000, 32, 16), new T.ShaderMaterial({side: T.BackSide, depthWrite: false, fog: false,
+    uniforms: {top: {value: new T.Color('#05080d')}, horizon: {value: new T.Color('#1b3a44')}},
+    vertexShader: 'varying vec3 w; void main(){ w = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 horizon; varying vec3 w; void main(){ float t = pow(clamp(w.y * 3.2, 0., 1.), .55); gl_FragColor = vec4(mix(horizon, top, t), 1.); }'}));
+  sky.position.set(CX, 0, CZ); sky.renderOrder = -10; scene.add(sky);
+}
+// Street lights: warm dots every ~70 m along the main city streets.
+{
+  const pts = [], LIT = new Set(['primary', 'secondary', 'tertiary', 'trunk']);
+  for (const [k, path] of map.roads) {
+    if (!LIT.has(k)) continue;
+    let carry = rand() * 70;
+    for (let i = 1; i < path.length; i++) {
+      const [ax, az] = path[i - 1], [bx, bz] = path[i], len = Math.hypot(bx - ax, bz - az);
+      for (let d = carry; d < len; d += 70) {const x = ax + (bx - ax) * d / len, z = az + (bz - az) * d / len; if (inMap(x, z)) pts.push(x, terrain.height(x, z) + 7, z);}
+      carry = (carry - len) % 70; if (carry < 0) carry += 70;
+    }
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+  scene.add(new T.Points(g, new T.PointsMaterial({color: '#ffcf7a', size: 2.2, sizeAttenuation: false, transparent: true, opacity: .85, depthWrite: false})));
 }
 
 // Everyday traffic: small cars shuttling along city streets (not the freight model).
@@ -436,7 +464,12 @@ function moveByKeys(dt) {
 }
 
 // ---------- frame ----------
-function resize() {renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const m of lineMats) m.resolution.set(innerWidth, innerHeight);}
+// Soft glow on the bright things: windows, street lights, lines, beacons.
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new T.Vector2(innerWidth, innerHeight), .55, .45, .55);
+composer.addPass(bloom); composer.addPass(new OutputPass());
+function resize() {composer.setSize(innerWidth, innerHeight); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const m of lineMats) m.resolution.set(innerWidth, innerHeight);}
 addEventListener('resize', resize); resize();
 const m4 = new T.Matrix4(), q = new T.Quaternion(), ONE = new T.Vector3(1, 1, 1), Z = new T.Vector3(0, 0, 1), tmp = new T.Vector3(), tmp2 = new T.Vector3();
 const KMH = 40 * 1000 / 60;   // 40 km/h in metres per simulated minute
@@ -503,7 +536,7 @@ renderer.setAnimationLoop(now => {
   $('s-trucks').textContent = today ? onRoad : (tunnelT > 3 ? 2 : 0);
   $('s-pallets').textContent = Math.round(delivered);
   $('s-tunnel').textContent = today ? 0 : Math.round(delivered);
-  renderer.render(scene, camera); placeLabels();
+  composer.render(); placeLabels();
 });
 window.__viewer = {camera, controls, setMode, setPlaying, trucks, lastMile, entry, nodes: nodeXZ.length, reach: fromEntry.dist.filter(Number.isFinite).length};
 $('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 500);
