@@ -173,24 +173,49 @@ function fillerHeight(x, z) {
   const hills = edgeMean - 40 + fbm(x, z) * 520 * (.4 + .6 * Math.min(1, d / 20000));
   return edge * (1 - t2) + hills * t2 - 1.5;
 }
+// Painted in the real map's own colours (ground, fields, woods, roads) so the edge doesn't show.
+const forests = [];   // [x, z, r] patches, shared by the texture and the trees
+for (let i = 0; forests.length < 2600 && i < 20000; i++) {
+  const x = CX + (rand() * 2 - 1) * OUT, z = CZ + (rand() * 2 - 1) * OUT;
+  if (edgeDist(x, z) < 300 || vnoise(x / 2600 + 11, z / 2600 - 4) < .52) continue;
+  const n = 3 + Math.floor(rand() * 6), r0 = 150 + rand() * 450;
+  for (let k = 0; k < n; k++) forests.push([x + (rand() - .5) * r0 * 2.2, z + (rand() - .5) * r0 * 2.2, r0 * (.5 + rand() * .7)]);
+}
+const TEX = 4096, toPx = (x, z) => [(x - CX + OUT) / (2 * OUT) * TEX, (z - CZ + OUT) / (2 * OUT) * TEX];
+const canvas = document.createElement('canvas'); canvas.width = canvas.height = TEX;
+const ctx2 = canvas.getContext('2d');
+ctx2.fillStyle = '#192c37'; ctx2.fillRect(0, 0, TEX, TEX);
+{ // field parcels in strips of similar direction, like the Swiss plateau
+  const fieldCols = ['#22363a', '#1f3337', '#213538', '#24383a', '#1c3036'];
+  for (let i = 0; i < 70000; i++) {
+    const x = CX + (rand() * 2 - 1) * OUT, z = CZ + (rand() * 2 - 1) * OUT;
+    if (edgeDist(x, z) < 50) continue;
+    const [px, pz] = toPx(x, z), ang = vnoise(x / 6000, z / 6000) * 3.1, w = 8 + rand() * 16, h = 5 + rand() * 9;
+    ctx2.save(); ctx2.translate(px, pz); ctx2.rotate(ang); ctx2.fillStyle = fieldCols[Math.floor(rand() * fieldCols.length)];
+    ctx2.fillRect(-w / 2, -h / 2, w, h); ctx2.restore();
+  }
+  ctx2.fillStyle = '#162d32';
+  for (const [x, z, r] of forests) {const [px, pz] = toPx(x, z); ctx2.beginPath(); ctx2.arc(px, pz, r / (2 * OUT) * TEX, 0, 6.29); ctx2.fill();}
+  // the real map rectangle stays plain ground underneath
+  const [ax, az] = toPx(X0, Z0), [bx, bz] = toPx(X1, Z1); ctx2.fillStyle = '#192c37'; ctx2.fillRect(ax, az, bx - ax, bz - az);
+}
+const landTex = new T.CanvasTexture(canvas); landTex.colorSpace = T.SRGBColorSpace; landTex.anisotropy = 8;
 {
   const N = 360, g = new T.PlaneGeometry(OUT * 2, OUT * 2, N, N); g.rotateX(-Math.PI / 2); g.translate(CX, 0, CZ);
-  const pos = g.attributes.position, col = new Float32Array(pos.count * 3), c = new T.Color();
-  const field = ['#2b4a40', '#31533f', '#3a5a44', '#2d473d', '#3d5f48'].map(x => new T.Color(x)), forest = new T.Color('#1d3d33');
+  const pos = g.attributes.position, col = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i), y = fillerHeight(x, z); pos.setY(i, y);
-    const f = vnoise(x / 1800 + 11, z / 1800 - 4);
-    c.copy(f > .62 ? forest : field[Math.floor(hash2(Math.floor(x / 700), Math.floor(z / 700)) * field.length)]);
-    c.multiplyScalar(.85 + .3 * fbm(x * 3, z * 3)); col.set([c.r, c.g, c.b], i * 3);
+    const slope = Math.min(.33, Math.max(-.23, (fillerHeight(x - 60, z - 30) - y) / 80));   // same hill shading as the real terrain
+    const k = 1 + slope + Math.min(.12, Math.max(0, y / 2500)); col.set([k, k, k], i * 3);
   }
-  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals();
-  const land = new T.Mesh(g, new T.MeshBasicMaterial({vertexColors: true})); land.renderOrder = -1; scene.add(land);
+  g.setAttribute('color', new T.BufferAttribute(col, 3));
+  const land = new T.Mesh(g, new T.MeshBasicMaterial({map: landTex, vertexColors: true})); land.renderOrder = -1; scene.add(land);
 }
 // Villages and forests on the invented land.
 const villages = [];
 for (let i = 0; villages.length < 70 && i < 2000; i++) {
   const x = CX + (rand() * 2 - 1) * OUT * .8, z = CZ + (rand() * 2 - 1) * OUT * .8;
-  if (edgeDist(x, z) < 1200 || vnoise(x / 1800 + 11, z / 1800 - 4) > .6) continue;
+  if (edgeDist(x, z) < 1200 || vnoise(x / 2600 + 11, z / 2600 - 4) > .5) continue;
   villages.push({x, z, r: 250 + rand() * (villages.length < 8 ? 1400 : 600)});
 }
 {
@@ -210,9 +235,9 @@ for (let i = 0; villages.length < 70 && i < 2000; i++) {
   });
   scene.add(houses);
   const woods = [];
-  for (let i = 0; woods.length < 40000 && i < 400000; i++) {
-    const x = CX + (rand() * 2 - 1) * OUT * .7, z = CZ + (rand() * 2 - 1) * OUT * .7;
-    if (edgeDist(x, z) > 200 && vnoise(x / 1800 + 11, z / 1800 - 4) > .64) woods.push([x, z]);
+  for (const [x, z, r] of forests) {
+    const n = Math.min(40, Math.round(r * r / 9000));
+    for (let k = 0; k < n && woods.length < 70000; k++) {const a2 = rand() * 6.28, rr = Math.sqrt(rand()) * r; const wx = x + Math.cos(a2) * rr, wz = z + Math.sin(a2) * rr; if (edgeDist(wx, wz) > 100) woods.push([wx, wz]);}
   }
   const wood = new T.InstancedMesh(treeGeo, new T.MeshBasicMaterial(), woods.length);
   const shades = ['#2a6b48', '#2f7d4f', '#24603f', '#3a8a53'].map(c => new T.Color(c));

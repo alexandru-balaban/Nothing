@@ -75,39 +75,54 @@
   .calc-infra{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px;padding:3px;border-radius:10px;background:#ffffff0a;border:1px solid var(--rule)}
   .calc .calc-infra button{border:0;background:transparent;padding:7px 6px}
   .calc .calc-infra button[aria-pressed=true]{background:var(--blue);color:#06101c}
-  .biz{position:fixed;left:14px;top:14px;bottom:110px;width:min(540px,calc(100vw - 460px));overflow:auto;padding:18px 20px;border-radius:14px;background:#0b1118f7;border:1px solid var(--rule);box-shadow:0 20px 60px #0008;z-index:31;user-select:text}
-  .biz[hidden]{display:none}
-  .biz small{font-size:10px;letter-spacing:.14em;color:var(--accent);font-weight:700}
-  .biz h2{font-size:26px;line-height:1.1;margin:4px 0 10px}
-  .biz h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:18px 0 8px}
-  .biz p{font-size:14px;line-height:1.5;margin:0 0 8px;color:#cfe0d8}
-  .biz .flows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .biz .flow{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:#ffffff06}
-  .biz .flow b{display:block;font-size:13px;margin-bottom:6px}
-  .biz .flow.in b{color:var(--accent)} .biz .flow.out b{color:var(--blue)}
-  .biz ul{margin:0;padding-left:16px;font-size:13px;line-height:1.55;color:#cfe0d8}
-  .biz table{width:100%;border-collapse:collapse;font-size:13px}
-  .biz th{text-align:left;color:var(--dim);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--rule)}
-  .biz td{padding:7px 4px;border-bottom:1px solid #ffffff10}
-  .biz .good{color:var(--accent)} .biz .bad{color:var(--red)}
-  .biz .x{position:absolute;right:14px;top:14px;font:inherit;color:var(--ink);background:#ffffff10;border:1px solid var(--rule);border-radius:8px;padding:4px 10px;cursor:pointer}
-  .biz .fine{font-size:11px;color:var(--dim);margin-top:12px}
-  .biz .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:5px;background:#ffffff14;color:var(--dim);margin-left:4px;vertical-align:1px}
   /* Full-screen calculator; the business model takes the right half when open. */
   .calc{inset:0;right:0;top:0;width:auto;max-height:none;border-radius:0;border:0;padding:44px max(40px,calc(50vw - 540px)) 40px;background:#070c12f0;backdrop-filter:blur(8px)}
-  .calc.with-biz{padding-left:40px;padding-right:calc(50vw + 32px)}
   .calc-head b{font-size:30px} .calc-head small{font-size:12px}
   .calc-vol{margin-top:22px} .calc-vol b{font-size:46px} .calc-vol span{font-size:16px}
   .calc-bar{height:18px;border-radius:9px} .calc-gap-row{font-size:15px}
   .calc-grid{grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
-  .calc.with-biz .calc-grid{grid-template-columns:repeat(2,1fr)}
   .calc-grid div{padding:14px 16px} .calc-grid b{font-size:28px} .calc-grid span{font-size:13px}
   .calc-fields{grid-template-columns:1fr 1fr;column-gap:24px}
-  .calc.with-biz .calc-fields{grid-template-columns:1fr}
   .calc-infra{max-width:420px} .calc .calc-infra button{font-size:14px}
   .calc button{font-size:14px;padding:7px 12px}
-  .biz{left:auto;right:0;top:0;bottom:0;width:50vw;border-radius:0;border:0;border-left:1px solid var(--rule);padding:44px 40px;z-index:32}
-  .biz h2{font-size:34px} .biz p{font-size:16px} .biz ul,.biz table{font-size:15px}
+  .biz{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(18px,4vh,44px);padding:40px;
+    background:radial-gradient(1200px 700px at 50% 45%,#11261f 0%,#070c12 70%);user-select:text}
+  .biz[hidden]{display:none}
+  .biz .x{position:absolute;right:24px;top:22px;font:inherit;font-size:20px;color:var(--ink);background:#ffffff10;border:1px solid var(--rule);border-radius:10px;width:42px;height:42px;cursor:pointer}
+  .biz header{text-align:center}
+  .biz header small{font-size:12px;letter-spacing:.24em;color:var(--accent);font-weight:700}
+  .biz h2{font-size:clamp(34px,5.4vw,72px);line-height:1.02;margin:10px 0 0;letter-spacing:-.02em}
+  .biz h2 em{font-style:normal;color:var(--accent)}
+  .biz .loop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(16px,3vw,48px);width:min(1100px,100%)}
+  .biz .side{display:flex;flex-direction:column;gap:10px}
+  .biz .side.in{align-items:flex-end} .biz .side.out{align-items:flex-start}
+  .biz .dir{font-size:13px;letter-spacing:.2em;font-weight:800;margin-bottom:4px}
+  .biz .in .dir{color:var(--accent)} .biz .out .dir{color:var(--blue)}
+  .biz .side i{font-style:normal;font-size:clamp(16px,1.6vw,22px);font-weight:600;padding:9px 18px;border-radius:999px;border:1px solid}
+  .biz .in i{border-color:#36d39955;background:#36d39914} .biz .out i{border-color:#7fb6ff55;background:#7fb6ff14}
+  .biz .core{display:flex;align-items:center;gap:14px}
+  .biz .arrow{width:clamp(40px,6vw,90px);height:3px;position:relative;border-radius:2px}
+  .biz .arrow.in{background:linear-gradient(90deg,transparent,var(--accent))}
+  .biz .arrow.out{background:linear-gradient(90deg,var(--blue),transparent)}
+  .biz .arrow.in:after,.biz .arrow.out:after{content:"";position:absolute;top:-6px;border:7px solid transparent}
+  .biz .arrow.in:after{right:-6px;border-left-color:var(--accent)}
+  .biz .arrow.out:after{left:-6px;border-right-color:var(--blue)}
+  .biz .hubs{width:clamp(150px,15vw,210px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    background:radial-gradient(circle,#36d39933,#36d39908 70%);border:2px solid var(--accent);box-shadow:0 0 60px #36d39944}
+  .biz .hubs b{font-size:clamp(22px,2.4vw,32px)} .biz .hubs span{font-size:14px;color:var(--dim)}
+  .biz .pays{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+  .biz .pays span{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-right:6px}
+  .biz .pays i{font-style:normal;font-size:16px;padding:7px 14px;border-radius:10px;background:#ffffff0d;border:1px solid var(--rule)}
+  .biz .vs{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(820px,100%)}
+  .biz .card{border-radius:18px;padding:20px 24px;border:1px solid var(--rule);background:#ffffff07;text-align:center}
+  .biz .card.best{border-color:var(--accent);background:#36d39912;box-shadow:0 0 50px #36d39922}
+  .biz .card small{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .biz .card b{display:block;font-size:clamp(40px,5vw,64px);line-height:1.05;margin-top:6px}
+  .biz .card>span{font-size:14px;color:var(--dim)}
+  .biz .card p{margin:10px 0 0;font-size:15px;color:var(--dim)} .biz .card p em{font-style:normal;color:var(--ink);font-weight:600}
+  .biz .good{color:var(--accent)!important} .biz .bad{color:var(--red)!important}
+  .biz .fine{font-size:12px;color:#7d9088;margin:0;text-align:center}
+  @media(max-height:760px){.biz .pays{display:none}}
   .calc-note{font-size:11px;color:var(--dim);margin:10px 0 0}
 .label.hub.left{transform-origin:right bottom}
 </style>
@@ -124,25 +139,19 @@
 </div>
 <div class="toast" id="toast"></div>
 <div class="biz" id="biz" hidden role="dialog" aria-label="Business model">
-  <button class="x biz-close" aria-label="Close business model">×</button>
-  <small>BUSINESS MODEL</small>
-  <h2>Zürich plans a car-free station area.<br>We deliver its goods.</h2>
-  <p>The City of Zürich's «Stadtraum Hauptbahnhof 2050» plan takes cars out of the station area. The shops, hotels, restaurants and offices there still need goods every day, and the plan doesn't say how they get in. We fill that gap.</p>
-  <p>Goods come in underground to two hubs, <b>Hauptbahnhof</b> and <b>Europaallee</b>. Small electric vans and cargo bikes do the last few hundred metres. On the way back, the containers carry the city's outbound flows instead of going out empty.</p>
-  <h3>Two directions, one container</h3>
-  <div class="flows">
-    <div class="flow in"><b>↓ Into the city</b><ul><li>Groceries and retail pallets</li><li>Hotel supplies: clean linen, minibar, amenities</li><li>Restaurant food and drinks</li><li>Office supplies and parcels</li></ul></div>
-    <div class="flow out"><b>↑ Out of the city</b><ul><li>Cardboard and PET for recycling <span class="tag">in the model</span></li><li>Hotel laundry: dirty linen to the laundry <span class="tag">idea</span></li><li>Empty crates, kegs and pallets <span class="tag">idea</span></li><li>Parcel returns and sorted waste <span class="tag">idea</span></li></ul></div>
+  <button class="x biz-close" aria-label="Close business model" title="Close (B)">×</button>
+  <header><small>BUSINESS MODEL</small><h2>Car-free Zürich 2050.<br><em>We deliver it.</em></h2></header>
+  <div class="loop">
+    <div class="side in"><span class="dir">IN</span><i>Groceries</i><i>Hotel supplies</i><i>Restaurants</i><i>Parcels</i></div>
+    <div class="core"><div class="arrow in"></div><div class="hubs"><b>2 hubs</b><span>Hauptbahnhof</span><span>Europaallee</span></div><div class="arrow out"></div></div>
+    <div class="side out"><span class="dir">OUT</span><i>Recycling</i><i>Laundry</i><i>Crates &amp; kegs</i><i>Returns</i></div>
   </div>
-  <h3>Who pays</h3>
-  <ul>
-    <li><b>Retailers, hotels, restaurants:</b> a fee per pallet below what the truck costs them today</li>
-    <li><b>Recyclers and laundries:</b> a fee for the outbound trip they would otherwise drive</li>
-    <li><b>The city:</b> the goods side of its car-free plan, without trucks in the station area</li>
-  </ul>
-  <h3>New tunnel or existing infrastructure</h3>
-  <table data-biz="table"></table>
-  <p class="fine">"Existing" is the same model with the new tunnel shell and fit-out set to zero: only the connections and the two hubs are built. Using existing rail paths at night is not priced; add it under "Tunnel per pallet" in the calculator. Outbound flows other than cardboard and PET are ideas, not in the numbers. The 2050 plan is the city's; how goods reach the area is our proposal.</p>
+  <div class="pays"><span>Paid by</span><i>Shops &amp; hotels</i><i>Recyclers &amp; laundries</i><i>The city</i></div>
+  <div class="vs">
+    <div class="card" data-card="new"><small>New tunnel</small><b data-f="payback"></b><span>payback</span><p><em data-f="total"></em> per pallet · truck <em data-f="direct"></em></p></div>
+    <div class="card best" data-card="existing"><small>Existing infrastructure</small><b data-f="payback"></b><span>payback</span><p><em data-f="total"></em> per pallet · truck <em data-f="direct"></em></p></div>
+  </div>
+  <p class="fine" data-biz="fine"></p>
 </div>
 <div class="calc" id="calc" hidden role="dialog" aria-label="Tunnel calculator"></div>
 

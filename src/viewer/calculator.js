@@ -107,16 +107,17 @@ export function createCalculator(root, biz) {
     root.querySelectorAll('[data-infra]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.infra === k)));};
   root.querySelectorAll('[data-infra]').forEach(b => b.onclick = () => setInfra(b.dataset.infra));
   const bizBtn = root.querySelector('.calc-biz');
-  const openBiz = on => {biz.hidden = !on; root.classList.toggle('with-biz', on); bizBtn.setAttribute('aria-pressed', String(on)); if (on) renderBiz();};
+  const openBiz = on => {biz.hidden = !on; bizBtn.setAttribute('aria-pressed', String(on)); if (on) renderBiz();};
   bizBtn.onclick = () => openBiz(biz.hidden);
   function renderBiz() {
-    const a = compute(SCENARIOS.new, perDay), b = compute(SCENARIOS.existing, perDay);
-    const pb = r => !Number.isFinite(r.payback) ? 'never' : r.payback >= 100 ? '100+ yrs' : r.payback.toFixed(1) + ' yrs';
-    const cell = (r, k) => k === 'total' ? `<b class="${r.total <= SCENARIOS.new.direct ? 'good' : 'bad'}">${chf(r.total)}</b>` :
-      k === 'yearly' ? `<b class="${r.yearly >= 0 ? 'good' : 'bad'}">${money(r.yearly)}</b>` : k === 'payback' ? `<b>${pb(r)}</b>` : `<b>${r.breakEven ? int(r.breakEven) : 'none'}</b>`;
-    biz.querySelector('[data-biz=table]').innerHTML = `<tr><th>At ${int(perDay)} pallets/day</th><th>New tunnel</th><th>Existing</th></tr>` +
-      [['total', 'Cost per pallet (truck ' + chf(SCENARIOS.new.direct) + ')'], ['yearly', 'Yearly result vs trucks'], ['payback', 'Payback'], ['be', 'Break-even pallets/day']]
-        .map(([k, n]) => `<tr><td>${n}</td><td>${cell(a, k)}</td><td>${cell(b, k)}</td></tr>`).join('');
+    for (const k of ['new', 'existing']) {
+      const r = compute(SCENARIOS[k], perDay), card = biz.querySelector(`[data-card="${k}"]`), f = n => card.querySelector(`[data-f="${n}"]`);
+      f('payback').textContent = !Number.isFinite(r.payback) ? 'never' : r.payback >= 100 ? '100+ yrs' : r.payback.toFixed(1) + ' yrs';
+      f('payback').className = r.payback <= 30 ? 'good' : 'bad';
+      f('total').textContent = chf(r.total); f('total').className = r.total <= SCENARIOS[k].direct ? 'good' : 'bad';
+      f('direct').textContent = chf(SCENARIOS[k].direct);
+    }
+    biz.querySelector('[data-biz=fine]').textContent = `At ${int(perDay)} pallets/day. Existing: no new tunnel shell, rail access not priced. Out-flows besides recycling are ideas.`;
   }
   biz.querySelector('.biz-close').onclick = () => openBiz(false);
   // Typing in the calculator must not move the camera or trigger other shortcuts.
