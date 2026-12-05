@@ -1,5 +1,6 @@
 import './style.css';
 import './workspace.css';
+import './stage.css';
 import {createWorkspace} from './workspace.js';
 import {createDecisionOverview} from './decision-overview.js';
 import {mountReplayControls,mountReplayInspector} from './replay-controls.js';
@@ -40,7 +41,7 @@ let appliedPlan=null,plannerOverlay=null,referenceResult=null,plannerSeq=0;const
 let sceneLoading=false,viewFallback=false,toastTimeout,lastClock=0,lastFrame=0;
 const speeds=[60,120,240,15];
 let transport={traffic:null,rail:null}, ambientUIStamp='';
-const layers={routes:false,stores:false,hubs:true,buildings:true,traffic:true,rail:true,congestion:true,demand:true,poi:true};
+const layers={routes:true,stores:false,hubs:true,buildings:true,traffic:true,rail:false,congestion:true,demand:true,poi:true};
 const fmt=v=>Number.isFinite(v)?v.toFixed(2):'–';
 const whole=v=>Number.isFinite(v)?Math.round(v).toLocaleString('en-CH'):'–';
 const percentage=v=>Number.isFinite(v)?Number(v.toFixed(1)).toString():'–';

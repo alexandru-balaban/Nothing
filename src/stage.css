@@ -1,0 +1,49 @@
+/* Stage theme: matches the pitch deck (dark stage, CST green, heavy type). Loaded last. */
+:root{--accent:#36D399;--stage:#0b1118;--card:#0f1720;--rule:#1f2b36;--text:#e8f3ee;--dim:#8fa59a}
+html,body,:root{background:#080d12!important;color:var(--text)}
+.topbar{background:#080d12cc!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)!important;position:sticky;top:0;z-index:20}
+.topbar .brand{color:#fff!important;font-weight:850;letter-spacing:-.05em}
+.topbar .nav-item{color:#8fa59a!important;text-transform:uppercase;font-size:12px!important;font-weight:750!important;letter-spacing:.14em}
+.topbar .nav-item.active,.topbar .nav-item:hover{color:#fff!important}
+.topbar .nav-item.active:after{background:var(--accent)!important;height:2px!important}
+.page-intro h1{text-transform:uppercase;font-weight:850!important;letter-spacing:-.045em!important;color:#fff!important;font-size:clamp(34px,4vw,62px)!important;line-height:.95!important}
+.page-intro p{color:var(--dim)!important}
+#decision-overview .decision-label,.decision-label,.twin-eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px!important;font-weight:750!important;color:var(--dim)!important}
+#decision-overview h2,.pl-card h2,.analysis-card h2,.map-card h2,.twin-heading h2,.activity-panel h2{font-weight:820;letter-spacing:-.035em;color:#fff}
+.decision-cost h2:not(.loss){color:var(--accent)!important}
+.decision-cost h2.loss{color:#ff6b57!important}
+.decision-volume-value strong{color:var(--accent)!important}
+.decision-slider{accent-color:var(--accent)}
+.decision-slider::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) var(--p,50%),#1f2b36 var(--p,50%))!important}
+.decision-slider::-webkit-slider-thumb{background:#0b1118!important;border-color:var(--accent)!important}
+.decision-capacity{color:var(--dim)!important}
+.decision-curve .hub{stroke:var(--accent)!important}
+.decision-curve circle{fill:var(--accent)!important}
+.decision-returns input{accent-color:#7fb6ff}
+/* cards: deck glass */
+.decision-cost,.decision-design,.decision-volume,.decision-impact,.decision-message,.pl-card,.analysis-card,.map-card,.fleet-card,.activity-panel,.playback,.twin-world,.metric{background:linear-gradient(180deg,#111b25,#0d151d)!important;border:1px solid var(--rule)!important;box-shadow:0 1px 0 #ffffff08 inset}
+/* buttons */
+.button.primary,.primary,.decision-action,.pl-btn.primary{background:var(--accent)!important;color:#06231a!important;border-color:var(--accent)!important;font-weight:750}
+.button.secondary,.page-intro .button,.shell-retailer,.decision-location-slot .decision-location{background:#0f1720!important;border-color:var(--rule)!important;color:var(--text)!important}
+.shell-retailer select,.decision-location select,select{color:var(--text)!important;background-color:#0f1720!important}
+input,textarea{color:var(--text)}
+.watch-pitch{background:var(--accent)!important;color:#06231a!important;box-shadow:0 8px 30px #36d39940!important}
+.replay-switch button[aria-pressed="true"]{background:var(--accent)!important;color:#06231a!important}
+a.decision-link,.decision-link{color:var(--accent)!important}
+footer{color:#5d6f67!important}
+/* overlays on the dark 3D map stay dark */
+.map-viewport .live-pill,.map-viewport .map-legend,.map-viewport .focus-caption,.map-viewport .map-tools button,.map-viewport .layer-control,.map-viewport .map-popover,.map-viewport [class*="caption"],.map-viewport [class*="status"]{background:#0b1118e0!important;color:#dfeae4!important;border-color:#ffffff22!important}
+.map-viewport .live-pill b{background:var(--accent)!important}
+.map-viewport #view-representation{color:#cfe0d7!important;text-shadow:0 1px 3px #000}
+.pl-btn.pl-primary,.pl-primary{background:var(--accent)!important;color:#06231a!important;border-color:var(--accent)!important}
+.transport-btn{background:var(--accent)!important;color:#06231a!important}
+.hub-tag{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 12px 8px;border-radius:9px;background:#0b1118f2!important;border:1.5px solid #36D399;box-shadow:0 0 0 4px #36d39926,0 8px 22px #0008;font:600 12px/1.2 Inter,Arial,sans-serif;color:#e8f3ee;z-index:3}
+.hub-tag b{font-size:10px;font-weight:800;letter-spacing:.16em;color:#36D399}
+.hub-tag span{font-size:14px;font-weight:750;letter-spacing:-.01em;color:#fff}
+.hub-tag em{font-style:normal;font-size:11px;color:#a9c6b8;font-variant-numeric:tabular-nums}
+.page-intro h1{font-size:clamp(32px,3.6vw,52px)!important}
+.decision-location-slot .decision-location label,.decision-location-slot .decision-link{white-space:nowrap}
+dialog{background:#0f1720!important;color:var(--text)!important;border:1px solid var(--rule)!important;border-radius:16px!important;box-shadow:0 30px 80px #000c!important}
+dialog::backdrop{background:#04070acc!important;backdrop-filter:blur(4px)}
+dialog h2{color:#fff!important}
+dialog .button.secondary{background:#0b1118!important}

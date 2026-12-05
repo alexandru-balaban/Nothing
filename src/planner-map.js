@@ -30,7 +30,7 @@ export function createPlannerMap(host, onClick, onSite){
   function label(x,y,text,fill,offset=8){
     ctx.font='600 11px Inter, sans-serif';
     const width=ctx.measureText(text).width+10,l=clamp(x-width/2,4,Math.max(4,w-4-width)),t=clamp(y+offset,3,h-19);
-    ctx.fillStyle='rgba(253,255,252,.94)';ctx.fillRect(l,t,width,17);
+    ctx.fillStyle='rgba(11,17,24,.92)';ctx.fillRect(l,t,width,17);
     ctx.fillStyle=fill;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,l+5,t+8.5);
   }
   function pin(p,origin=false,selected=false){
@@ -38,29 +38,29 @@ export function createPlannerMap(host, onClick, onSite){
     if(x < -10 || y < -10 || x>w+10 || y>h+10) return;
     const r=selected?8:p.color?6.5:4.6;
     if(p.inspected){ctx.strokeStyle=p.color||'#a24d2c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);ctx.stroke();}
-    ctx.fillStyle=origin?'#24392b':p.color||(selected?'#a24d2c':'#415b64');
-    ctx.strokeStyle='#fff';ctx.lineWidth=selected?3:2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
-    if(selected||origin||p.inspected) label(x,y,origin?'Consolidation origin':p.name,'#243b32',origin?8:-26);
+    ctx.fillStyle=origin?'#e8f3ee':p.color||(selected?'#36D399':'#7c8aa0');
+    ctx.strokeStyle='#0b1118';ctx.lineWidth=selected?3:2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+    if(selected||origin||p.inspected) label(x,y,origin?'Consolidation origin':p.name,'#e8f3ee',origin?8:-26);
   }
   function paint(){
     if(!ctx||!w||!h)return;
-    ctx.clearRect(0,0,w,h);ctx.fillStyle='#e9ece4';ctx.fillRect(0,0,w,h);
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1118';ctx.fillRect(0,0,w,h);
     if(base&&image){
       const x=(base.x-center[0])*scale+w/2,y=(base.y-center[1])*scale+h/2;
-      ctx.globalAlpha=.60;ctx.drawImage(image,x,y,base.width*scale,base.height*scale);ctx.globalAlpha=1;
+      ctx.filter='invert(1) hue-rotate(180deg) saturate(.4) brightness(.62) contrast(.92)';ctx.globalAlpha=.85;ctx.drawImage(image,x,y,base.width*scale,base.height*scale);ctx.globalAlpha=1;ctx.filter='none';
     }
     if(regions?.features){
       for(const f of regions.features){
         if(f.properties.kind!=='Planungskorridor'&&f.properties.kind!=='Planungsperimeter (PP) Hub')continue;
         const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[];
-        ctx.fillStyle='rgba(86,150,117,.30)';ctx.strokeStyle='rgba(62,126,94,.61)';ctx.lineWidth=1;
+        ctx.fillStyle='rgba(54,211,153,.10)';ctx.strokeStyle='rgba(54,211,153,.45)';ctx.lineWidth=1;
         for(const rings of polys){line(rings[0],true);ctx.fill();ctx.stroke();}
       }
     }
     if(model){
       for(const p of [...model.paths].sort((a,b)=>Number(a.selected)-Number(b.selected))){
         if(!p.path?.length)continue;
-        line(p.path);ctx.lineWidth=p.selected?3.5:1.5;ctx.strokeStyle=p.selected?'#a64d28':'#6a6b83';ctx.lineJoin='round';ctx.setLineDash(p.selected?[]:[5,4]);ctx.stroke();
+        line(p.path);ctx.lineWidth=p.selected?3.5:1.5;ctx.strokeStyle=p.selected?'#36D399':'#7c8aa0';ctx.lineJoin='round';ctx.setLineDash(p.selected?[]:[5,4]);ctx.stroke();
       }
       ctx.setLineDash([]);
       for(const p of model.waypoints||[]){
@@ -71,9 +71,9 @@ export function createPlannerMap(host, onClick, onSite){
     const metresPerPixel=40075016.69*Math.cos(unproject(center)[1]*Math.PI/180)/earthPixels/scale;
     const target=70*metresPerPixel,km=[.1,.25,.5,1,2,5,10,20,50,100].filter(d=>d*1000<=target).at(-1)||.1;
     const length=km*1000/metresPerPixel;
-    ctx.fillStyle='#ffffffd9';ctx.fillRect(8,h-27,length+15,21);
-    ctx.strokeStyle='#3e5348';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(14,h-13);ctx.lineTo(14,h-9);ctx.lineTo(14+length,h-9);ctx.lineTo(14+length,h-13);ctx.stroke();
-    ctx.fillStyle='#334a3c';ctx.font='10px Inter,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(km+' km',14,h-13);
+    ctx.fillStyle='rgba(11,17,24,.85)';ctx.fillRect(8,h-27,length+15,21);
+    ctx.strokeStyle='#a9c6b8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(14,h-13);ctx.lineTo(14,h-9);ctx.lineTo(14+length,h-9);ctx.lineTo(14+length,h-13);ctx.stroke();
+    ctx.fillStyle='#cfe0d7';ctx.font='10px Inter,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(km+' km',14,h-13);
   }
   function resize(){
     const r=host.getBoundingClientRect();w=Math.round(r.width);h=Math.round(r.height);

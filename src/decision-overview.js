@@ -31,14 +31,14 @@ function breakEvenDay(r){
   return room>0?tunnelFixed(r)/room/days(r):null;
 }
 const tone=r=>r.feasible===false?'off':r.totalPerEup<=r.directPerEup?'ok':r.totalPerEup<=r.directPerEup*1.25?'near':'bad';
-const toneColor={ok:'#2f7a57',near:'#c98a1b',bad:'#c2412d',off:'#8b958e'};
+const toneColor={ok:'#36D399',near:'#f0b429',bad:'#ff6b57',off:'#7c8aa0'};
 
 export function createDecisionOverview(container,{onDesigns,onSelection,onTraffic,onPlace}) {
   container.innerHTML=`
     <div class="decision-location" data-part="location" hidden>
       <label for="decision-location">Hub location</label>
       <select id="decision-location"></select>
-      <button type="button" class="decision-link" data-part="edit">Edit this location</button>
+      <button type="button" class="decision-link" data-part="edit">Edit</button>
     </div>
     <p class="decision-exclusion" data-part="exclusion" role="status" hidden></p>
     <div class="decision-top" data-part="content" hidden>

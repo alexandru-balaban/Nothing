@@ -157,7 +157,8 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
 
   function frameCity(){
     const width=element.clientWidth||600,hh=element.clientHeight||480;
-    const look=point(8.532,47.3781,6);
+    // Centre between the city and our hub so the hub is always in the first view.
+    const hub=planner.hubPoint?.(),look=point(8.532,47.3781,6);if(hub){look.lerp(hub,.45);}
     const distance=Math.max(7400,9000/(width/hh));
     const offset=vec(.13,.70,.71).normalize().multiplyScalar(distance);
     controls.target.copy(look);camera.position.copy(look).add(offset);controls.update();
@@ -210,7 +211,7 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
     current=result;
     for(const ch of [...routeGroup.children]){ch.geometry.dispose();routeGroup.remove(ch);}
     resources.clear();
-    const all=result.routes||[];fleetInstances.configure(all);
+    const all=result.routes||[];fleetInstances.configure(all);openingStock=computeOpeningStock(all);lastStockMinute=null;
     for(const r of all){
       let track=(r.timeline||[]).map(e=>({minute:e.minute,point:point(e.lon,e.lat)}));
       if(!track.length)track=(r.path||[]).map((p,j)=>({minute:r.startMinute+j/Math.max(1,r.path.length-1)*(r.endMinute-r.startMinute),point:point(...p)}));
@@ -229,9 +230,16 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
       item.el.style.borderColor=chosen?'#b9ec88':'#70867b';item.el.style.color=chosen?'#d9f6bd':'#c9d5ca';
       item.el.style.fontWeight=chosen?'700':'500';item.el.textContent=item.hub.name;
     }
+    const sel=result.selected,ref=sel&&(data.hubs.find(h=>h.id===sel.id)||sel);if(ref&&Number.isFinite(ref.lon))planner.setFallbackHub({lon:ref.lon,lat:ref.lat,name:ref.name||sel.name});
     status.first=true;lastRoad=null;
   }
 
+  let lastStockMinute=null,openingStock=0;
+  // Pallets already waiting at the start of the day, so the stack never goes negative.
+  function computeOpeningStock(routes){
+    const ev=[];for(const r of routes){if(r.type==='shuttle')ev.push([r.endMinute,r.pallets||0]);else ev.push([r.startMinute,-(r.pallets||0)]);}
+    ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let run=0,low=0;for(const [,d] of ev){run+=d;low=Math.min(low,run);}return -low;
+  }
   function activeMinute(){return freightMinute(current,t);}
   function drawFleet(){
     if(!current)return;
@@ -243,6 +251,13 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
     for(const rec of resources.values()){if(rec.line)rec.line.visible=false;if(rec.calls)rec.calls.visible=false;}
     if(followRoad)followRoad.visible=false;
     if(mode==='rail-overview'||mode==='rail'||mode==='tunnel')return;
+    // Pallets at the hub: delivered by tunnel waves, taken away by each departing vehicle.
+    let stock=openingStock,departed=false;
+    for(const r of current.routes||[]){
+      if(r.type==='shuttle'){if(minute>=r.endMinute)stock+=r.pallets||0;}
+      else if(minute>=r.startMinute){stock-=r.pallets||0;if(lastStockMinute!=null&&r.startMinute>lastStockMinute&&r.startMinute<=minute)departed=true;}
+    }
+    lastStockMinute=minute;planner.setStock(stock,departed);
     const tracked=mode==='follow'?active.find(r=>r.type===focus):null;
     if(mode==='follow'&&!tracked && (status.first||status.followId)){
       status.followId=null;status.first=false;terrain.cutaway(0,0,-1);frameCity();
@@ -326,7 +341,7 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
     for(const item of labels){
       proj.copy(item.pos).project(camera);
       const sx=(proj.x+1)*w/2,sy=(1-proj.y)*h/2;
-      let show=proj.z<1&&proj.z>0&&sx>32&&sx<w-32&&sy>26&&sy<h-25&&(item.kind!=='hub'||layers.hubs);
+      let show=proj.z<1&&proj.z>0&&sx>32&&sx<w-32&&sy>26&&sy<h-25&&(item.kind!=='hub'||(layers.hubs&&!planner.hasHub()));
       if(show){
         const half=item.kind==='hub'?55:35, vmin=sy-13,vmax=sy+8;
         if(placed.some(([l,r,top,bottom])=>l<sx+half&&r>sx-half&&top<vmax&&bottom>vmin))show=false;
@@ -389,7 +404,9 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
       }
       controls.update();
       const ck=camera.position.toArray().concat(controls.target.toArray()).map(x=>Math.round(x*100)).join(',');
-      if(changed||redrawTransport||lastCamera!==ck||ms-elapsed>500){
+      const pulsing=mode==='city'&&planner.hasHub();if(pulsing)planner.animate(ms);
+      markers.visible=layers.hubs&&mode==='city'&&!planner.hasHub();
+      if(changed||redrawTransport||lastCamera!==ck||pulsing||ms-elapsed>500){
         if(mode==='city'||mode==='rail-overview'){
           if(ck!==cachedCamera||backdropDirty){
             renderer.setRenderTarget(baseTarget);renderer.render(basemap,camera);renderer.setRenderTarget(null);
