@@ -335,8 +335,7 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
     const {direct,tunnel}=impact;
     const rows=[
       ['Km driven, all roads',direct.motorKm,tunnel.motorKm,'km',count],
-      ['Km driven inside Zürich',direct.cityMotorKm,tunnel.cityMotorKm,'km',count],
-      ['Hours stuck in traffic',direct.congestionMinutes/60,tunnel.congestionMinutes/60,'h',decimal],
+      ['Heavy truck tours',direct.truckTours,tunnel.truckTours,'tours',count],
     ];
     part('tbars').innerHTML=rows.map(([label,before,after,unit,fmt])=>{
       const max=Math.max(before,after,1e-9),pct=after/(before||1e-9)*100-100;
