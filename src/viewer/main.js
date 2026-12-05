@@ -414,7 +414,28 @@ $('play').onclick = () => setPlaying(!playing);
 document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));});
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('xray').onclick = () => setXray(!xray);
-const calc = createCalculator($('calc'), $('biz'));
+// Pitch camera: each business slide flies the live city to its own view; the scene sits right of the text.
+let fly = null, saved = null;
+function flyTo(target, offset, ms = 1600) {
+  fly = {t0: performance.now(), ms, fromT: controls.target.clone(), fromP: camera.position.clone(), toT: target.clone(), toP: target.clone().add(offset)};
+}
+const PITCH_VIEWS = [
+  () => flyTo(hubPts[0].clone().lerp(hubPts[1], .5), new T.Vector3(-1500, 1500, 2100)),
+  () => flyTo(point(8.512, 47.386), new T.Vector3(-1900, 2300, 3300)),
+];
+const calc = createCalculator($('calc'), $('biz'), {
+  onBiz: on => {
+    document.body.classList.toggle('pitching', on);
+    if (on) {saved = {mode, xray, t: controls.target.clone(), p: camera.position.clone()};
+      camera.setViewOffset(innerWidth, innerHeight, -innerWidth * .27, 0, innerWidth, innerHeight);}
+    else if (saved) {camera.clearViewOffset(); setXray(saved.xray); if (mode !== saved.mode) setMode(saved.mode); flyTo(saved.t, saved.p.clone().sub(saved.t), 900); saved = null;}
+  },
+  onSlide: i => {
+    if (i === 0) {if (mode !== 'today') setMode('today'); setXray(false);}
+    else {if (mode !== 'tunnel') setMode('tunnel'); setXray(true);}
+    PITCH_VIEWS[i]();
+  },
+});
 $('calc-btn').onclick = () => calc.toggle();
 
 // ---------- camera keys and buttons ----------
@@ -470,7 +491,7 @@ const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new T.Vector2(innerWidth, innerHeight), .55, .45, .55);
 composer.addPass(bloom); composer.addPass(new OutputPass());
-function resize() {composer.setSize(innerWidth, innerHeight); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const m of lineMats) m.resolution.set(innerWidth, innerHeight);}
+function resize() {if (calc?.bizOpen) camera.setViewOffset(innerWidth, innerHeight, -innerWidth * .27, 0, innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const m of lineMats) m.resolution.set(innerWidth, innerHeight);}
 addEventListener('resize', resize); resize();
 const m4 = new T.Matrix4(), q = new T.Quaternion(), ONE = new T.Vector3(1, 1, 1), Z = new T.Vector3(0, 0, 1), tmp = new T.Vector3(), tmp2 = new T.Vector3();
 const KMH = 40 * 1000 / 60;   // 40 km/h in metres per simulated minute
@@ -478,6 +499,8 @@ const clockText = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + 
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (fly) {const k = Math.min(1, (now - fly.t0) / fly.ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    controls.target.lerpVectors(fly.fromT, fly.toT, e); camera.position.lerpVectors(fly.fromP, fly.toP, e); if (k >= 1) fly = null;}
   moveByKeys(dt); controls.update();
   if (playing) {minute = Math.min(12 * 60, minute + dt * 6 * speed); if (mode === 'tunnel') tunnelT += dt * speed;}
   $('clock').textContent = clockText(minute);

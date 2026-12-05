@@ -103,7 +103,7 @@ function computeTotal(v, s) {
     - s.outDay / s.inDay * v.returnSaving - stored * v.storagePrice * v.days / n;
 }
 
-export function createCalculator(root, biz) {
+export function createCalculator(root, biz, {onSlide = () => {}, onBiz = () => {}} = {}) {
   const values = {...DEFAULTS}, state = {...DEFAULT_STATE};
   let editing = false;
   root.innerHTML = `
@@ -162,34 +162,44 @@ export function createCalculator(root, biz) {
   const bizBtn = root.querySelector('.calc-biz'), slides = [...biz.querySelectorAll('.slide')];
   let slide = 0;
   const showSlide = i => {slide = Math.max(0, Math.min(slides.length - 1, i));
-    slides.forEach((el, k) => el.hidden = k !== slide);
-    biz.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === slide));};
+    slides.forEach((el, k) => {el.hidden = k !== slide; el.classList.remove('in');});
+    requestAnimationFrame(() => requestAnimationFrame(() => slides[slide].classList.add('in')));   // replay the deck's fade-in
+    biz.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === slide));
+    biz.querySelector('[data-biz=num]').textContent = String(slide + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    biz.querySelector('[data-biz=bar]').style.width = (slide + 1) / slides.length * 100 + '%';
+    if (!biz.hidden) onSlide(slide);};
+  const scalePitch = () => biz.querySelector('.pitch').style.setProperty('--ps', Math.min(innerWidth / 1600, innerHeight / 900));
+  addEventListener('resize', scalePitch);
   biz.querySelectorAll('.dots i').forEach((d, k) => d.onclick = () => showSlide(k));
   biz.querySelector('.nav-prev').onclick = () => showSlide(slide - 1);
   biz.querySelector('.nav-next').onclick = () => showSlide(slide + 1);
-  const openBiz = on => {biz.hidden = !on; bizBtn.setAttribute('aria-pressed', String(on)); if (on) {showSlide(0); renderBiz();}};
+  const openBiz = on => {
+    if (on === !biz.hidden) return;
+    biz.hidden = !on; bizBtn.setAttribute('aria-pressed', String(on));
+    root.style.visibility = on ? 'hidden' : '';   // the pitch sits over the live city, not over the calculator
+    onBiz(on);
+    if (on) {scalePitch(); renderBiz(); showSlide(0);}
+  };
   bizBtn.onclick = () => openBiz(biz.hidden);
   const f = (scope, n) => scope.querySelector(`[data-f="${n}"]`);
   function renderBiz() {
-    const now = compute(values, state), pay = biz.querySelector('[data-card="pay"]'), year = biz.querySelector('[data-card="year"]');
-    f(pay, 'payback').textContent = yrs(now.payback, true); f(pay, 'payback').className = now.payback <= 30 ? 'good' : 'bad';
-    f(pay, 'disc').textContent = yrs(now.discounted, true);
-    f(pay, 'total').textContent = chf(now.total); f(pay, 'total').className = now.total <= values.direct ? 'good' : 'bad';
-    f(pay, 'direct').textContent = chf(values.direct);
-    f(year, 'yearly').textContent = (now.yearly >= 0 ? '+' : '') + money(now.yearly); f(year, 'yearly').className = now.yearly >= 0 ? 'good' : 'bad';
-    f(year, 'hours').textContent = state.hours + ' h';
-    const beh = breakEvenHours(values); f(year, 'be').textContent = beh ? beh.toFixed(1) + ' h' : 'never';
-    biz.querySelector('[data-biz=fine]').textContent = `Tunnel running ${state.hours} h/day at ${int(values.ratePerHour)} pallets/h each way = ${int(state.inDay)} in + ${int(state.outDay)} out. Out-flows besides recycling are ideas.`;
+    const now = compute(values, state), s1 = slides[0];
+    f(s1, 'payback').textContent = yrs(now.payback, true); f(s1, 'payback').className = now.payback <= 30 ? 'good' : 'bad';
+    f(s1, 'disc').textContent = yrs(now.discounted, true);
+    f(s1, 'yearly').textContent = (now.yearly >= 0 ? '+' : '') + money(now.yearly); f(s1, 'yearly').className = now.yearly >= 0 ? 'good' : 'bad';
+    f(s1, 'total').textContent = chf(now.total); f(s1, 'direct').textContent = chf(values.direct);
+    const beh = breakEvenHours(values);
+    biz.querySelector('[data-biz=fine]').textContent = `Tunnel running ${state.hours} h a day at ${int(values.ratePerHour)} pallets an hour each way: ${int(state.inDay)} in + ${int(state.outDay)} out. Break-even at ${beh ? beh.toFixed(1) + ' h' : 'never'}. Out-flows besides recycling are ideas.`;
     // slide 2: the stopped tunnel as a warehouse (always the new-tunnel line)
     const v = values, r = compute(v, state), L = line(v, state.hours), s2 = slides[1];
     f(s2, 'run').textContent = (state.hours % 1 ? state.hours.toFixed(1) : state.hours) + ' h';
     f(s2, 'need').textContent = int(state.inDay);
     f(s2, 'stop').textContent = (24 - state.hours) % 1 ? (24 - state.hours).toFixed(1) + ' h' : 24 - state.hours + ' h';
     f(s2, 'slots').textContent = int(L.slots * 2);
-    f(s2, 'geom').textContent = `${v.tunnelKm} km × 2 directions ÷ one carrier every ${Math.round(L.spacing)} m`;
+    f(s2, 'geom').textContent = `${v.tunnelKm} km × 2 ÷ a carrier every ${Math.round(L.spacing)} m`;
     f(s2, 'tin').textContent = int(Math.min(L.slots, state.inDay));
     f(s2, 'tout').textContent = int(Math.min(L.slots, state.outDay));
-    f(s2, 'free').textContent = int(Math.max(0, L.slots * 2 - r.stored));
+    const free = Math.max(0, L.slots * 2 - r.stored); f(s2, 'free').textContent = free ? ` ${int(free)} places still free to rent out.` : '';
     f(s2, 'rev').textContent = r.storageYear ? money(r.storageYear) : 'CHF 0';
     f(s2, 'price').textContent = chf(v.storagePrice);
     f(s2, 'per').textContent = chf(r.storage);

@@ -81,75 +81,58 @@
   .calc-grid div{padding:14px 16px} .calc-grid b{font-size:28px} .calc-grid span{font-size:13px}
   .calc-fields{grid-template-columns:1fr 1fr;column-gap:24px}
   .calc button{font-size:14px;padding:7px 12px}
-  .biz{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(18px,4vh,44px);padding:40px;
-    background:radial-gradient(1200px 700px at 50% 45%,#11261f 0%,#070c12 70%);user-select:text}
-  .biz[hidden]{display:none}
-  .biz .x{position:absolute;right:24px;top:22px;font:inherit;font-size:20px;color:var(--ink);background:#ffffff10;border:1px solid var(--rule);border-radius:10px;width:42px;height:42px;cursor:pointer}
-  .biz header{text-align:center}
-  .biz header small{font-size:12px;letter-spacing:.24em;color:var(--accent);font-weight:700}
-  .biz h2{font-size:clamp(34px,5.4vw,72px);line-height:1.02;margin:10px 0 0;letter-spacing:-.02em}
-  .biz h2 em{font-style:normal;color:var(--accent)}
-  .biz .loop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(16px,3vw,48px);width:min(1100px,100%)}
-  .biz .side{display:flex;flex-direction:column;gap:10px}
-  .biz .side.in{align-items:flex-end} .biz .side.out{align-items:flex-start}
-  .biz .dir{font-size:13px;letter-spacing:.2em;font-weight:800;margin-bottom:4px}
-  .biz .in .dir{color:var(--accent)} .biz .out .dir{color:var(--blue)}
-  .biz .side i{font-style:normal;font-size:clamp(16px,1.6vw,22px);font-weight:600;padding:9px 18px;border-radius:999px;border:1px solid}
-  .biz .in i{border-color:#36d39955;background:#36d39914} .biz .out i{border-color:#7fb6ff55;background:#7fb6ff14}
-  .biz .core{display:flex;align-items:center;gap:14px}
-  .biz .arrow{width:clamp(40px,6vw,90px);height:3px;position:relative;border-radius:2px}
-  .biz .arrow.in{background:linear-gradient(90deg,transparent,var(--accent))}
-  .biz .arrow.out{background:linear-gradient(90deg,var(--blue),transparent)}
-  .biz .arrow.in:after,.biz .arrow.out:after{content:"";position:absolute;top:-6px;border:7px solid transparent}
-  .biz .arrow.in:after{right:-6px;border-left-color:var(--accent)}
-  .biz .arrow.out:after{left:-6px;border-right-color:var(--blue)}
-  .biz .hubs{width:clamp(150px,15vw,210px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    background:radial-gradient(circle,#36d39933,#36d39908 70%);border:2px solid var(--accent);box-shadow:0 0 60px #36d39944}
-  .biz .hubs b{font-size:clamp(22px,2.4vw,32px)} .biz .hubs span{font-size:14px;color:var(--dim)}
-  .biz .pays{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
-  .biz .pays span{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-right:6px}
-  .biz .pays i{font-style:normal;font-size:16px;padding:7px 14px;border-radius:10px;background:#ffffff0d;border:1px solid var(--rule)}
-  .biz .vs{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(820px,100%)}
-  .biz .card{border-radius:18px;padding:20px 24px;border:1px solid var(--rule);background:#ffffff07;text-align:center}
-  .biz .card.best{border-color:var(--accent);background:#36d39912;box-shadow:0 0 50px #36d39922}
-  .biz .card small{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
-  .biz .card b{display:block;font-size:clamp(40px,5vw,64px);line-height:1.05;margin-top:6px}
-  .biz .card>span{font-size:14px;color:var(--dim)} .biz .card>span em{font-style:normal;color:var(--ink);font-weight:600}
-  .biz .card p{margin:10px 0 0;font-size:15px;color:var(--dim)} .biz .card p em{font-style:normal;color:var(--ink);font-weight:600}
-  .biz .good{color:var(--accent)!important} .biz .bad{color:var(--red)!important}
-  .biz .fine{font-size:12px;color:#7d9088;margin:0;text-align:center}
-  @media(max-height:760px){.biz .pays{display:none}}
-  .biz .slide{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,4vh,40px);width:100%}
-  .biz .slide[hidden]{display:none}
-  .biz .slide-nav{position:absolute;bottom:22px;right:28px;display:flex;align-items:center;gap:12px}
-  .biz .slide-nav button{font:inherit;font-size:18px;color:var(--ink);background:#ffffff10;border:1px solid var(--rule);border-radius:10px;width:40px;height:36px;cursor:pointer}
-  .biz .dots{display:flex;gap:6px} .biz .dots i{width:8px;height:8px;border-radius:50%;background:#ffffff30;cursor:pointer} .biz .dots i.on{background:var(--accent)}
-  .biz .fine{position:absolute;bottom:30px;left:0;right:0;padding:0 160px}
-  .biz .day{width:min(900px,100%)}
-  .biz .clock24{height:14px;border-radius:7px;background:repeating-linear-gradient(90deg,#7fb6ff2e 0 10px,#7fb6ff18 10px 20px);overflow:hidden}
-  .biz .clock24 i{display:block;height:100%;background:var(--accent);border-radius:7px}
-  .biz .day-row{display:flex;justify-content:space-between;margin-top:12px}
-  .biz .day-row b{font-size:clamp(32px,4vw,54px);display:block;line-height:1}
-  .biz .day-row div:first-child b{color:var(--accent)} .biz .day-row .r{text-align:right} .biz .day-row .r b{color:var(--blue)}
-  .biz .day-row span{font-size:14px;color:var(--dim)} .biz .day-row em{font-style:normal;color:var(--ink)}
-  .biz .tube{width:min(900px,100%);padding:14px;border-radius:40px;border:2px solid #7fb6ff55;background:#0d1a24;display:grid;gap:10px;box-shadow:inset 0 0 40px #0008}
-  .biz .lane{position:relative;height:38px;border-radius:20px;background:#ffffff08;overflow:hidden}
-  .biz .lane i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--c) 0 12px,transparent 12px 16px);opacity:.85}
-  .biz .lane.in{--c:#36D399} .biz .lane.out{--c:#7fb6ff}
-  .biz .lane.out i{left:auto;right:0}
-  .biz .lane span{position:absolute;inset:0;display:flex;align-items:center;padding:0 18px;font-size:15px;font-weight:600;z-index:1;text-shadow:0 1px 6px #000}
-  .biz .lane.out span{justify-content:flex-end}
-  .biz .lane em{font-style:normal;margin:0 4px}
-  .biz .store-stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(900px,100%)}
-  .biz .store-stats>div{border-radius:18px;padding:20px 24px;border:1px solid var(--rule);background:#ffffff07;text-align:center}
-  .biz .store-stats>div.best{border-color:var(--accent);background:#36d39912}
-  .biz .store-stats b{display:block;font-size:clamp(38px,4.6vw,60px);line-height:1.05}
-  .biz .store-stats .best b{color:var(--accent)}
-  .biz .store-stats span{display:block;font-size:15px;color:var(--ink);margin-top:4px}
-  .biz .store-stats small{display:block;font-size:13px;color:var(--dim);margin-top:8px} .biz .store-stats em{font-style:normal;color:var(--ink)}
   .calc-sliders{display:grid;gap:4px;margin-top:6px}
   .calc-vol.small{margin:4px 0} .calc-vol.small b{font-size:26px}
   .calc-cap{font-size:13px;color:var(--dim);margin:2px 0 0}
+  /* Business model: two slides in the pitch deck's style, over the live 3D city */
+  .biz{position:fixed;inset:0;z-index:32;user-select:text;pointer-events:none}
+  .biz[hidden]{display:none}
+  body.pitching .bar,body.pitching .legend,body.pitching .dock,body.pitching .tools,body.pitching .toast,body.pitching .label.tunnel{display:none!important}
+  .biz .x,.biz .slide-nav{pointer-events:auto}
+  .biz .pitch{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--ps,1));transform-origin:center}
+  .biz .slide{position:absolute;inset:0}
+  .biz .slide[hidden]{display:block;visibility:hidden}
+  .biz .scrim{position:absolute;inset:-400px 0 -400px -600px;background:linear-gradient(90deg,rgba(7,11,16,.97) 0%,rgba(7,11,16,.93) 62%,rgba(7,11,16,.6) 72%,rgba(7,11,16,0) 84%);opacity:0;transition:opacity .5s}
+  .biz .slide.in .scrim{opacity:1}
+  .biz .text{position:absolute;left:112px;top:110px;width:760px;pointer-events:auto}
+  .biz .cap{opacity:0;transform:translateY(14px);transition:opacity .5s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*60ms + 160ms)}
+  .biz .slide.in .cap{opacity:1;transform:none}
+  .biz .eyebrow{font-size:17px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9fb0bd;margin:0 0 22px}
+  .biz .eyebrow span{color:var(--accent)}
+  .biz h2{text-transform:uppercase;font-weight:900;letter-spacing:-.035em;line-height:.94;font-size:84px;margin:0}
+  .biz h2 em{font-style:normal;color:var(--accent)}
+  .biz .flowrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+  .biz .flowrow+.flowrow{margin-top:12px}
+  .biz .flowrow small{width:52px;font-size:14px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+  .biz .flowrow small.in{color:var(--accent)} .biz .flowrow small.out{color:var(--blue)}
+  .biz .flowrow span{font-size:18px;color:#e4ece8;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:99px;padding:9px 16px}
+  .biz .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px;width:700px}
+  .biz .tiles>div{background:rgba(16,24,32,.62);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px 22px;backdrop-filter:blur(12px)}
+  .biz .tiles small{display:block;font-size:14px;color:#9fb0bd;letter-spacing:.02em}
+  .biz .tiles b{display:block;font-size:50px;font-weight:850;letter-spacing:-.04em;margin-top:4px;line-height:1.05;font-variant-numeric:tabular-nums}
+  .biz .tiles span{display:block;font-size:15px;color:#c9d6d0;margin-top:6px} .biz em{font-style:normal;color:#fff;font-weight:650}
+  .biz .good{color:var(--accent)!important} .biz .bad{color:var(--red)!important}
+  .biz .foot{font-size:14px;color:#8496a3;margin-top:20px;max-width:700px}
+  .biz .glass{margin-top:28px;width:700px;background:rgba(16,24,32,.62);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:22px 24px;backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .biz .clock24{height:12px;border-radius:6px;background:repeating-linear-gradient(90deg,#7fb6ff40 0 10px,#7fb6ff1a 10px 18px);overflow:hidden}
+  .biz .clock24 i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .4s}
+  .biz .day-row{display:flex;justify-content:space-between;margin-top:12px}
+  .biz .day-row b{display:block;font-size:44px;font-weight:850;letter-spacing:-.03em;line-height:1}
+  .biz .day-row div:first-child b{color:var(--accent)} .biz .day-row .r{text-align:right} .biz .day-row .r b{color:var(--blue)}
+  .biz .day-row span{font-size:14px;color:#9fb0bd}
+  .biz .lanes{display:grid;gap:8px;margin-top:18px;padding:10px;border-radius:30px;border:1.5px solid #7fb6ff55;background:#0a141c}
+  .biz .lane{position:relative;height:30px;border-radius:16px;background:#ffffff08;overflow:hidden}
+  .biz .lane i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--c) 0 10px,transparent 10px 14px);opacity:.85;transition:width .4s}
+  .biz .lane.in{--c:#36D399} .biz .lane.out{--c:#7fb6ff} .biz .lane.out i{left:auto;right:0}
+  .biz .lane span{position:absolute;inset:0;display:block;line-height:30px;padding:0 14px;font-size:14px;font-weight:600;text-shadow:0 1px 6px #000,0 0 3px #000}
+  .biz .lane.out span{text-align:right}
+  .biz .pfoot{position:absolute;left:112px;bottom:42px;display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.14em;color:#6f8291;font-weight:600}
+  .biz .pfoot .badge{border:1px solid rgba(54,211,153,.5);color:var(--accent);border-radius:6px;padding:4px 8px;letter-spacing:.1em}
+  .biz .progress{position:absolute;left:0;right:0;bottom:0;height:3px} .biz .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+  .biz .x{position:absolute;right:24px;top:22px;font:inherit;font-size:20px;color:var(--ink);background:#0b1118cc;border:1px solid var(--rule);border-radius:10px;width:42px;height:42px;cursor:pointer}
+  .biz .slide-nav{position:absolute;bottom:22px;right:28px;display:flex;align-items:center;gap:12px}
+  .biz .slide-nav button{font:inherit;font-size:18px;color:var(--ink);background:#0b1118cc;border:1px solid var(--rule);border-radius:10px;width:40px;height:36px;cursor:pointer}
+  .biz .dots{display:flex;gap:6px} .biz .dots i{width:8px;height:8px;border-radius:50%;background:#ffffff40;cursor:pointer} .biz .dots i.on{background:var(--accent)}
   .calc-note{font-size:11px;color:var(--dim);margin:10px 0 0}
 .label.hub.left{transform-origin:right bottom}
 </style>
@@ -166,37 +149,42 @@
 </div>
 <div class="toast" id="toast"></div>
 <div class="biz" id="biz" hidden role="dialog" aria-label="Business model">
+  <div class="pitch">
+    <section class="slide">
+      <div class="scrim"></div>
+      <div class="text">
+        <p class="eyebrow cap" style="--i:0"><span>Business model</span> · Stadtraum HB 2050</p>
+        <h2 class="cap" style="--i:1">Car-free Zürich.<br><em>We deliver it.</em></h2>
+        <div class="flowrow cap" style="--i:2"><small class="in">In</small><span>Groceries</span><span>Hotel supplies</span><span>Restaurants</span><span>Parcels</span></div>
+        <div class="flowrow cap" style="--i:3"><small class="out">Out</small><span>Recycling</span><span>Laundry</span><span>Crates &amp; kegs</span><span>Returns</span></div>
+        <div class="tiles cap" style="--i:4">
+          <div><small>Payback</small><b data-f="payback"></b><span>discounted <em data-f="disc"></em></span></div>
+          <div><small>Every year vs trucks</small><b data-f="yearly"></b><span><em data-f="total"></em> per pallet · truck <em data-f="direct"></em></span></div>
+        </div>
+        <p class="foot cap" style="--i:5" data-biz="fine"></p>
+      </div>
+    </section>
+    <section class="slide" hidden>
+      <div class="scrim"></div>
+      <div class="text">
+        <p class="eyebrow cap" style="--i:0"><span>When the tunnel stops</span> · overnight</p>
+        <h2 class="cap" style="--i:1">It becomes<br><em>a warehouse.</em></h2>
+        <div class="glass day cap" style="--i:2">
+          <div class="clock24"><i></i></div>
+          <div class="day-row"><div><b data-f="run"></b><span>running · <em data-f="need"></em> each way</span></div><div class="r"><b data-f="stop"></b><span>standing still, full</span></div></div>
+          <div class="lanes"><div class="lane in"><i></i><span>→ <em data-f="tin"></em> for tomorrow morning</span></div><div class="lane out"><i></i><span>← <em data-f="tout"></em> recycling waiting</span></div></div>
+        </div>
+        <div class="tiles cap" style="--i:3">
+          <div><small>Pallets it holds</small><b data-f="slots"></b><span data-f="geom"></span></div>
+          <div><small>Storage as a service</small><b data-f="rev"></b><span><em data-f="price"></em> per pallet per night · <em data-f="per"></em> off every pallet</span></div>
+        </div>
+        <p class="foot cap" style="--i:4">Storage priced like Swiss logistics space (JLL 2025 median rent, 2 m² per pallet place).<span data-f="free"></span></p>
+      </div>
+    </section>
+    <div class="pfoot"><span class="badge">NOTHING.</span><span>START HACK ZÜRICH 2026 · CARGO SOUS TERRAIN</span><span class="pnum" data-biz="num"></span></div>
+    <div class="progress"><i data-biz="bar"></i></div>
+  </div>
   <button class="x biz-close" aria-label="Close business model" title="Close (B)">×</button>
-  <section class="slide">
-  <header><small>BUSINESS MODEL</small><h2>Car-free Zürich 2050.<br><em>We deliver it.</em></h2></header>
-  <div class="loop">
-    <div class="side in"><span class="dir">IN</span><i>Groceries</i><i>Hotel supplies</i><i>Restaurants</i><i>Parcels</i></div>
-    <div class="core"><div class="arrow in"></div><div class="hubs"><b>2 hubs</b><span>Hauptbahnhof</span><span>Europaallee</span></div><div class="arrow out"></div></div>
-    <div class="side out"><span class="dir">OUT</span><i>Recycling</i><i>Laundry</i><i>Crates &amp; kegs</i><i>Returns</i></div>
-  </div>
-  <div class="pays"><span>Paid by</span><i>Shops &amp; hotels</i><i>Recyclers &amp; laundries</i><i>The city</i></div>
-  <div class="vs">
-    <div class="card" data-card="pay"><small>Payback</small><b data-f="payback"></b><span>discounted <em data-f="disc"></em></span><p><em data-f="total"></em> per pallet · truck <em data-f="direct"></em></p></div>
-    <div class="card best" data-card="year"><small>Every year vs trucks</small><b data-f="yearly"></b><span>at <em data-f="hours"></em> a day</span><p>break-even at <em data-f="be"></em> a day</p></div>
-  </div>
-  <p class="fine" data-biz="fine"></p>
-  </section>
-  <section class="slide" hidden>
-    <header><small>WHEN THE TUNNEL STOPS</small><h2>It becomes<br><em>a warehouse.</em></h2></header>
-    <div class="day">
-      <div class="clock24"><i></i></div>
-      <div class="day-row"><div><b data-f="run"></b><span>running · <em data-f="need"></em> pallets each way</span></div><div class="r"><b data-f="stop"></b><span>standing still, full</span></div></div>
-    </div>
-    <div class="tube">
-      <div class="lane in"><span>→ city · <em data-f="tin"></em> pallets for tomorrow morning</span><i></i></div>
-      <div class="lane out"><span>← out · <em data-f="tout"></em> pallets of recycling waiting</span><i></i></div>
-    </div>
-    <div class="store-stats">
-      <div><b data-f="slots"></b><span>pallets the stopped tunnel holds</span><small data-f="geom"></small></div>
-      <div class="best"><b data-f="rev"></b><span>a year from storage as a service</span><small><em data-f="price"></em> per pallet per night · <em data-f="per"></em> off every pallet in · <em data-f="free"></em> places still free</small></div>
-    </div>
-  </section>
-  <p class="fine" data-biz="fine"></p>
   <nav class="slide-nav"><button class="nav-prev" aria-label="Previous slide">←</button><span class="dots"><i class="on"></i><i></i></span><button class="nav-next" aria-label="Next slide">→</button></nav>
 </div>
 <div class="calc" id="calc" hidden role="dialog" aria-label="Tunnel calculator"></div>
