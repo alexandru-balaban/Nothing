@@ -435,6 +435,8 @@ function init(){
     if(page==='replay'){
       setDisplay(mode?'city':'compare');
       if(mode)setView(mode);
+      // Opening the City tab starts the day playing; leaving it pauses (below).
+      if(!playing){playing=true;resetPlayButton();}
     }else {
       if($('#map-card').classList.contains('expanded'))$('#expand-map').click();
       twin?.setVisible(false);
