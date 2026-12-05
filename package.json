@@ -7,13 +7,16 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test"
+    "test": "node --test",
+    "format": "prettier --write \"**/*.{js,mjs,cjs}\"",
+    "format:check": "prettier --check \"**/*.{js,mjs,cjs}\""
   },
   "dependencies": {
     "lucide": "^0.563.0",
     "three": "^0.180.0"
   },
   "devDependencies": {
+    "prettier": "^3.10.2",
     "vite": "^7.2.0"
   }
 }
