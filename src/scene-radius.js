@@ -29,7 +29,7 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
     <div class="radius-total"><strong data-r="pallets">0</strong><span>pallets / day</span></div>
     <p class="radius-sub" data-r="stores"></p>
     <label class="radius-slider"><span>Radius <b data-r="km"></b></span><input type="range" min="${MIN}" max="${MAX}" step="50" data-r="range" aria-label="Radius around our hub in metres"></label>
-    <p class="radius-hint">Drag on the map from our hub to draw the radius.</p>`;
+    <p class="radius-hint">Drag the circle's edge (or the white dot) to resize. The map still moves as usual.</p>`;
   const toggle = document.createElement('button');
   toggle.type = 'button'; toggle.className = 'radius-toggle'; toggle.setAttribute('aria-pressed', 'false');
   toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>Demand radius';
@@ -78,7 +78,7 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
   }
   function setActive(on) {
     active = on; panel.hidden = !on; toggle.setAttribute('aria-pressed', String(on));
-    canvas.style.cursor = on ? 'crosshair' : '';
+    canvas.style.cursor = '';
     refresh();
   }
   toggle.onclick = () => setActive(!active);
@@ -97,15 +97,19 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
     if (!p) {const plane = new T.Plane(new T.Vector3(0, 1, 0), -h[2]); p = raycaster.ray.intersectPlane(plane, new T.Vector3());}
     return p ? Math.hypot(p.x - h[0], p.z - h[1]) : null;
   }
+  const nearEdge = d => d != null && Math.abs(d - radius) <= Math.max(160, radius * .14);
   const onDown = e => {
     if (!active || mode !== 'city' || e.button !== 0 || e.target !== canvas) return;
-    const d = groundDistance(e); if (d == null) return;
+    const d = groundDistance(e); if (!nearEdge(d)) return;
     e.stopPropagation(); e.preventDefault();
     dragging = true; controls.enabled = false; canvas.setPointerCapture?.(e.pointerId);
     radius = Math.min(MAX, Math.max(MIN, d)); refresh();
   };
   const onMove = e => {
-    if (!dragging) return;
+    if (!dragging) {
+      if (active && mode === 'city' && e.target === canvas && !e.buttons) canvas.style.cursor = nearEdge(groundDistance(e)) ? 'ew-resize' : '';
+      return;
+    }
     e.stopPropagation();
     const d = groundDistance(e); if (d == null) return;
     radius = Math.min(MAX, Math.max(MIN, d)); refresh();
