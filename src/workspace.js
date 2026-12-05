@@ -1,6 +1,6 @@
 const pages = {
   overview: ['Fill the tunnel', 'Hub cost, tunnel price and road traffic.'],
-  designs: ['Hub and tunnel designs', 'Compare sites, change an alignment and choose a design to replay.'],
+  designs: ['Pick the hub', 'Compare hub sites and tunnel routes, then show the best one in the city.'],
   replay: ['City deliveries', 'The same deliveries in Zürich, with and without the tunnel.'],
 };
 const aliases = {simulator:'overview', 'infrastructure-planner':'designs', network:'replay', analytics:'replay'};

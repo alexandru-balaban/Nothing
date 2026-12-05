@@ -102,7 +102,7 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
         </div>
       </article>
     </div>
-    <article class="decision-message" data-part="message" aria-live="polite"><h2 data-part="state-title"></h2><p data-part="state-description"></p><button type="button" class="decision-action" data-part="review" hidden>Review designs</button></article>`;
+    <article class="decision-message" data-part="message" aria-live="polite"><h2 data-part="state-title"></h2><p data-part="state-description"></p><button type="button" class="decision-action" data-part="review" hidden>Review hubs</button></article>`;
   const slot=document.createElement('div');slot.className='decision-location-slot';slot.dataset.workspace='overview';
   const part=key=>container.querySelector('[data-part="'+key+'"]')||slot.querySelector('[data-part="'+key+'"]');
   const headerActions=document.querySelector('.page-intro .actions');

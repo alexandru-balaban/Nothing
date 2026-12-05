@@ -1,4 +1,4 @@
-// Shared tunnel volume (pallets/day): set by the Overview slider, read by Designs.
+// Shared tunnel volume (pallets/day): set by the Overview slider, read by the Hub page.
 let perDay=null,returns=false;
 const listeners=new Set();
 export const getVolume=()=>({perDay,returns});

@@ -304,7 +304,7 @@ export function initPlannerUI(container,options={}){
   function addSiteAt([lon,lat]){
     if(!plan||!base||!Number.isFinite(lon)||!Number.isFinite(lat))throw new Error('The planning map is still loading.');
     if(!inRegion(lon,lat))throw new Error(OUTSIDE);
-    if(plan.sites.length>=24)throw new Error('The plan already has 24 sites. Remove a site in Designs to test a new location.');
+    if(plan.sites.length>=24)throw new Error('The plan already has 24 sites. Remove a site on the Hub page to test a new location.');
     const distance=site=>Math.hypot((lon-site.lon)*75.33,(lat-site.lat)*111.17);
     const nearest=base.sites.reduce((a,b)=>distance(a)<distance(b)?a:b);
     const site={...clone(nearest),id:'site-'+crypto.randomUUID().slice(0,8),lon,lat,customPath:[]};
