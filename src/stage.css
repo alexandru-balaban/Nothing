@@ -95,3 +95,16 @@ select:focus:not(:focus-visible){outline:none!important}
 .vgap-scale{position:relative;height:18px;margin-top:6px;font-size:11px;color:var(--dim)}
 .vgap-scale span{position:absolute;white-space:nowrap}
 .vgap-scale span+span{transform:translateX(-100%);color:#ff8a5b;font-weight:700}
+/* site inspector: fits inside the map, actions on top */
+.decision-inspect{top:56px!important;bottom:12px;max-height:none!important;overflow:auto;width:min(310px,calc(100% - 20px))!important;padding:14px 16px!important;box-shadow:0 16px 40px #0009!important}
+.decision-inspect .decision-chip{display:inline-block;margin-bottom:10px}
+.decision-inspect-actions{margin:0 0 12px}
+.decision-inspect .decision-ghost{min-height:36px;font-size:13px;padding:7px 11px;border:1px solid var(--rule);border-radius:8px;color:var(--text)}
+.decision-inspect .decision-bar-key{margin-bottom:4px}
+.decision-tips-fold{margin-top:6px;border-top:1px solid var(--rule);padding-top:8px}
+.decision-tips-fold summary{cursor:pointer;font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.decision-tips-fold .decision-tips{margin:8px 0 0;font-size:13px;line-height:1.45}
+.decision-map{isolation:isolate}
+.decision-inspect{z-index:20!important;background:#0f1720!important;opacity:1!important;backdrop-filter:none}
+.decision-map-tools{z-index:21}
+.decision-inspect{bottom:auto!important;max-height:calc(100% - 68px)!important}

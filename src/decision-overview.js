@@ -177,16 +177,17 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
     box.innerHTML=`<button type="button" class="decision-inspect-close" aria-label="Close">×</button>
       <p class="decision-label">${r.siteId===row?.siteId?'Selected hub':'Hub site'}</p><h3>${r.siteName}</h3>
       <span class="decision-chip ${t}">${t==='off'?'Excluded':gap>=0?'Beats truck by '+currency(gap):currency(-gap)+' more than truck'}</span>
+      <div class="decision-inspect-actions">${r.siteId!==row?.siteId?'<button type="button" class="decision-action" data-act="use">Use this hub</button>':''}<button type="button" class="decision-ghost" data-act="edit">Edit design</button>${r.siteId===row?.siteId?'<button type="button" class="decision-ghost" data-act="replay">Replay deliveries</button>':''}</div>
       <div class="decision-bar" role="img" aria-label="Cost per pallet breakdown">${seg.map(([n,v,c])=>`<i style="width:${v/max*100}%;background:${c}" title="${n} ${currency(v)}"></i>`).join('')}<b style="left:${r.directPerEup/max*100}%" title="Direct truck ${currency(r.directPerEup)}"></b></div>
       <ul class="decision-bar-key">${seg.map(([n,v,c])=>`<li><i style="background:${c}"></i>${n}<span>${cents.format(v)}</span></li>`).join('')}<li><i class="truck"></i>Truck<span>${cents.format(r.directPerEup)}</span></li></ul>
       <p class="decision-inspect-be">${be?'Break-even at <b>'+count.format(be)+'</b> pallets/day through the tunnel.':'No tunnel volume makes this site beat the truck.'}${r.feasible===false?' Excluded: '+r.reasons.join('. ')+'.':''}</p>
-      <p class="decision-label">How to improve</p><ul class="decision-tips">${tips(r).map(x=>'<li>'+x+'</li>').join('')}</ul>
-      <div class="decision-inspect-actions">${r.siteId!==row?.siteId?'<button type="button" class="decision-action" data-act="use">Use this hub</button>':''}<button type="button" class="decision-ghost" data-act="edit">Edit design</button>${r.siteId===row?.siteId?'<button type="button" class="decision-ghost" data-act="replay">Replay deliveries</button>':''}</div>`;
+      <details class="decision-tips-fold"><summary>How to improve</summary><ul class="decision-tips">${tips(r).map(x=>'<li>'+x+'</li>').join('')}</ul></details>
+`;
     box.hidden=false;
     box.querySelector('.decision-inspect-close').onclick=()=>{box.hidden=true;inspected=null;renderMap(row);};
     box.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
       const act=b.dataset.act;
-      if(act==='use'){selector.value=siteId;selector.onchange();}
+      if(act==='use'){box.hidden=true;inspected=null;selector.value=siteId;selector.onchange();}
       else if(act==='edit'){const raw=ranking.alternatives.find(a=>a.id===r.id);onDesigns?.(raw||row);}
       else if(act==='replay'&&row)onTraffic?.(row);
     });
