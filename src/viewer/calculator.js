@@ -180,28 +180,37 @@ export function createCalculator(root, biz, {onSlide = () => {}, onBiz = () => {
   root.querySelector('.calc-edit').onclick = e => {editing = !editing; fields.hidden = !editing; e.currentTarget.setAttribute('aria-pressed', String(editing));};
   root.querySelector('.calc-reset').onclick = () => {Object.assign(values, DEFAULTS); Object.assign(state, DEFAULT_STATE); fill(); render();};
 
-  // ---------- business model: two slides ----------
+  // ---------- business presentation ----------
   const bizBtn = root.querySelector('.calc-biz'), slides = [...biz.querySelectorAll('.slide')];
   let slide = 0;
-  const showSlide = i => {slide = Math.max(0, Math.min(slides.length - 1, i));
+  const showSlide = i => {
+    if (i >= slides.length) {openBiz(false); return;}
+    slide = Math.max(0, i);
     slides.forEach((el, k) => {el.hidden = k !== slide; el.classList.remove('in');});
     requestAnimationFrame(() => requestAnimationFrame(() => slides[slide].classList.add('in')));   // replay the deck's fade-in
-    biz.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === slide));
+    biz.querySelectorAll('.dots button').forEach((d, k) => {d.classList.toggle('on', k === slide); if (k === slide) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');});
+    biz.querySelector('.nav-prev').disabled = slide === 0;
+    const next = biz.querySelector('.nav-next');
+    next.textContent = slide === slides.length - 1 ? 'Explore map →' : '→';
+    next.setAttribute('aria-label', slide === slides.length - 1 ? 'Finish presentation and explore map' : 'Next slide');
+    biz.querySelector('.pitch').scrollTop = 0;
     biz.querySelector('[data-biz=num]').textContent = String(slide + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
     biz.querySelector('[data-biz=bar]').style.width = (slide + 1) / slides.length * 100 + '%';
     if (!biz.hidden) onSlide(slide);};
   const scalePitch = () => biz.querySelector('.pitch').style.setProperty('--ps', Math.min(innerWidth / 1600, innerHeight / 900));
   addEventListener('resize', scalePitch);
-  biz.querySelector('.dots').innerHTML = slides.map(() => '<i></i>').join('');
-  biz.querySelectorAll('.dots i').forEach((d, k) => d.onclick = () => showSlide(k));
+  biz.querySelector('.dots').innerHTML = slides.map((el, k) => `<button aria-label="Slide ${k + 1}: ${el.querySelector('h2').textContent}"></button>`).join('');
+  biz.querySelectorAll('.dots button').forEach((d, k) => d.onclick = () => showSlide(k));
   biz.querySelector('.nav-prev').onclick = () => showSlide(slide - 1);
   biz.querySelector('.nav-next').onclick = () => showSlide(slide + 1);
   const openBiz = on => {
     if (on === !biz.hidden) return;
     biz.hidden = !on; bizBtn.setAttribute('aria-pressed', String(on));
-    root.style.visibility = on ? 'hidden' : '';   // the pitch sits over the live city, not over the calculator
+    root.hidden = true;
+    document.getElementById('calc-btn')?.setAttribute('aria-pressed', 'false');
     onBiz(on);
-    if (on) {scalePitch(); renderBiz(); showSlide(0);}
+    if (on) {scalePitch(); renderBiz(); showSlide(0); biz.querySelector('.biz-close').focus({preventScroll: true});}
+    else document.getElementById('presentation-btn')?.focus({preventScroll: true});
   };
   bizBtn.onclick = () => openBiz(biz.hidden);
   const f = (scope, n) => scope.querySelector(`[data-f="${n}"]`);
@@ -238,7 +247,7 @@ export function createCalculator(root, biz, {onSlide = () => {}, onBiz = () => {
   const api = {
     open: on => {root.hidden = !on; if (!on) openBiz(false); document.getElementById('calc-btn')?.setAttribute('aria-pressed', String(on));},
     toggle: () => api.open(root.hidden),
-    business: on => {if (on ?? biz.hidden) api.open(true); openBiz(on ?? biz.hidden);},
+    business: on => openBiz(on ?? biz.hidden),
     slide: d => showSlide(slide + d),
     get bizOpen() {return !biz.hidden;},
     get isOpen() {return !root.hidden;},
