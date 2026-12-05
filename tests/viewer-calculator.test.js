@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createDefaultPlan, optimizeInfrastructure, paybackYears} from '../src/infrastructure.js';
-import {DEFAULTS, SCENARIOS, compute, line, railPerPallet, stateFor, breakEvenHours} from '../src/viewer/calculator.js';
+import {DEFAULTS, compute, line, stateFor, breakEvenHours} from '../src/viewer/calculator.js';
 // The app's setting: 40% of inbound pallets go back out, line open 18 h, no storage income.
 const APP = {...DEFAULTS, storagePrice: 0};
 const appState = perDay => ({inDay: perDay, outDay: perDay * .4, hours: 18});
@@ -56,18 +56,15 @@ test('line: one carrier every 2 s at 36 km/h fills 39 km with 1,950 pallets per 
   near(r.needHours, 1, 1e-9, 'hours needed'); assert.equal(r.stored, 3600);
   near(r.storageYear, 3600 * DEFAULTS.storagePrice * DEFAULTS.days, 1e-6, 'storage income');
   assert.equal(compute(DEFAULTS, {inDay: 1800, outDay: 1800, hours: 24}).stored, 0);   // never stops, nothing parked
-  assert.equal(compute(SCENARIOS.existing, {inDay: 1800, outDay: 1800, hours: 2}).stored, 0);   // no tunnel to park in
   // fewer hours cost less to run
   assert.ok(compute(DEFAULTS, {inDay: 1800, outDay: 1800, hours: 2}).running < compute(DEFAULTS, {inDay: 1800, outDay: 1800, hours: 18}).running);
 });
 
-test('discounted payback is never shorter than simple payback, and the existing scenario prices rail', () => {
-  for (const k of ['new', 'existing']) for (const inDay of [1000, 1800, 6000]) {
-    const r = compute(SCENARIOS[k], {inDay, outDay: inDay, hours: 6});
-    assert.ok(r.discounted >= r.payback, `${k} @${inDay}`);
+test('discounted payback is never shorter than simple payback', () => {
+  for (const h of [4, 8, 12, 18]) {
+    const r = compute(DEFAULTS, stateFor(DEFAULTS, h));
+    assert.ok(r.discounted >= r.payback, `@${h} h`);
   }
-  near(SCENARIOS.existing.tunnelVariable, railPerPallet(), 1e-9, 'rail cost used');
-  near(railPerPallet(), 46 * .5 * .128 * .94, 1e-9, 'rail cost formula');
   assert.equal(compute(APP, appState(6667)).discounted, Infinity);
 });
 

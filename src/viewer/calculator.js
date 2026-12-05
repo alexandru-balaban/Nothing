@@ -28,20 +28,6 @@ export const BASE_HOURS = 18;
 // Storage price: Swiss logistics space median rent CHF 110 per m² and year (JLL, 2025); a pallet
 // place with its share of aisle takes about 2 m² → 110 × 2 / 365 ≈ CHF 0.60 per pallet and night.
 export const STORAGE_NOTE = 'Storage priced like warehouse space: CHF 110/m²/yr (JLL 2025 Swiss median) × 2 m² per pallet place.';
-// "Existing infrastructure" scenario: the same model with the new tunnel shell and its fit-out set
-// to zero. Kept: the connections (CHF 154 m) and the hubs (CHF 5.1 m), with capital and maintenance
-// scaled the same way as in the app. Each pallet pays for a train ride on today's rail network:
-//   EUR 128 per 1,000 net tonne-km, the dearest domestic rail freight segment (single wagonload,
-//   incl. track access), Austrian transport ministry "Berechnung beihilfefähiger Kosten für den
-//   Schienengüterverkehr 2021", table 6; about 46 km by rail; 0.5 t per pallet; CHF 0.94 per EUR.
-// No tunnel, so no overnight storage in it.
-export const RAIL = {km: 46, tonnesPerPallet: .5, eurPerTkm: .128, chfPerEur: .94};
-export const railPerPallet = (r = RAIL) => r.km * r.tonnesPerPallet * r.eurPerTkm * r.chfPerEur;
-export const SCENARIOS = {
-  new: {...DEFAULTS},
-  existing: {...DEFAULTS, tunnelCapital: 78.1458 * 154 / 1767.93, tunnelRunning: 13.2595 * 154 / 1767.93, capex: 159.1,
-    tunnelVariable: railPerPallet(), tunnelKm: 0},
-};
 // The line moves 1,800 pallets an hour in and 1,800 out; the day's volume is that times the hours it runs.
 export const DEFAULT_HOURS = 8;   // one working shift
 export const stateFor = (v, hours) => ({inDay: v.ratePerHour * hours, outDay: v.ratePerHour * hours, hours});
@@ -50,7 +36,7 @@ const FIELDS = [
   ['direct', 'Direct truck', 'CHF/pallet'], ['road', 'Road to and from tunnel', 'CHF/pallet'],
   ['handling', 'Handling', 'CHF/pallet'], ['hub', 'City hub', 'CHF/pallet'], ['hubRunning', 'Hub running (payback)', 'CHF/pallet'],
   ['tunnelCapital', 'Tunnel capital', 'CHF m/year'], ['tunnelRunning', 'Tunnel running at 18 h', 'CHF m/year'],
-  ['hourShare', 'Running cost that scales with hours', '%'], ['tunnelVariable', 'Tunnel or rail per pallet', 'CHF/pallet'],
+  ['hourShare', 'Running cost that scales with hours', '%'], ['tunnelVariable', 'Tunnel per pallet', 'CHF/pallet'],
   ['returnSaving', 'Saving per outbound pallet', 'CHF'], ['capex', 'Investment', 'CHF m'], ['days', 'Operating days', 'per year'],
   ['ratePerHour', 'Throughput per direction', 'pallets/h'], ['tunnelKm', 'Tunnel length', 'km'], ['speed', 'Carrier speed', 'km/h'],
   ['storagePrice', 'Storage price', 'CHF/pallet/night'], ['discount', 'Discount rate', '%/year'],
@@ -119,11 +105,10 @@ function computeTotal(v, s) {
 
 export function createCalculator(root, biz) {
   const values = {...DEFAULTS}, state = {...DEFAULT_STATE};
-  let editing = false, infra = 'new';
+  let editing = false;
   root.innerHTML = `
     <div class="calc-head"><div><small>CALCULATOR</small><b>Fill the tunnel</b></div>
       <div class="calc-actions"><button class="calc-biz" aria-pressed="false" title="Business model (B)">Business model</button><button class="calc-edit" aria-pressed="false" title="Change any value">✎ Edit values</button><button class="calc-close" aria-label="Close calculator" title="Close (M)">×</button></div></div>
-    <div class="calc-infra" role="group" aria-label="Infrastructure"><button data-infra="new" aria-pressed="true">New tunnel</button><button data-infra="existing" aria-pressed="false">Existing infrastructure</button></div>
     <div class="calc-sliders">
       <label class="calc-vol"><span><b data-o="hours"></b> h/day the tunnel runs</span>
         <input data-s="hours" type="range" min="0.5" max="23.5" step="0.5" aria-label="Hours per day the tunnel runs"></label>
@@ -132,7 +117,7 @@ export function createCalculator(root, biz) {
     <div class="calc-gap"><div class="calc-bar"><i data-o="barT"></i><s data-o="barD"></s></div>
       <div class="calc-gap-row"><span>With tunnel <b data-o="total"></b></span><span>Truck <b data-o="direct"></b></span></div></div>
     <div class="calc-grid">
-      <div><b data-o="tunnel"></b><span>tunnel or rail per pallet</span></div>
+      <div><b data-o="tunnel"></b><span>tunnel per pallet</span></div>
       <div><b data-o="yearly"></b><span>yearly result vs trucks</span></div>
       <div><b data-o="payback"></b><span>payback · <em data-o="disc"></em> discounted</span></div>
       <div><b data-o="be"></b><span>break-even hours/day</span></div>
@@ -141,7 +126,7 @@ export function createCalculator(root, biz) {
     </div>
     <div class="calc-fields" hidden>${FIELDS.map(([k, name, unit]) => `<label><span>${name}</span><input type="number" step="any" data-k="${k}"><em>${unit}</em></label>`).join('')}
       <button class="calc-reset">Reset to the defaults</button></div>
-    <p class="calc-note">Cost model as in the app's Tunnel page (best site). Line: one pallet every 2 s per direction. ${STORAGE_NOTE} Existing infrastructure: rail at EUR 128 per 1,000 t·km (Austrian transport ministry, 2021), 46 km, 0.5 t per pallet; no tunnel storage.</p>`;
+    <p class="calc-note">Cost model as in the app's Tunnel page (best site). Line: one pallet every 2 s per direction. ${STORAGE_NOTE}</p>`;
   const o = k => root.querySelector(`[data-o="${k}"]`), sl = k => root.querySelector(`[data-s="${k}"]`);
   const fields = root.querySelector('.calc-fields'), inputs = [...root.querySelectorAll('[data-k]')];
   function render() {
@@ -171,10 +156,7 @@ export function createCalculator(root, biz) {
   sl('hours').oninput = e => {state.hours = +e.target.value; render();};
   for (const i of inputs) i.oninput = () => {const x = parseFloat(i.value); if (Number.isFinite(x) && x >= 0) {values[i.dataset.k] = x; render();}};
   root.querySelector('.calc-edit').onclick = e => {editing = !editing; fields.hidden = !editing; e.currentTarget.setAttribute('aria-pressed', String(editing));};
-  root.querySelector('.calc-reset').onclick = () => {Object.assign(values, SCENARIOS[infra]); Object.assign(state, DEFAULT_STATE); fill(); render();};
-  const setInfra = k => {infra = k; Object.assign(values, SCENARIOS[k]); fill(); render();
-    root.querySelectorAll('[data-infra]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.infra === k)));};
-  root.querySelectorAll('[data-infra]').forEach(b => b.onclick = () => setInfra(b.dataset.infra));
+  root.querySelector('.calc-reset').onclick = () => {Object.assign(values, DEFAULTS); Object.assign(state, DEFAULT_STATE); fill(); render();};
 
   // ---------- business model: two slides ----------
   const bizBtn = root.querySelector('.calc-biz'), slides = [...biz.querySelectorAll('.slide')];
@@ -189,16 +171,17 @@ export function createCalculator(root, biz) {
   bizBtn.onclick = () => openBiz(biz.hidden);
   const f = (scope, n) => scope.querySelector(`[data-f="${n}"]`);
   function renderBiz() {
-    for (const k of ['new', 'existing']) {
-      const r = compute(SCENARIOS[k], state), card = biz.querySelector(`[data-card="${k}"]`);
-      f(card, 'payback').textContent = yrs(r.payback, true); f(card, 'payback').className = r.payback <= 30 ? 'good' : 'bad';
-      f(card, 'disc').textContent = yrs(r.discounted, true);
-      f(card, 'total').textContent = chf(r.total); f(card, 'total').className = r.total <= SCENARIOS[k].direct ? 'good' : 'bad';
-      f(card, 'direct').textContent = chf(SCENARIOS[k].direct);
-    }
-    biz.querySelector('[data-biz=fine]').textContent = `Tunnel running ${state.hours} h/day at 1,800 pallets/h each way = ${int(state.inDay)} in + ${int(state.outDay)} out. Existing: no new tunnel shell; trains on today's rail network at ${chf(railPerPallet())} per pallet. Out-flows besides recycling are ideas.`;
+    const now = compute(values, state), pay = biz.querySelector('[data-card="pay"]'), year = biz.querySelector('[data-card="year"]');
+    f(pay, 'payback').textContent = yrs(now.payback, true); f(pay, 'payback').className = now.payback <= 30 ? 'good' : 'bad';
+    f(pay, 'disc').textContent = yrs(now.discounted, true);
+    f(pay, 'total').textContent = chf(now.total); f(pay, 'total').className = now.total <= values.direct ? 'good' : 'bad';
+    f(pay, 'direct').textContent = chf(values.direct);
+    f(year, 'yearly').textContent = (now.yearly >= 0 ? '+' : '') + money(now.yearly); f(year, 'yearly').className = now.yearly >= 0 ? 'good' : 'bad';
+    f(year, 'hours').textContent = state.hours + ' h';
+    const beh = breakEvenHours(values); f(year, 'be').textContent = beh ? beh.toFixed(1) + ' h' : 'never';
+    biz.querySelector('[data-biz=fine]').textContent = `Tunnel running ${state.hours} h/day at ${int(values.ratePerHour)} pallets/h each way = ${int(state.inDay)} in + ${int(state.outDay)} out. Out-flows besides recycling are ideas.`;
     // slide 2: the stopped tunnel as a warehouse (always the new-tunnel line)
-    const v = SCENARIOS.new, r = compute(v, state), L = line(v, state.hours), s2 = slides[1];
+    const v = values, r = compute(v, state), L = line(v, state.hours), s2 = slides[1];
     f(s2, 'run').textContent = (state.hours % 1 ? state.hours.toFixed(1) : state.hours) + ' h';
     f(s2, 'need').textContent = int(state.inDay);
     f(s2, 'stop').textContent = (24 - state.hours) % 1 ? (24 - state.hours).toFixed(1) + ' h' : 24 - state.hours + ' h';

@@ -72,9 +72,6 @@
   .calc-fields[hidden]{display:none}
   .calc-fields input{font:inherit;color:var(--ink);background:#ffffff0d;border:1px solid var(--rule);border-radius:6px;padding:4px 6px;width:100%}
   .calc-fields em{font-style:normal;font-size:11px}
-  .calc-infra{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px;padding:3px;border-radius:10px;background:#ffffff0a;border:1px solid var(--rule)}
-  .calc .calc-infra button{border:0;background:transparent;padding:7px 6px}
-  .calc .calc-infra button[aria-pressed=true]{background:var(--blue);color:#06101c}
   /* Full-screen calculator; the business model takes the right half when open. */
   .calc{inset:0;right:0;top:0;width:auto;max-height:none;border-radius:0;border:0;padding:44px max(40px,calc(50vw - 540px)) 40px;background:#070c12f0;backdrop-filter:blur(8px)}
   .calc-head b{font-size:30px} .calc-head small{font-size:12px}
@@ -83,7 +80,6 @@
   .calc-grid{grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
   .calc-grid div{padding:14px 16px} .calc-grid b{font-size:28px} .calc-grid span{font-size:13px}
   .calc-fields{grid-template-columns:1fr 1fr;column-gap:24px}
-  .calc-infra{max-width:420px} .calc .calc-infra button{font-size:14px}
   .calc button{font-size:14px;padding:7px 12px}
   .biz{position:fixed;inset:0;z-index:32;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(18px,4vh,44px);padding:40px;
     background:radial-gradient(1200px 700px at 50% 45%,#11261f 0%,#070c12 70%);user-select:text}
@@ -180,8 +176,8 @@
   </div>
   <div class="pays"><span>Paid by</span><i>Shops &amp; hotels</i><i>Recyclers &amp; laundries</i><i>The city</i></div>
   <div class="vs">
-    <div class="card" data-card="new"><small>New tunnel</small><b data-f="payback"></b><span>payback · discounted <em data-f="disc"></em></span><p><em data-f="total"></em> per pallet · truck <em data-f="direct"></em></p></div>
-    <div class="card best" data-card="existing"><small>Existing infrastructure</small><b data-f="payback"></b><span>payback · discounted <em data-f="disc"></em></span><p><em data-f="total"></em> per pallet · truck <em data-f="direct"></em></p></div>
+    <div class="card" data-card="pay"><small>Payback</small><b data-f="payback"></b><span>discounted <em data-f="disc"></em></span><p><em data-f="total"></em> per pallet · truck <em data-f="direct"></em></p></div>
+    <div class="card best" data-card="year"><small>Every year vs trucks</small><b data-f="yearly"></b><span>at <em data-f="hours"></em> a day</span><p>break-even at <em data-f="be"></em> a day</p></div>
   </div>
   <p class="fine" data-biz="fine"></p>
   </section>
