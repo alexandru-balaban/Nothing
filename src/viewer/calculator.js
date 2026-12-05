@@ -5,7 +5,7 @@
 // % of investment. Per-pallet road, handling and hub costs and the direct-truck price are the app's
 // best-site numbers. On top: rail to Vorbahnhof, the hours the line runs, overnight storage.
 // Every input can be changed; "Reset" brings the defaults back.
-import {annualFactor} from '../infrastructure.js';
+import {annualFactor} from '../finance.js';
 
 // Rail to Vorbahnhof: EUR 128 per 1,000 net tonne-km (dearest domestic segment, single wagonload incl.
 // track access; Austrian transport ministry, "Berechnung beihilfefähiger Kosten für den

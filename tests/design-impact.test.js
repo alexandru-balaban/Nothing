@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createDefaultPlan,designImpact,optimizeInfrastructure} from '../src/infrastructure.js';
 import {compareRoadImpact} from '../src/design-impact.js';
 import {loadPlanningData,readPlanningJson} from './helpers/planning-data.js';
 
 const data=loadPlanningData();
 const geometry=readPlanningJson('planning-corridors');
-const boundary=readPlanningJson('rail').boundary;
+const boundary=JSON.parse(readFileSync(new URL('./fixtures/rail-boundary.json',import.meta.url)));
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} differs from ${b}`);
 
 test('both traffic cases deliver the same orders and replay the journeys used for the financial ranking',()=>{

@@ -1,4 +1,4 @@
-"""Extract an observed Zürich day from two official CC0 City of Zürich datasets.
+"""Extract an observed Zürich day from the official CC0 City of Zürich traffic dataset.
 
 Usage: python tools/prepare-traffic.py /tmp/cst_drive_ways.json [2026-11-17]
 Requires requests, shapely, pyproj, numpy. Same highway snapshot as prepare-network.py.
@@ -23,7 +23,6 @@ next_day=day+timedelta(days=1)
 base="https://data.stadt-zuerich.ch"
 portal=base+"/dataset/"
 miv_slug="sid_dav_verkehrszaehlung_miv_od2031"
-class_slug="ugz_verkehrsdaten_stundenwerte_rosengartenbruecke"
 def records(slug,field):
     catalog=requests.get(base+'/api/3/action/package_show',params={'id':slug},timeout=30).json()['result']
     resource=next(r for r in catalog['resources'] if f'{day.year}.csv' in r['name'])
@@ -35,12 +34,6 @@ def records(slug,field):
     assert 0<len(rows)<10000,'No records or data truncated'
     return rows,resource['url']
 miv, miv_file=records(miv_slug,'MessungDatZeit')
-classified, class_file=records(class_slug,'Datum')
-# The class resource uses UTC+1 year-round; use a winter date to preserve
-# direct hour alignment with local DAV data without daylight-saving shifts.
-from zoneinfo import ZoneInfo
-from datetime import datetime
-assert datetime(day.year,day.month,day.day,12,tzinfo=ZoneInfo('Europe/Zurich')).utcoffset()==timedelta(hours=1)
 transform=Transformer.from_crs(2056,4326,always_xy=True)
 scale=np.array([75330.,111170.])
 def norm(s):
@@ -132,28 +125,15 @@ for msid,rows in sorted(directions.items()):
     corridors.append({'id':msid,'stationId':st['id'],'name':r['Achse'],'directionLabel':direction,
                       'path':np.round(pts/scale,6).tolist(),'series':hourly,'km':round(length/1000,4),
                       'headingMethod':heading,'osmWayId':road['id']})
-class_series=[dict(car=0,van=0,truck=0,bus=0,other=0) for h in range(24)]
-counts_by_direction={}
-for r in classified:
-    assert r['Intervall']=='h1' and r['Anzahl'] not in {'',None}
-    tup=(r['Datum'],r['Richtung'],r['Spur'],r['Klasse.ID'])
-    if tup in counts_by_direction:raise ValueError('Duplicate detector classification')
-    counts_by_direction[tup]=1
-    h=int(r['Datum'][11:13]); c=int(r['Klasse.ID']);n=int(r['Anzahl'])
-    category='car' if c in (3,4) else 'van' if c in (5,6,7) else 'truck' if c in (8,9,10) else 'bus' if c in (1,11) else 'other'
-    class_series[h][category]+=n
-assert len(classified)==7*12*24
 stations=list(stations.values())
 for s in stations:assert all(v>=0 for v in s['series'])
 totals=[sum(s['series'][i] for s in stations) for i in range(24)]
-document={'date':str(day),'timezone':'Europe/Zurich','stations':stations,'corridors':corridors,'classSeries':class_series,
+document={'date':str(day),'timezone':'Europe/Zurich','stations':stations,'corridors':corridors,
           'series':totals,'observedDirections':sum(len(s['directions']) for s in stations),
           'rawSites':len(set(r['ZSID'] for r in miv)),'renderedSites':len(set(c['stationId'] for c in corridors)),
-          'classSite':'Rosengartenbrücke','classStatus':sorted(set(r['Status'] for r in classified)),
-          'sourceCity':portal+miv_slug,'sourceClasses':portal+class_slug,'sources':[miv_file,class_file],
+          'sourceCity':portal+miv_slug,'sources':[miv_file],
           'license':'City of Zürich CC0. OpenStreetMap contributors, ODbL for road geometry.',
           'measurement':'Directional vehicle passages in each local clock hour; a vehicle crossing multiple sites can be counted more than once. Only detector streams measured for all 24 hours are included.',
-          'classMethod':'Hourly SWISS10 counts across seven lanes at Rosengartenbrücke. Passenger cars 3–4; vans 5–7; trucks 8–10; buses 1,11; other 0,2. Truck and van body classification cannot identify business purpose.',
-          'animation':'Illustrative positions on short OSM sections matched by road name and proximity to counters. Class proportions outside Rosengarten use a proxy; vehicle paths, spacing, congestion response and speeds are modeled.'}
+          'animation':'Illustrative positions on short OSM sections matched by road name and proximity to counters. Vehicle paths, spacing, congestion response and speeds are modeled.'}
 (site/'public/data/traffic.json').write_text(json.dumps(document,ensure_ascii=False,separators=(',',':')))
-print(len(stations),document['observedDirections'],len(corridors),document['renderedSites'],totals, class_series[8])
+print(len(stations),document['observedDirections'],len(corridors),document['renderedSites'],totals)

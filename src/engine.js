@@ -402,16 +402,6 @@ function neuralEstimate(model,x) {
   return a[0]*model.yScale+model.yMean;
 }
 
-export function trainingRows(data,options) {
-  const s=normalize({...options,tunnelTariff:0});
-  const orders=makeOrders(data,s);
-  return data.hubs.map(hub=>{
-    const h=evaluate(data,hub,orders,s);
-    const known=formulaCost(h,s,h.totalPallets);
-    return {x:modelFeatures(data,s,h,orders),y:h.costPerPallet-known,known,hub:h.id,seed:s.seed};
-  });
-}
-
 export function runScenario(data,options={}) {
   const s=normalize(options),demandEstimate=estimateDemand(data,s),orders=makeOrders(data,s,demandEstimate);
   const {baseline,comparisons,best}=compare(data,orders,s);

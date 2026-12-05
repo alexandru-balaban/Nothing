@@ -10,6 +10,7 @@
 //                  day (first calibrated against the 39 km tunnel's break-even; kept fixed since, because
 //                  demand doesn't depend on which tunnel is built).
 import * as T from 'three';
+import {insidePolygon} from '../geometry.js';
 import {DEFAULTS, breakEvenHours, compute, stateFor, int, money} from './calculator.js';
 
 const GREEN = '#da291c';   // brand accent
@@ -26,15 +27,6 @@ function hull(points) {   // convex hull (monotone chain) of [x, z]
   for (const q of p.reverse()) {while (hi.length > 1 && cross(hi.at(-2), hi.at(-1), q) <= 0) hi.pop(); hi.push(q);}
   return lo.slice(0, -1).concat(hi.slice(0, -1));
 }
-function insidePoly(x, z, poly) {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, zi] = poly[i], [xj, zj] = poly[j];
-    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
-  }
-  return c;
-}
-
 export function createCoverage({scene, camera, controls, canvas, terrain, map, stores, pois, project, center, onToggle = () => {}}) {
   // ---------- demand points ----------
   const real = [];   // {x, z, pallets, kind}
@@ -48,7 +40,7 @@ export function createCoverage({scene, camera, controls, canvas, terrain, map, s
     let a = 0, cx = 0, cz = 0;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {a += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1]; cx += ring[i][0]; cz += ring[i][1];}
     cx /= ring.length; cz /= ring.length;
-    if (!insidePoly(cx, cz, city)) continue;
+    if (!insidePolygon(cx, cz, city)) continue;
     bx.push(cx); bz.push(cz); bArea.push(Math.abs(a) / 2 * Math.max(1, Math.round(height / 3.3)));
   }
   const realTotal = real.reduce((s, r) => s + r.pallets, 0);
@@ -172,7 +164,7 @@ export function createCoverage({scene, camera, controls, canvas, terrain, map, s
     get open() {return open;},
     toggle(on = !open) {
       if (on === open) return; open = on; panel.hidden = !on; group.visible = on;
-      anim = {t0: performance.now(), from: on ? 0 : shown, to: on ? radius : 0, grey0: uniforms.coverOn.value, grey1: on ? 1 : 0};
+      anim = {t0: performance.now(), from: on ? 0 : shown, grey0: uniforms.coverOn.value, grey1: on ? 1 : 0};
       if (on) dirty = true;
       document.getElementById('cover-btn')?.setAttribute('aria-pressed', String(on));
       onToggle(on);
@@ -180,7 +172,7 @@ export function createCoverage({scene, camera, controls, canvas, terrain, map, s
     update(now) {
       if (!open && !anim) return;   // nothing to do while closed
       if (anim) {
-        const k = Math.min(1, (now - anim.t0) / 1100), e = 1 - Math.pow(1 - k, 3);
+        const k = Math.min(1, (now - anim.t0) / 1100);
         uniforms.coverOn.value = anim.grey0 + (anim.grey1 - anim.grey0) * Math.min(1, k * 2);
         shown = anim.from + ((open ? radius : 0) - anim.from) * Math.max(0, (k - .25) / .75) ** .8;   // grey first, then the circle opens
         if (k >= 1) {anim = null; shown = open ? radius : 0; if (!open) group.visible = false;}

@@ -11,6 +11,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {insidePolygon} from '../geometry.js';
 import {loadMapFile, makeTerrain, project} from '../scene-terrain.js';
 import {createCalculator} from './calculator.js';
 import {createCoverage} from './coverage.js';
@@ -126,14 +127,6 @@ for (const s of stores) s.node = nearestNode(s.x, s.z, connected);
 // ---------- a livelier city: trees in woods and parks, everyday traffic ----------
 // Decoration only: tree positions are random points inside mapped woods and parks.
 let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-function inside(x, z, ring) {
-  let c = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, zi] = ring[i], [xj, zj] = ring[j];
-    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
-  }
-  return c;
-}
 const treeSpots = [];
 for (const [kind, ring] of map.green) {
   const per = kind === 'wood' ? 900 : kind === 'grass' ? 2600 : 0; if (!per || ring.length < 3) continue;
@@ -142,7 +135,7 @@ for (const [kind, ring] of map.green) {
   const tries = Math.min(400, Math.round((x1 - x0) * (z1 - z0) / per));
   for (let i = 0; i < tries && treeSpots.length < 45000; i++) {
     const x = x0 + rand() * (x1 - x0), z = z0 + rand() * (z1 - z0);
-    if (inMap(x, z) && inside(x, z, ring)) treeSpots.push([x, z, kind === 'wood']);
+    if (inMap(x, z) && insidePolygon(x, z, ring)) treeSpots.push([x, z, kind === 'wood']);
   }
 }
 const treeGeo = new T.IcosahedronGeometry(1, 0); treeGeo.translate(0, 1, 0);
@@ -346,6 +339,7 @@ const MAINCOUNT = Math.floor(lens[0] / 40);
 const boxes = new T.InstancedMesh(new T.BoxGeometry(10, 9, 13), new T.MeshBasicMaterial({color: GREEN, fog: false}), MAINCOUNT);
 tunnel.add(boxes);
 const hubPts = HUBS.map(h => point(h.lon, h.lat));
+const hubMid = hubPts[0].clone().lerp(hubPts[1], .5);
 for (const p of hubPts) {
   const cav = new T.Mesh(new T.BoxGeometry(160, 24, 70), new T.MeshBasicMaterial({color: GREEN, transparent: true, opacity: .32, depthWrite: false, fog: false}));
   cav.position.set(p.x, p.y - DEPTH, p.z); tunnel.add(cav);
@@ -369,7 +363,7 @@ train.renderOrder = 22; scene.add(train);
 const hubTrees = hubPts.map(p => dijkstra(nearestNode(p.x, p.z, connected)));
 const lastMile = stores.map(s => {
   const h = hubTrees[0].dist[s.node] <= hubTrees[1].dist[s.node] ? 0 : 1;
-  return {s, hub: h, path: measured(pathTo(hubTrees[h], s.node, 14))};
+  return {path: measured(pathTo(hubTrees[h], s.node, 14))};
 }).filter(r => r.path.len > 0).sort((a, b) => a.path.len - b.path.len);
 const lmPos = [], lmOffsets = [];
 for (const r of lastMile) {lmOffsets.push(lmPos.length / 6); lmPos.push(...segPositions(r.path.pts));}
@@ -473,16 +467,15 @@ function flyTo(target, offset, ms = 1600) {
   if (reducedMotion.matches) {fly = null; controls.target.copy(target); camera.position.copy(target).add(offset); controls.update(); return;}
   fly = {t0: performance.now(), ms, fromT: controls.target.clone(), fromP: camera.position.clone(), toT: target.clone(), toP: target.clone().add(offset)};
 }
-const hubMid = () => hubPts[0].clone().lerp(hubPts[1], .5);
 // One entry per business slide: simulation mode, x-ray, and where the camera flies.
 const PITCH_VIEWS = [
-  {mode: 'today', xray: false, go: () => flyTo(hubMid(), new T.Vector3(-1500, 1500, 2100))},
+  {mode: 'today', xray: false, go: () => flyTo(hubMid, new T.Vector3(-1500, 1500, 2100))},
   {mode: 'tunnel', xray: true, go: () => flyTo(point(8.512, 47.386), new T.Vector3(-1900, 2300, 3300))},
   {mode: 'today', xray: false, go: () => flyTo(point(8.47, 47.395), new T.Vector3(-3800, 6200, 8200))},
-  {mode: 'tunnel', xray: true, go: () => flyTo(hubMid(), new T.Vector3(-700, 900, 1100))},
+  {mode: 'tunnel', xray: true, go: () => flyTo(hubMid, new T.Vector3(-700, 900, 1100))},
   {mode: 'tunnel', xray: false, go: () => flyTo(point(8.45, 47.398), new T.Vector3(-5200, 7600, 10500))},
-  {mode: 'tunnel', xray: false, go: () => flyTo(hubMid(), new T.Vector3(-2600, 2200, 3000))},
-  {mode: 'tunnel', xray: true, go: () => flyTo(hubMid(), new T.Vector3(-1100, 700, 1400))},
+  {mode: 'tunnel', xray: false, go: () => flyTo(hubMid, new T.Vector3(-2600, 2200, 3000))},
+  {mode: 'tunnel', xray: true, go: () => flyTo(hubMid, new T.Vector3(-1100, 700, 1400))},
 ];
 // Area covered: grey city, a circle around the hubs, businesses and pallets counted inside.
 let wasPlaying = true;
@@ -545,13 +538,12 @@ $('biz').addEventListener('wheel', e => {
 }, {passive: false});
 
 // ---------- camera keys and buttons ----------
-const mid = hubPts[0].clone().lerp(hubPts[1], .5);
 function home() {
   fly = null;
   controls.enableDamping = false; controls.update();
-  controls.target.copy(mid);
+  controls.target.copy(hubMid);
   const offset = new T.Vector3(-5200, 4300, 5600);
-  camera.position.copy(mid).add(topDown ? new T.Vector3(0, offset.length(), 0) : offset);
+  camera.position.copy(hubMid).add(topDown ? new T.Vector3(0, offset.length(), 0) : offset);
   controls.update(); controls.enableDamping = true;
 }
 home();

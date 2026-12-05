@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {insidePolygon} from '../geometry.js';
+import {loadMapFile} from '../scene-terrain.js';
 import {estimateRecord, readDemandProfiles, safeUrl} from './demand.js';
 import {functionalClass, readBuildingRegistry, readEstablishments} from './buildings.js';
 import {activityScenario, readScenarioCoefficients, scenarioDefaults} from './scenario.js';
@@ -57,13 +59,7 @@ export function createBuildingFreight({camera, controls, canvas, terrain, struct
         let matchedIndex = null;
         for (const [index, building] of buildings) {
             if (x < building.left || x > building.right || z < building.top || z > building.bottom) continue;
-            let inside = false;
-            const ring = building.ring;
-            for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-                if ((ring[i][1] > z) !== (ring[j][1] > z) &&
-                    x < (ring[j][0] - ring[i][0]) * (z - ring[i][1]) / (ring[j][1] - ring[i][1]) + ring[i][0]) inside = !inside;
-            }
-            if (!inside) continue;
+            if (!insidePolygon(x, z, building.ring)) continue;
             if (matchedIndex !== null) return null;
             matchedIndex = index;
         }
@@ -297,7 +293,7 @@ export function createBuildingFreight({camera, controls, canvas, terrain, struct
         await Promise.allSettled([
             (async () => {
                 try {
-                    const [registry, {key, hash}] = await Promise.all([loadData('zurich-buildings.json.gz'), checksum]);
+                    const [registry, {key, hash}] = await Promise.all([loadMapFile('zurich-buildings.json.gz'), checksum]);
                     if (registry[key] !== hash) throw new Error('Registry map checksum mismatch.');
                     const records = readBuildingRegistry(registry, structures.length);
                     for (const record of records) if (record.index !== null) buildings.get(record.index)?.records.push(record);
@@ -307,7 +303,7 @@ export function createBuildingFreight({camera, controls, canvas, terrain, struct
             })(),
             (async () => {
                 try {
-                    const [osm, {key, hash}] = await Promise.all([loadData('zurich-establishments.json.gz'), checksum]);
+                    const [osm, {key, hash}] = await Promise.all([loadMapFile('zurich-establishments.json.gz'), checksum]);
                     if (osm[key] !== hash) throw new Error('OSM map checksum mismatch.');
                     const entries = readEstablishments(osm, structures.length);
                     for (const entry of entries) {
@@ -321,8 +317,8 @@ export function createBuildingFreight({camera, controls, canvas, terrain, struct
             (async () => {
                 try {
                     // Research exclusions must load before generic coefficients can be used.
-                    profiles = readDemandProfiles(await loadData('building-demand.json'));
-                    coefficients = readScenarioCoefficients(await loadData('freight-coefficients.json'));
+                    profiles = readDemandProfiles(await loadMapFile('building-demand.json'));
+                    coefficients = readScenarioCoefficients(await loadMapFile('freight-coefficients.json'));
                 } catch (error) { console.warn(error); }
                 rebuild();
             })()
@@ -343,14 +339,4 @@ function sourceLink(url, text) {
     link.href = url; link.textContent = text;
     link.target = '_blank'; link.rel = 'noopener noreferrer';
     return link;
-}
-
-/** Optional freight metadata loads after the main scene has been built. */
-async function loadData(filename) {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/${filename}`);
-    if (!response.ok) throw new Error(`Could not load ${filename}.`);
-    const bytes = await response.arrayBuffer();
-    return new Uint8Array(bytes)[0] === 31
-        ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-        : JSON.parse(new TextDecoder().decode(bytes));
 }

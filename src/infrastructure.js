@@ -4,6 +4,9 @@
 import {preparePlanningDay,evaluatePlanningDay,WESTERN_ROAD_KM,CARRIERS_PER_HOUR} from './engine.js';
 import {compareRoadImpact} from './design-impact.js';
 import {MinHeap, routedAccess} from './regional-access.js';
+import {annualFactor} from './finance.js';
+
+export {annualFactor};
 
 const CST='CST planning report v6 (19 December 2023), §13.1 p.141, earlier design.';
 const CST_URL='https://www.bav.admin.ch/dam/de/sd-web/te93mlK6cnaI/sug-erlaeuterungsbericht-cst.pdf#page=141';
@@ -64,10 +67,6 @@ function requireNumber(value,description) {
   if(value==null||value===''||!Number.isFinite(n)||n<description.min||n>description.max)
     throw new Error(description.label+' must be between '+description.min+' and '+description.max+'.');
   return n;
-}
-export function annualFactor(ratePct,years){
-  const r=ratePct/100;
-  return r===0?1/years:r/(-Math.expm1(-years*Math.log1p(r)));
 }
 function gridPoint(grid,p){
   return [Math.round((p[0]-grid.west)*LON/grid.stepKm),Math.round((p[1]-grid.south)*LAT/grid.stepKm)];

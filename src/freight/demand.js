@@ -88,9 +88,7 @@ export function footprintDemand(records, profiles, overrides) {
 
 /** Validate the dataset once at its fetch boundary, before any profile reaches the UI. */
 export function readDemandProfiles(data) {
-    if (data?.version !== 1 || !Array.isArray(data.buildings) ||
-        data.profiles !== undefined && !Array.isArray(data.profiles) ||
-        data.assumptions !== undefined && !Array.isArray(data.assumptions)) throw new Error('Invalid demand dataset.');
+    if (data?.version !== 1 || !Array.isArray(data.buildings)) throw new Error('Invalid demand dataset.');
     const profiles = new Map();
     for (const profile of data.buildings) {
         if (!Number.isInteger(profile?.egid) || profile.egid <= 0 || profiles.has(profile.egid) ||
@@ -104,8 +102,6 @@ export function readDemandProfiles(data) {
             if (!url || typeof source.label !== 'string') throw new Error('Invalid demand source.');
             return {...source, url};
         });
-        const model = data.profiles?.find((entry) => entry.id === profile.profileId);
-        const assumptions = (data.assumptions ?? []).filter((entry) => model?.assumptionIds?.includes(entry.id));
         if (profile.coverage !== undefined && typeof profile.coverage !== 'string' ||
             profile.notes !== undefined && (!Array.isArray(profile.notes) || !profile.notes.every((note) => typeof note === 'string'))) {
             throw new Error('Invalid demand context.');
@@ -115,14 +111,7 @@ export function readDemandProfiles(data) {
                 typeof input.unit === 'string' && ['PUBLIC_DATA', 'ASSUMPTION', 'DERIVED'].includes(input.sourceCategory)))) {
             throw new Error('Invalid demand inputs.');
         }
-        for (const assumption of assumptions) {
-            if (assumption.sourceCategory !== 'ASSUMPTION' || typeof assumption.unit !== 'string' ||
-                typeof assumption.rationale !== 'string' ||
-                !levels.every((level) => Number.isFinite(assumption.value?.[level]) && assumption.value[level] >= 0)) {
-                throw new Error('Invalid demand assumptions.');
-            }
-        }
-        profiles.set(profile.egid, {...profile, sources, assumptions, model});
+        profiles.set(profile.egid, {...profile, sources});
     }
     return profiles;
 }

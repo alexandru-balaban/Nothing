@@ -127,13 +127,11 @@ export function makeTerrain(raw, detailedBuildings, opts = {}) {
     }
   }
   const architecture=mesh(bPos,bCol,bFaces,buildings);
-  const cutCenter={value:new T.Vector2(0,0)},cutRadius={value:-1};
   if(architecture)architecture.material.onBeforeCompile=(shader)=>{
-    shader.uniforms.cutCenter=cutCenter;shader.uniforms.cutRadius=cutRadius;
     shader.uniforms.windowRange={value:opts.windowRange??440};shader.uniforms.windowLit={value:opts.windowLit??.895};
     shader.uniforms.windowGlow={value:new T.Color(opts.windowGlow??'#000000')};shader.uniforms.windowGlowMix={value:opts.windowGlow?1:0};
-    shader.vertexShader='varying vec2 mapXZ; varying vec3 mapXYZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nmapXZ=position.xz;mapXYZ=position;');
-    shader.fragmentShader='varying vec2 mapXZ;varying vec3 mapXYZ;uniform vec2 cutCenter;uniform float cutRadius;uniform float windowRange;uniform float windowLit;uniform vec3 windowGlow;uniform float windowGlowMix;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(cutRadius>0. && distance(mapXZ,cutCenter)<cutRadius) discard;').replace('#include <color_fragment>', `#include <color_fragment>
+    shader.vertexShader='varying vec3 mapXYZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nmapXYZ=position;');
+    shader.fragmentShader='varying vec3 mapXYZ;uniform float windowRange;uniform float windowLit;uniform vec3 windowGlow;uniform float windowGlowMix;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float winFade=1.-smoothstep(windowRange*.7,windowRange,distance(mapXYZ,cameraPosition));
       if(winFade>0.){
         vec3 surfN=normalize(cross(dFdx(mapXYZ),dFdy(mapXYZ)));
@@ -151,5 +149,5 @@ export function makeTerrain(raw, detailedBuildings, opts = {}) {
 
   };
   group.add(buildings);
-  return {group,buildings,height:h,cutaway(px,pz,radius){cutCenter.value.set(px,pz);cutRadius.value=radius;}};
+  return {group,buildings,height:h};
 }
