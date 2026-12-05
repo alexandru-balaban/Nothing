@@ -7,6 +7,14 @@ const GREEN = '#36D399';
 const fmt1 = new Intl.NumberFormat('en-CH', {maximumFractionDigits: 1});
 const fmt0 = new Intl.NumberFormat('en-CH', {maximumFractionDigits: 0});
 const MIN = 300, MAX = 9000;
+// Truck stop points at the edge of the car-free station area, read approximately off the
+// city's white paper «Stadtraum Hauptbahnhof 2050» (map 'Gewerbe'). Approximate positions.
+export const EDGE_POINTS = [
+  {id: 'north', name: 'HB North · Museumstrasse', lon: 8.5397, lat: 47.3793},
+  {id: 'west', name: 'HB West · Sihlquai', lon: 8.5358, lat: 47.3786},
+  {id: 'south', name: 'HB South · Löwenstrasse', lon: 8.5378, lat: 47.3758},
+  {id: 'east', name: 'HB East · Bahnhofquai', lon: 8.5433, lat: 47.3769},
+];
 // Assumed pallets per business per day (our assumption, editable in the panel; not from data).
 const ASSUMED = {restaurant: ['Restaurants', .3], cafe: ['Cafés', .15], hotel: ['Hotels', 1], school: ['Schools (canteens)', .3], hospital: ['Hospitals', 5]};
 
@@ -22,6 +30,7 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
   const insideDots = new T.Points(insideGeo, new T.PointsMaterial({color: GREEN, size: 9, sizeAttenuation: false, depthTest: false, transparent: true, fog: false}));
   insideDots.renderOrder = 33; group.add(insideDots);
 
+  let centre = 'hub';
   let active = false, radius = 2000, stores = [], pois = [], mode = 'city', dragging = false, dirty = true, includeOthers = true;
   const rate = Object.fromEntries(Object.entries(ASSUMED).map(([k, [, v]]) => [k, v]));
 
@@ -29,6 +38,7 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
   panel.className = 'radius-panel'; panel.hidden = true;
   panel.innerHTML = `
     <div class="radius-head"><b>Demand radius</b><button type="button" class="radius-close" aria-label="Close demand radius">×</button></div>
+    <label class="radius-centre"><span>Centre</span><select data-r="centre"><option value="hub">Our hub</option>${EDGE_POINTS.map(p => `<option value="${p.id}">Edge point · ${p.name}</option>`).join('')}</select></label>
     <div class="radius-total"><strong data-r="pallets">0</strong><span>pallets / day</span></div>
     <div class="radius-split"><div><span>Supermarkets</span><b data-r="sm"></b><em>modelled</em></div><div data-r="obox"><span>Other businesses</span><b data-r="ob"></b><em>assumed</em></div></div>
     <p class="radius-sub" data-r="stores"></p>
@@ -45,7 +55,47 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
   const q = k => panel.querySelector('[data-r="' + k + '"]');
   const range = q('range');
 
-  function hubXZ() {const h = planner.hubPoint?.(); return h ? [h.x, h.z, h.y] : null;}
+  function hubXZ() {
+    if (centre !== 'hub') {const p = EDGE_POINTS.find(e => e.id === centre); if (p) {const [x, z] = project(p.lon, p.lat); return [x, z, terrain.height?.(x, z) ?? 0];}}
+    const h = planner.hubPoint?.(); return h ? [h.x, h.z, h.y] : null;
+  }
+  // Edge point markers: small green pillars with labels, shown while the radius tool is open.
+  const edgeGroup = new T.Group();
+  const pillarMat = basic(.9);
+  const edgeLabels = EDGE_POINTS.map(p => {
+    const [x, z] = project(p.lon, p.lat), y = terrain.height?.(x, z) ?? 0;
+    const pillar = new T.Mesh(new T.CylinderGeometry(9, 9, 140, 10), pillarMat); pillar.position.set(x, y + 70, z); pillar.renderOrder = 34; edgeGroup.add(pillar);
+    const ring = new T.Mesh(new T.RingGeometry(26, 34, 40), basic(.9)); ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 12, z); ring.renderOrder = 34; edgeGroup.add(ring);
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'edge-tag'; el.innerHTML = '<b>Edge point</b>' + p.name.replace('HB ', '');
+    el.onclick = ev => {ev.stopPropagation(); setCentre(p.id);};
+    element.append(el);
+    return {p, el, pos: new T.Vector3(x, y + 150, z)};
+  });
+  group.add(edgeGroup);
+  // Fly the camera to the chosen centre, keeping the viewing direction; aim a bit east so the
+  // circle sits left of the panel.
+  function frame(h, dist) {
+    const dir = camera.position.clone().sub(controls.target); dir.setLength(dist);
+    const target = new T.Vector3(h[0] + dist * .18, h[2], h[1]);
+    controls.target.copy(target); camera.position.copy(target).add(dir); controls.update?.();
+  }
+  function setCentre(id) {
+    centre = id; q('centre').value = id;
+    const h = hubXZ(); if (h) frame(h, id === 'hub' ? 7400 : 2600);
+    if (id !== 'hub' && radius > 1500) radius = 500;   // an edge point serves a walkable catchment
+    if (id === 'hub' && radius < 800) radius = 2000;
+    refresh();
+  }
+  const tmp = new T.Vector3();
+  function placeLabels() {
+    const show = active && mode === 'city', w = element.clientWidth, h = element.clientHeight;
+    for (const l of edgeLabels) {
+      tmp.copy(l.pos).project(camera);
+      const vis = show && tmp.z > 0 && tmp.z < 1 && Math.abs(tmp.x) < 1 && Math.abs(tmp.y) < 1;
+      l.el.style.display = vis ? 'flex' : 'none';
+      if (vis) {l.el.style.transform = 'translate(' + ((tmp.x + 1) * w / 2).toFixed(1) + 'px,' + ((1 - tmp.y) * h / 2).toFixed(1) + 'px) translate(-50%,-100%)'; l.el.classList.toggle('on', centre === l.p.id);}
+    }
+  }
   function stats() {
     const h = hubXZ(); if (!h) return {pallets: 0, inside: [], businesses: 0, total: 0};
     const r2 = radius * radius, inside = [];
@@ -97,6 +147,7 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
   toggle.onclick = () => setActive(!active);
   panel.querySelector('.radius-close').onclick = () => setActive(false);
   range.oninput = () => {radius = +range.value; refresh();};
+  q('centre').onchange = e => setCentre(e.target.value);
   q('others').onchange = e => {includeOthers = e.target.checked; refresh();};
   q('others').onclick = e => e.stopPropagation();
   panel.querySelectorAll('[data-rate]').forEach(inp => inp.oninput = () => {const v = Number(inp.value); if (Number.isFinite(v) && v >= 0) {rate[inp.dataset.rate] = v; refresh();}});
@@ -145,14 +196,14 @@ export function createRadiusTool({element, canvas, camera, controls, terrain, pl
     setDemand(d) {stores = Array.isArray(d) ? d : (d?.stores || []); pois = Array.isArray(d) ? [] : (d?.pois || []); dirty = true; refresh();},
     setMode(m) {mode = m; refresh();},
     // Called every frame: follows the hub when the design changes.
-    update() {const h = hubXZ(); const key = h ? h[0].toFixed(0) + ',' + h[1].toFixed(0) : ''; if (key !== this._key || dirty) {this._key = key; refresh();}},
+    update() {placeLabels();const h = hubXZ(); const key = h ? h[0].toFixed(0) + ',' + h[1].toFixed(0) : ''; if (key !== this._key || dirty) {this._key = key; refresh();}},
     isActive: () => active && mode === 'city',
     dispose() {
       element.removeEventListener('pointerdown', onDown, {capture: true});
       element.removeEventListener('pointermove', onMove, {capture: true});
       element.removeEventListener('pointerup', onUp, {capture: true});
       element.removeEventListener('pointercancel', onUp, {capture: true});
-      panel.remove(); toggle.remove();
+      panel.remove(); toggle.remove(); for (const l of edgeLabels) l.el.remove();
     },
   };
 }

@@ -182,6 +182,7 @@ const TRACKS = [
   {cam: [-6, 150, 70], tgt: [-6, 0, 30], fov: 44, fogFar: 420, lit: .5, tunnel: 0, trucks: 0, truckN: 22, flow: .5, density: 0, city: .5, vans: 0, hub: 1, dots: .25, hero: 0, shape: 2},
   {cam: [-19, 7.5, -2], tgt: [9, 2.2, -22], lit: 1, tunnel: .9, trucks: 0, truckN: 22, flow: 1.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, shape: 2},
   {cam: [52, 26, -22], tgt: [4, 1, -112], fov: 38, shift: .3, shiftY: -.04, clipZ: -78, lit: 1, tunnel: .85, trucks: 1, truckN: 2, flow: 1.6, density: 64, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, shape: 1},
+  {cam: [46, 34, 104], tgt: [-6, 0, 34], fov: 42, fogFar: 380, shift: .36, shiftY: .02, lit: .6, tunnel: 0, trucks: 0, truckN: 22, flow: .4, density: 0, city: .9, vans: 1, hub: 1, dots: 0, hero: 0, shape: 2},
   {cam: [2.2, 3.1, 24], tgt: [-.8, 2.7, -20], shift: .32, shiftY: .16, lit: 1, tunnel: .8, trucks: 0, truckN: 22, flow: 2.2, density: 64, city: 0, vans: 0, hub: 0, dots: 0, hero: 0, shape: 1},
 ];
 TRACKS.forEach(t => {t.ret ??= 0; t.clipZ ??= 40; t.shift ??= 0; t.shiftY ??= 0; t.fov ??= 38; t.fogFar ??= 135;});
@@ -325,7 +326,8 @@ document.querySelectorAll('canvas[data-reveal]').forEach(c => {
 });
 
 /* ------------------------------------------------------------------ break-even card (slide 5) */
-const curve = d => 29.06 + 1.25 + 45.70 * 6667 / d;
+// Chain cost incl. the CHF 4.65 return-flow credit (as in the app): 29.06 - 4.65 = 24.41
+const curve = d => 24.41 + 1.25 + 45.70 * 6667 / d;
 function buildCurve() {
   const svg = document.getElementById('be-curve'); if (!svg) return;
   const W = 520, H = 250, m = {l: 8, r: 8, t: 14, b: 26};
@@ -334,9 +336,9 @@ function buildCurve() {
   svg.innerHTML = `<line x1="${m.l}" x2="${W - m.r}" y1="${ys(44.03)}" y2="${ys(44.03)}" class="truck"/>
     <text x="${W - m.r}" y="${ys(44.03) - 8}" text-anchor="end" class="tl">TRUCK 44.03</text>
     <path d="${p}" class="hub" pathLength="1"/>
-    <line x1="${xs(22195)}" x2="${xs(22195)}" y1="${m.t}" y2="${H - m.b}" class="be"/>
-    <circle cx="${xs(22195)}" cy="${ys(44.03)}" r="7" class="dot"/>
-    <text x="${xs(3000)}" y="${H - 6}" class="ax">3k</text><text x="${xs(6667)}" y="${H - 6}" class="ax" text-anchor="middle">6.7k</text><text x="${xs(22195)}" y="${H - 6}" class="ax" text-anchor="middle">22k</text><text x="${W - m.r}" y="${H - 6}" class="ax" text-anchor="end">36k</text>`;
+    <line x1="${xs(16577)}" x2="${xs(16577)}" y1="${m.t}" y2="${H - m.b}" class="be"/>
+    <circle cx="${xs(16577)}" cy="${ys(44.03)}" r="7" class="dot"/>
+    <text x="${xs(3000)}" y="${H - 6}" class="ax">3k</text><text x="${xs(6667)}" y="${H - 6}" class="ax" text-anchor="middle">6.7k</text><text x="${xs(16577)}" y="${H - 6}" class="ax" text-anchor="middle">16.6k</text><text x="${W - m.r}" y="${H - 6}" class="ax" text-anchor="end">36k</text>`;
 }
 buildCurve();
 function runCounter() {
@@ -345,7 +347,7 @@ function runCounter() {
   const t0 = performance.now(), dur = STILL || REDUCED ? 0 : 1500;
   const step = now => {
     const t = dur ? Math.min(1, (now - t0 - 350) / dur) : 1, e = ease(Math.max(0, t));
-    const d = 6667 * Math.pow(22195 / 6667, e);
+    const d = 6667 * Math.pow(16577 / 6667, e);
     vol.textContent = Math.round(d).toLocaleString('de-CH');
     price.textContent = e >= 1 ? '44.03' : curve(d).toFixed(2);
     if (t < 1) requestAnimationFrame(step);
