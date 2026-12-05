@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createDefaultPlan, optimizeInfrastructure, paybackYears} from '../src/infrastructure.js';
-import {DEFAULTS, SCENARIOS, compute, line, railPerPallet} from '../src/viewer/calculator.js';
+import {DEFAULTS, SCENARIOS, compute, line, railPerPallet, stateFor, breakEvenHours} from '../src/viewer/calculator.js';
 // The app's setting: 40% of inbound pallets go back out, line open 18 h, no storage income.
 const APP = {...DEFAULTS, storagePrice: 0};
 const appState = perDay => ({inDay: perDay, outDay: perDay * .4, hours: 18});
@@ -69,4 +69,11 @@ test('discounted payback is never shorter than simple payback, and the existing 
   near(SCENARIOS.existing.tunnelVariable, railPerPallet(), 1e-9, 'rail cost used');
   near(railPerPallet(), 46 * .5 * .128 * .94, 1e-9, 'rail cost formula');
   assert.equal(compute(APP, appState(6667)).discounted, Infinity);
+});
+
+test('volume is 1,800 pallets an hour each way times the hours the line runs', () => {
+  assert.deepEqual(stateFor(DEFAULTS, 8), {inDay: 14400, outDay: 14400, hours: 8});
+  const be = breakEvenHours(DEFAULTS);
+  assert.ok(be > 5 && be < 8, `new tunnel break-even ${be} h`);
+  near(compute(DEFAULTS, stateFor(DEFAULTS, be)).total, DEFAULTS.direct, .01, 'cost equals truck at break-even');
 });

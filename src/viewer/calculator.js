@@ -42,7 +42,10 @@ export const SCENARIOS = {
   existing: {...DEFAULTS, tunnelCapital: 78.1458 * 154 / 1767.93, tunnelRunning: 13.2595 * 154 / 1767.93, capex: 159.1,
     tunnelVariable: railPerPallet(), tunnelKm: 0},
 };
-export const DEFAULT_STATE = {inDay: 1800, outDay: 1800, hours: 2};   // 1 h needed at 1,800/h, plus 1 h buffer
+// The line moves 1,800 pallets an hour in and 1,800 out; the day's volume is that times the hours it runs.
+export const DEFAULT_HOURS = 8;   // one working shift
+export const stateFor = (v, hours) => ({inDay: v.ratePerHour * hours, outDay: v.ratePerHour * hours, hours});
+export const DEFAULT_STATE = stateFor(DEFAULTS, DEFAULT_HOURS);
 const FIELDS = [
   ['direct', 'Direct truck', 'CHF/pallet'], ['road', 'Road to and from tunnel', 'CHF/pallet'],
   ['handling', 'Handling', 'CHF/pallet'], ['hub', 'City hub', 'CHF/pallet'], ['hubRunning', 'Hub running (payback)', 'CHF/pallet'],
@@ -52,9 +55,6 @@ const FIELDS = [
   ['ratePerHour', 'Throughput per direction', 'pallets/h'], ['tunnelKm', 'Tunnel length', 'km'], ['speed', 'Carrier speed', 'km/h'],
   ['storagePrice', 'Storage price', 'CHF/pallet/night'], ['discount', 'Discount rate', '%/year'],
 ];
-const VOL_MIN = 100, VOL_MAX = 43200;
-const volFromSlider = x => VOL_MIN * Math.pow(VOL_MAX / VOL_MIN, x / 1000);
-const sliderFromVol = d => Math.round(1000 * Math.log(Math.max(VOL_MIN, d) / VOL_MIN) / Math.log(VOL_MAX / VOL_MIN));
 export const chf = v => 'CHF ' + v.toLocaleString('en-CH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 export const int = v => Math.round(v).toLocaleString('en-CH');
 export const money = v => (v < 0 ? '−' : '') + 'CHF ' + new Intl.NumberFormat('en-CH', {notation: 'compact', maximumFractionDigits: 1}).format(Math.abs(v));
@@ -89,6 +89,15 @@ export function compute(v, s) {
     payback: surplus > 0 ? capex / surplus : Infinity, discounted, breakEven: breakEven(v, s)};
 }
 
+// Hours per day (line full both ways) at which the tunnel matches the truck; null if never below 24 h.
+export function breakEvenHours(v) {
+  const gap = h => computeTotal(v, stateFor(v, h)) - v.direct;
+  let lo = .05, hi = 23.99;
+  if (gap(hi) > 0) return null;
+  if (gap(lo) <= 0) return lo;
+  for (let i = 0; i < 60; i++) {const mid = (lo + hi) / 2; if (gap(mid) > 0) lo = mid; else hi = mid;}
+  return hi;
+}
 // Inbound pallets per day where the tunnel matches the truck, keeping the out/in ratio and the hours.
 // null if it never does within the line's capacity at these hours.
 function breakEven(v, s) {
@@ -110,16 +119,14 @@ function computeTotal(v, s) {
 
 export function createCalculator(root, biz) {
   const values = {...DEFAULTS}, state = {...DEFAULT_STATE};
-  let editing = false, infra = 'new', capped = false;
+  let editing = false, infra = 'new';
   root.innerHTML = `
     <div class="calc-head"><div><small>CALCULATOR</small><b>Fill the tunnel</b></div>
       <div class="calc-actions"><button class="calc-biz" aria-pressed="false" title="Business model (B)">Business model</button><button class="calc-edit" aria-pressed="false" title="Change any value">✎ Edit values</button><button class="calc-close" aria-label="Close calculator" title="Close (M)">×</button></div></div>
     <div class="calc-infra" role="group" aria-label="Infrastructure"><button data-infra="new" aria-pressed="true">New tunnel</button><button data-infra="existing" aria-pressed="false">Existing infrastructure</button></div>
     <div class="calc-sliders">
-      <label class="calc-vol"><span><b data-o="hours"></b> h/day the tunnel runs <em data-o="need"></em></span>
-        <input data-s="hours" type="range" min="0.5" max="24" step="0.5" aria-label="Hours per day the tunnel runs"></label>
-      <label class="calc-vol small"><span><b data-o="in"></b> pallets in/day</span><input data-s="inDay" type="range" min="0" max="1000" step="1" aria-label="Pallets into the city per day"></label>
-      <label class="calc-vol small"><span><b data-o="out"></b> pallets out/day</span><input data-s="outDay" type="range" min="0" max="1000" step="1" aria-label="Pallets out of the city per day"></label>
+      <label class="calc-vol"><span><b data-o="hours"></b> h/day the tunnel runs</span>
+        <input data-s="hours" type="range" min="0.5" max="23.5" step="0.5" aria-label="Hours per day the tunnel runs"></label>
       <p class="calc-cap" data-o="cap"></p>
     </div>
     <div class="calc-gap"><div class="calc-bar"><i data-o="barT"></i><s data-o="barD"></s></div>
@@ -128,7 +135,7 @@ export function createCalculator(root, biz) {
       <div><b data-o="tunnel"></b><span>tunnel or rail per pallet</span></div>
       <div><b data-o="yearly"></b><span>yearly result vs trucks</span></div>
       <div><b data-o="payback"></b><span>payback · <em data-o="disc"></em> discounted</span></div>
-      <div><b data-o="be"></b><span>break-even pallets in/day</span></div>
+      <div><b data-o="be"></b><span>break-even hours/day</span></div>
       <div><b data-o="store"></b><span>storage service · <em data-o="storeN"></em> pallets/night</span></div>
       <div><b data-o="credit"></b><span>outbound credit per pallet in</span></div>
     </div>
@@ -137,21 +144,12 @@ export function createCalculator(root, biz) {
     <p class="calc-note">Cost model as in the app's Tunnel page (best site). Line: one pallet every 2 s per direction. ${STORAGE_NOTE} Existing infrastructure: rail at EUR 128 per 1,000 t·km (Austrian transport ministry, 2021), 46 km, 0.5 t per pallet; no tunnel storage.</p>`;
   const o = k => root.querySelector(`[data-o="${k}"]`), sl = k => root.querySelector(`[data-s="${k}"]`);
   const fields = root.querySelector('.calc-fields'), inputs = [...root.querySelectorAll('[data-k]')];
-  // Volumes can never exceed what the line carries in the chosen hours.
-  function clamp() {
-    const cap = line(values, state.hours).perDirection; capped = false;
-    for (const k of ['inDay', 'outDay']) if (state[k] > cap) {state[k] = Math.floor(cap); capped = true;}
-    state.inDay = Math.max(1, state.inDay);
-  }
   function render() {
-    clamp();
-    const r = compute(values, state), good = r.total <= values.direct, cap = r.perDirection;
-    sl('hours').value = state.hours; sl('inDay').value = sliderFromVol(state.inDay); sl('outDay').value = sliderFromVol(Math.max(VOL_MIN, state.outDay));
+    Object.assign(state, stateFor(values, state.hours));   // volume = line rate × hours, so it can't exceed capacity
+    const r = compute(values, state), good = r.total <= values.direct;
+    sl('hours').value = state.hours;
     o('hours').textContent = state.hours % 1 ? state.hours.toFixed(1) : state.hours;
-    o('need').textContent = '· needs ' + (r.needHours < 1 ? Math.ceil(r.needHours * 60) + ' min' : r.needHours.toFixed(1) + ' h');
-    o('in').textContent = int(state.inDay); o('out').textContent = int(state.outDay);
-    o('cap').textContent = `Capacity at ${o('hours').textContent} h: ${int(cap)} pallets/day each way` + (capped ? ' · volume capped to capacity' : '');
-    o('cap').className = 'calc-cap' + (capped ? ' bad' : '');
+    o('cap').innerHTML = `= <b>${int(state.inDay)}</b> pallets in + <b>${int(state.outDay)}</b> out per day · ${int(values.ratePerHour)}/h each way, one every ${(3600 / values.ratePerHour).toFixed(0)} s`;
     o('total').textContent = chf(r.total); o('total').className = good ? 'good' : 'bad';
     o('direct').textContent = chf(values.direct);
     const top = Math.max(r.total, values.direct) * 1.08;
@@ -161,7 +159,8 @@ export function createCalculator(root, biz) {
     o('yearly').textContent = money(r.yearly); o('yearly').className = r.yearly >= 0 ? 'good' : 'bad';
     o('payback').textContent = yrs(r.payback); o('payback').className = r.payback <= 30 ? 'good' : r.payback <= 60 ? 'warn' : 'bad';
     o('disc').textContent = yrs(r.discounted);
-    o('be').textContent = r.breakEven ? int(r.breakEven) : 'not at ' + o('hours').textContent + ' h';
+    const beh = breakEvenHours(values);
+    o('be').textContent = beh ? beh.toFixed(1) + ' h' : 'never'; o('be').className = beh && state.hours >= beh ? 'good' : 'bad';
     o('store').textContent = r.storageYear ? money(r.storageYear) + '/yr' : 'none';
     o('storeN').textContent = int(r.stored);
     o('credit').textContent = '−' + chf(r.credit);
@@ -170,8 +169,6 @@ export function createCalculator(root, biz) {
   const fill = () => {for (const i of inputs) i.value = +(+values[i.dataset.k]).toFixed(4);};
   fill();
   sl('hours').oninput = e => {state.hours = +e.target.value; render();};
-  sl('inDay').oninput = e => {state.inDay = Math.round(volFromSlider(+e.target.value)); render();};
-  sl('outDay').oninput = e => {state.outDay = Math.round(volFromSlider(+e.target.value)); render();};
   for (const i of inputs) i.oninput = () => {const x = parseFloat(i.value); if (Number.isFinite(x) && x >= 0) {values[i.dataset.k] = x; render();}};
   root.querySelector('.calc-edit').onclick = e => {editing = !editing; fields.hidden = !editing; e.currentTarget.setAttribute('aria-pressed', String(editing));};
   root.querySelector('.calc-reset').onclick = () => {Object.assign(values, SCENARIOS[infra]); Object.assign(state, DEFAULT_STATE); fill(); render();};
@@ -199,12 +196,11 @@ export function createCalculator(root, biz) {
       f(card, 'total').textContent = chf(r.total); f(card, 'total').className = r.total <= SCENARIOS[k].direct ? 'good' : 'bad';
       f(card, 'direct').textContent = chf(SCENARIOS[k].direct);
     }
-    biz.querySelector('[data-biz=fine]').textContent = `${int(state.inDay)} in + ${int(state.outDay)} out per day, tunnel running ${state.hours} h. Existing: no new tunnel shell; trains on today's rail network at ${chf(railPerPallet())} per pallet. Out-flows besides recycling are ideas.`;
+    biz.querySelector('[data-biz=fine]').textContent = `Tunnel running ${state.hours} h/day at 1,800 pallets/h each way = ${int(state.inDay)} in + ${int(state.outDay)} out. Existing: no new tunnel shell; trains on today's rail network at ${chf(railPerPallet())} per pallet. Out-flows besides recycling are ideas.`;
     // slide 2: the stopped tunnel as a warehouse (always the new-tunnel line)
     const v = SCENARIOS.new, r = compute(v, state), L = line(v, state.hours), s2 = slides[1];
-    const need = r.needHours;
     f(s2, 'run').textContent = (state.hours % 1 ? state.hours.toFixed(1) : state.hours) + ' h';
-    f(s2, 'need').textContent = need < 1 ? Math.ceil(need * 60) + ' min' : need.toFixed(1) + ' h';
+    f(s2, 'need').textContent = int(state.inDay);
     f(s2, 'stop').textContent = (24 - state.hours) % 1 ? (24 - state.hours).toFixed(1) + ' h' : 24 - state.hours + ' h';
     f(s2, 'slots').textContent = int(L.slots * 2);
     f(s2, 'geom').textContent = `${v.tunnelKm} km × 2 directions ÷ one carrier every ${Math.round(L.spacing)} m`;
