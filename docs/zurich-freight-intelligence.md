@@ -13,14 +13,14 @@ Status describes inspected repository artifacts, not the full platform brief. **
 | Published freight evidence | Implemented | Nine source records with original units and explicit limitations; not a freight census. |
 | Official-source research catalog | Implemented | Seventeen source records: five acquired, nine accessible-only, and three restricted. Verification scope is recorded per source. |
 | SVI 2019/003 coefficient extraction | Partial | Thirty-two total-rate records plus a selected supplement; six area rates support explicitly assumed activity transfers, not exhaustive extraction or validated local application. |
-| Full municipal GWR registry and API | Implemented | 54,169 existing buildings, compressed static asset, SQLite registry, and read-only FastAPI endpoints with district/class filtering. No PostGIS or public spatial-query endpoint. |
+| Full municipal GWR registry | Implemented | 54,169 existing buildings in a compressed static asset; no runtime database or API server. |
 | Residential and office freight estimation | Partial | Office scenarios use an assumed area-rate transfer; residential uses without applicable mapped commercial activity remain unknown. |
 | Operational establishment and tenant inventory | Partial | 11,510 public OSM activity locations; no exhaustive establishment register, verified tenancy, headcounts, or freight allocations. |
 | Empirical freight-demand model and validation | Not implemented | No observed building-level training set or independently validated demand model. |
 | Building-to-building origin–destination inference | Not implemented | No observed OD matrix, fitted OD probabilities, or validated allocation model. |
 | Freight network and hub optimization | Partial | The existing grocery planner searches finite site/alignment scenarios; it is not a citywide OD optimizer. |
 | National building or logistics inventory | Not implemented | This phase is Zürich-only. |
-| Reproducible platform deployment | Implemented | Current web/API images, Compose startup, read-only database access, live API checks, and desktop/mobile browser checks pass. |
+| Static frontend deployment | Implemented | `npm run build` generates `dist/` for static hosting; no runtime Python, API server, database, or Docker is required. |
 
 These deliverables do not complete the platform brief. Registry coverage, research coverage, operational evidence, predictive validation, and deployment verification are separate measures.
 
@@ -149,21 +149,27 @@ Optimization additionally requires validated cargo compatibility, receiving wind
 
 ## Run and reproduce
 
-Requires Node.js 22.12+, Python 3.11+, and `uv` for the registry script's pinned dependencies:
+Running or building the frontend requires Node.js 22.12+:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173/> when Vite uses its default port; otherwise use the printed address. Choose **2D**, then click a building for its compact popup. **Calculation and sources** exposes assumptions, editable reference-load settings, and researched evidence. No freight sidebar, map search, or classification filters are provided; API classification filters remain available. The existing 3D view, playback, calculator, and service-coverage model are unchanged.
+Open <http://127.0.0.1:5173/> when Vite uses its default port; otherwise use the printed address. Choose **2D**, then click a building for its compact popup. **Calculation and sources** exposes assumptions, editable reference-load settings, and researched evidence. No freight sidebar, map search, or classification filters are provided. The existing 3D view, playback, calculator, and service-coverage model are unchanged.
 
 ```sh
 npm test
 npm run build
 ```
 
-Prepare fresh official snapshots, the static asset, and `.local/zurich/zurich.sqlite3`:
+The build generates `dist/`. Deploy its contents to static hosting; use `npm run preview` to inspect the build locally. The deployed website requires no runtime Python, API server, database, or Docker.
+
+### Offline asset preparation
+
+Python preparation scripts are needed only when updating bundled data. Registry preparation requires Python 3.11+ and `uv` for the script's pinned dependencies.
+
+Prepare fresh official snapshots and the compressed static registry asset:
 
 ```sh
 uv run tools/prepare-zurich-registry.py
@@ -181,19 +187,6 @@ uv run tools/prepare-zurich-registry.py \
 
 The default invocation downloads current sources; it does not silently reuse cached files. Retain the original snapshot files to reproduce historical output.
 
-```sh
-python3 -m venv .local/zurich/api-venv
-.local/zurich/api-venv/bin/pip install -r backend/requirements.txt
-.local/zurich/api-venv/bin/python -m backend.api \
-  --database .local/zurich/zurich.sqlite3 --host 127.0.0.1 --port 8000
-```
-
-Direct API routes are `/health`, `/coverage`, `/buildings`, `/buildings/{egid}`, `/export.csv`, and `/export.geojson`. Lists support `district`, `gklas`, `limit`, and `offset`; exports support the two classification filters. GeoJSON exports building points, not footprints. `/health` returns HTTP 503 when the database is absent or incompatible.
-
-The SQLite registry supports district/class filtering; current API routes do not expose bounding-box or polygon queries.
-
-Schema version 1 is recorded in the [initial SQL migration](../backend/migrations/001_registry.sql); the preparation pipeline creates the database. It is not a PostgreSQL/PostGIS deployment.
-
 Reproduce the public activity inventory from the verified local PBF:
 
 ```sh
@@ -204,27 +197,3 @@ uv run tools/prepare-zurich-establishments.py \
 ```
 
 This command requires that local source file; it does not download the PBF. The download URL and MD5 document verified source identity, not an invented retrieval date.
-
-```sh
-docker compose up --build
-```
-
-After registry preparation, Compose mounts `.local/zurich` read-only and binds the web port to loopback only. Open <http://127.0.0.1:8080/>; set `ZURICH_WEB_PORT` to change the host port. API requests use `/api/`, which nginx strips before forwarding; `ZURICH_API_ROOT_PATH=/api` preserves `/api` in OpenAPI. Missing database files are not generated at container startup. Registry API payloads and exports do not include the browser's reference-load scenarios.
-
-Verified for the current viewer integration:
-
-- `npm test` passed all 31 current JavaScript tests; `npm run build` passed with the existing approximately 640 kB root-chunk warning.
-- Current web and API Docker images rebuilt successfully. The live stack returned HTTP 200 for `/` and `/api/health`; the retired standalone building-map route returned HTTP 404.
-- Root-viewer browser checks confirmed 2D modeled labels and a compact building popup without a freight sidebar. An inspected MAN Energy Solutions footprint showed EGID 302005080, 24,628 m² ground area, six floors, and an unknown generic total because researched evidence takes precedence.
-- Wengistrasse 7 displayed 7.16 reference EUP/operating day at 500 kg/reference load and 3.58 at 1,000 kg. These are scenario normalization checks, not freight observations.
-- Desktop/mobile checks covered popup bounds, panning, Escape, and close-button behavior; freight labels were hidden in 3D. Verification containers and browser tabs were closed afterward.
-
-Previously verified registry/API checks retained for context:
-
-- Registry and OSM asset counts were inspected directly; both preparation scripts' `--help` passed.
-- Seven Python tests passed: five registry/API and two establishment tests. One AnyIO alias deprecation warning was reported.
-- Web and API Docker targets built; the non-root API container served `/health` against the read-only database and reported 54,169 buildings.
-- Compose configuration and a live stack on port 18080 passed API checks: `/api/health`, filtered `/api/buildings`, `/api/export.csv`, and `/api/openapi.json` returned HTTP 200; `limit=1001` correctly returned HTTP 422. OpenAPI advertised `/api`.
-- The activity inventory contains 11,510 activities, 6,088 linked footprints, and 1,664 unlinked records; these are linkage counts, not numerical-demand counts.
-- Prior inspection at Wengistrasse 7 associated EGID 2366129 with five OSM activities, retaining source links and the 2026-12-01 snapshot timestamp.
-- `git diff --check` passed. These checks verify the implemented slice, not an empirical demand model or the full platform brief.

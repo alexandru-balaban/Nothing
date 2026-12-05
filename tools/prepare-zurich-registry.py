@@ -10,7 +10,6 @@ import hashlib
 import io
 import json
 import math
-import sqlite3
 import urllib.request
 from collections import Counter, defaultdict
 from datetime import UTC, date, datetime
@@ -57,13 +56,13 @@ def number(value: str) -> float | None:
     return result
 
 
-def prepare(source: Path, entrances: Path, districts: Path, footprints: Path, output: Path, database: Path, retrieved: str) -> dict:
+def prepare(source: Path, entrances: Path, districts: Path, footprints: Path, output: Path, retrieved: str) -> dict:
     """Retain every existing Zurich record and attach strictly evidenced spatial links."""
     date.fromisoformat(retrieved)
     rows, reference = read_csv(
         source, {"EGID", "GGDENR", "GSTAT", "GKLAS", "GKAT", "GAREA", "GASTW", "GKODE", "GKODN", "GEXPDAT"}, "GEXPDAT"
     )
-    doors, door_reference = read_csv(entrances, {"EGID", "EDID", "STRNAME", "DEINR", "DPLZ4", "DOFFADR", "DEXPDAT"}, "DEXPDAT")
+    doors, door_reference = read_csv(entrances, {"EGID", "STRNAME", "DEINR", "DPLZ4", "DOFFADR", "DEXPDAT"}, "DEXPDAT")
     selected = [row for row in rows if row["GGDENR"] == "261" and row["GSTAT"] == "1004"]
     if len({row["EGID"] for row in selected}) != len(selected):
         raise ValueError("Duplicate existing EGID")
@@ -85,22 +84,15 @@ def prepare(source: Path, entrances: Path, districts: Path, footprints: Path, ou
     to_lv95 = pyproj.Transformer.from_crs(4326, 2056, always_xy=True)
     metric_areas = {}
 
-    # Retain all entrances, selecting only a unique official address for the building summary.
+    # Select only a unique official address for the building summary.
     entrance_records = defaultdict(list)
     for row in doors:
         egid = int(row["EGID"])
         entrance_records[egid].append(
             {
-                "egid": egid,
-                "edid": int(row["EDID"]),
                 "address": " ".join(part for part in (row["STRNAME"], row["DEINR"]) if part) or None,
                 "postalCode": row["DPLZ4"] or None,
                 "officialAddress": row["DOFFADR"] == "1",
-                "easting": number(row.get("DKODE", "")),
-                "northing": number(row.get("DKODN", "")),
-                "source": "entrances",
-                "referenceDate": door_reference,
-                "category": "VERIFIED",
             }
         )
     records = []
@@ -192,7 +184,7 @@ def prepare(source: Path, entrances: Path, districts: Path, footprints: Path, ou
             "address": {
                 "category": "DERIVED",
                 "source": "entrances",
-                "method": "Only a unique DOFFADR=1 address; all entrances retained in database",
+                "method": "Only a unique DOFFADR=1 address; conflicting official addresses are omitted",
             },
         }
     coverage = {
@@ -245,42 +237,23 @@ def prepare(source: Path, entrances: Path, districts: Path, footprints: Path, ou
         "buildings": records,
     }
 
-    # Publish a reproducible compressed web asset and a transactional local relational registry.
+    # Publish a reproducible compressed web asset.
     output.parent.mkdir(parents=True, exist_ok=True)
     content = (encode(payload) + "\n").encode()
     output.write_bytes(gzip.compress(content, mtime=0) if output.suffix == ".gz" else content)
-    database.parent.mkdir(parents=True, exist_ok=True)
-    temporary = database.with_suffix(".tmp")
-    temporary.unlink(missing_ok=True)
-    migration = Path(__file__).resolve().parents[1] / "backend/migrations/001_registry.sql"
-    with sqlite3.connect(temporary) as connection:
-        connection.executescript(migration.read_text())
-        connection.executemany(
-            "INSERT INTO buildings VALUES(?,?,?,?)",
-            ((record["egid"], record["district"], record["gklas"], encode(record)) for record in records),
-        )
-        connection.executemany(
-            "INSERT INTO entrances VALUES(?,?,?)",
-            ((record["egid"], door["edid"], encode(door)) for record in records for door in entrance_records[record["egid"]]),
-        )
-        connection.executemany("INSERT INTO metadata VALUES(?,?)", (("coverage", encode(coverage)), ("sources", encode(sources))))
-    temporary.replace(database)
     return coverage
 
 
 def main() -> None:
     """Download official source snapshots or reproduce specified local snapshots."""
     root = Path(__file__).resolve().parents[1]
-    parser = argparse.ArgumentParser(
-        description="Prepare all existing Zurich GWR buildings, local SQLite registry and compressed web asset"
-    )
+    parser = argparse.ArgumentParser(description="Prepare all existing Zurich GWR buildings as a compressed static web asset")
     parser.add_argument("--cache", type=Path, default=root / ".local/zurich/sources")
     parser.add_argument("--source", type=Path)
     parser.add_argument("--entrances", type=Path)
     parser.add_argument("--districts", type=Path)
     parser.add_argument("--retrieved")
     parser.add_argument("--output", type=Path, default=root / "public/data/zurich-buildings.json.gz")
-    parser.add_argument("--database", type=Path, default=root / ".local/zurich/zurich.sqlite3")
     args = parser.parse_args()
     if any((args.source, args.entrances, args.districts)) and not args.retrieved:
         parser.error("Local snapshots require --retrieved YYYY-MM-DD")
@@ -297,7 +270,7 @@ def main() -> None:
             with urllib.request.urlopen(url, timeout=120) as response:  # noqa: S310 — fixed official HTTPS source URLs
                 path.write_bytes(response.read())
         paths.append(path)
-    coverage = prepare(*paths, root / "public/data/map-structures.json.gz", args.output, args.database, retrieved)
+    coverage = prepare(*paths, root / "public/data/map-structures.json.gz", args.output, retrieved)
     print(json.dumps(coverage, indent=2))
 
 

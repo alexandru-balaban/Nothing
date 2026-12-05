@@ -6,7 +6,7 @@ Compare the cost, service and street traffic implications of serving Zürich sup
 
 ## Run
 
-Use Node.js 22.12 or later. The application serves its bundled data, maps, models and fonts locally. A running instance needs no data API keys.
+Use Node.js 22.12 or later. This static frontend serves its bundled data, maps, models and fonts locally. It needs no runtime Python, API server, database, Docker, or data API keys.
 
 ```sh
 npm ci
@@ -14,7 +14,9 @@ npm test
 npm run dev
 ```
 
-Open the local address printed by Vite. Append `/?view=rail#network` to open the train replay at 08:00 on 17 November 2026. For a production build, run `npm run build` and `npm run preview`.
+Open <http://127.0.0.1:5173/> when Vite uses its default port; otherwise use the printed address. Append `/?view=rail#network` to open the train replay at 08:00 on 17 November 2026.
+
+For production, `npm run build` generates `dist/`. Deploy the contents of `dist/` to static hosting. Use `npm run preview` to check the build locally.
 
 ## Run an experiment
 
@@ -51,6 +53,8 @@ Coop has the most mapped supermarkets here, 60 across its included banners versu
 **Sources & assumptions** in the app records the units, data vintage, calculation and editable settings. The ambient day, corridor monitoring period, population year and 2023 construction benchmarks are displayed separately.
 
 ## Reproduction and neural model
+
+Python preparation scripts run offline to update bundled assets; they are not needed to run or deploy the website. See [registry and activity preparation](docs/zurich-freight-intelligence.md#run-and-reproduce) for snapshot commands and requirements.
 
 - [Routing engine](src/engine.js) generates seeded orders and capacity-limited delivery tours with receiving windows. [Infrastructure search](src/infrastructure.js) reuses that routing calculation for each site and alignment. It tests a finite set of sites, route options and sizes. A mathematical global optimum across all parcels and possible tunnels is outside this search.
 - [Train preparation](tools/prepare-rail.py) assembles the official operating-day archives, timetable stop coordinates and OSM railway paths. The compact output includes source URLs, coverage, quality counts and boundary geometry. [Traffic](tools/prepare-traffic.py), [congestion](tools/prepare-congestion.py), [demand](tools/prepare-demand.py) and [network](tools/prepare-network.py) preparation scripts document their inputs. The public GeoJSON inputs for the street routing tables are included in `data-inputs/`.
