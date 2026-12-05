@@ -179,6 +179,7 @@ export function createCoverage({scene, camera, controls, canvas, terrain, map, s
       onToggle(on);
     },
     update(now) {
+      if (!open && !anim) return;   // nothing to do while closed
       if (anim) {
         const k = Math.min(1, (now - anim.t0) / 1100), e = 1 - Math.pow(1 - k, 3);
         uniforms.coverOn.value = anim.grey0 + (anim.grey1 - anim.grey0) * Math.min(1, k * 2);

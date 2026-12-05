@@ -22,14 +22,16 @@ export const DEFAULTS = {
   hubRunning: 0.37,       // CHF per pallet, hub running cost without capital (for payback)
   tunnelKm: 3,            // km, Vorbahnhof → Europaallee
   shellPerKm: 32,         // CHF million per km, tunnel shell (app: CST historic benchmark)
+  urbanPremium: 150,      // % extra on the shell for tunnelling under a busy city track field — conservative assumption
   fitoutPct: 22,          // % of shell, tunnel equipment (app)
   connections: 154,       // CHF million, two connections at CHF 77 m each (app)
-  hubCapex: 10.2,         // CHF million, two hubs at about CHF 5.1 m each (app)
+  hubCapex: 120,          // CHF million: rail transfer terminal at Vorbahnhof (80) + underground city hub at Europaallee (40) — conservative assumption
   maintenancePct: .75,    // % of tunnel investment per year, upkeep at 18 h/day (app)
   tunnelLife: 60,         // years, tunnel financing life (app)
   hourShare: 50,          // % of upkeep that scales with operating hours (energy, staff) — assumption
   tunnelVariable: 1.25,   // CHF per pallet, tunnel variable cost (app)
   returnSaving: 11.63,    // CHF per outbound pallet: truck run out of the city (25.63) minus extra handling (14)
+  outboundFill: 40,       // % of outbound slots that carry paying goods (the app's 40% return share)
   days: 300,              // operating days per year
   ratePerHour: 1800,      // pallets per hour and direction: one carrier every 2 s (CST case)
   speed: 36,              // km/h carrier speed (app)
@@ -38,7 +40,7 @@ export const DEFAULTS = {
 };
 // Investment and yearly fixed costs follow from the inputs above.
 export function derive(v) {
-  const tunnelCapex = (v.shellPerKm * v.tunnelKm * (1 + v.fitoutPct / 100) + v.connections) * 1e6;
+  const tunnelCapex = (v.shellPerKm * (1 + v.urbanPremium / 100) * v.tunnelKm * (1 + v.fitoutPct / 100) + v.connections) * 1e6;
   return {tunnelCapex, capex: tunnelCapex + v.hubCapex * 1e6,
     capital: tunnelCapex * annualFactor(v.discount, v.tunnelLife), upkeep: tunnelCapex * v.maintenancePct / 100};
 }
@@ -47,16 +49,16 @@ export const BASE_HOURS = 18;
 // place with its share of aisle takes about 2 m² → 110 × 2 / 365 ≈ CHF 0.60 per pallet and night.
 export const STORAGE_NOTE = 'Storage priced like warehouse space: CHF 110/m²/yr (JLL 2025 Swiss median) × 2 m² per pallet place.';
 // The line moves 1,800 pallets an hour in and 1,800 out; the day's volume is that times the hours it runs.
-export const DEFAULT_HOURS = 2;
+export const DEFAULT_HOURS = 4;
 export const stateFor = (v, hours) => ({inDay: v.ratePerHour * hours, outDay: v.ratePerHour * hours, hours});
 export const DEFAULT_STATE = stateFor(DEFAULTS, DEFAULT_HOURS);
 const FIELDS = [
   ['direct', 'Direct truck', 'CHF/pallet'], ['rail', 'Train to Vorbahnhof', 'CHF/pallet'], ['road', 'Vans from the hubs', 'CHF/pallet'],
   ['handling', 'Handling', 'CHF/pallet'], ['hub', 'City hubs', 'CHF/pallet'], ['hubRunning', 'Hub running (payback)', 'CHF/pallet'],
-  ['tunnelKm', 'Tunnel length', 'km'], ['shellPerKm', 'Tunnel shell', 'CHF m/km'], ['fitoutPct', 'Tunnel equipment', '% of shell'],
+  ['tunnelKm', 'Tunnel length', 'km'], ['shellPerKm', 'Tunnel shell', 'CHF m/km'], ['urbanPremium', 'Urban tunnelling premium', '% on shell'], ['fitoutPct', 'Tunnel equipment', '% of shell'],
   ['connections', 'Connections', 'CHF m'], ['hubCapex', 'Hubs', 'CHF m'], ['maintenancePct', 'Upkeep at 18 h', '% of capex/yr'],
   ['tunnelLife', 'Financing life', 'years'], ['hourShare', 'Upkeep that scales with hours', '%'], ['tunnelVariable', 'Tunnel per pallet', 'CHF/pallet'],
-  ['returnSaving', 'Saving per outbound pallet', 'CHF'], ['days', 'Operating days', 'per year'],
+  ['returnSaving', 'Saving per outbound pallet', 'CHF'], ['outboundFill', 'Outbound slots filled', '%'], ['days', 'Operating days', 'per year'],
   ['ratePerHour', 'Throughput per direction', 'pallets/h'], ['speed', 'Carrier speed', 'km/h'],
   ['storagePrice', 'Storage price', 'CHF/pallet/night'], ['discount', 'Discount rate', '%/year'],
 ];
@@ -79,7 +81,7 @@ export function compute(v, s) {
   const d = derive(v);
   const running = d.upkeep * (1 - v.hourShare / 100 + v.hourShare / 100 * hours / BASE_HOURS);
   const fixed = d.capital + running;
-  const credit = outDay / inDay * v.returnSaving;
+  const credit = outDay / inDay * v.returnSaving * v.outboundFill / 100;
   // When the line stops, its carriers stay loaded: tomorrow's inbound and tonight's outbound wait inside.
   const stored = hours < 24 ? Math.min(slots, inDay) + Math.min(slots, outDay) : 0;
   const storageYear = stored * v.storagePrice * v.days, storage = storageYear / n;
@@ -120,7 +122,7 @@ function computeTotal(v, s) {
   const d = derive(v), running = d.upkeep * (1 - v.hourShare / 100 + v.hourShare / 100 * s.hours / BASE_HOURS);
   const stored = s.hours < 24 ? Math.min(slots, s.inDay) + Math.min(slots, s.outDay) : 0;
   return v.rail + v.road + v.handling + v.hub + (d.capital + running) / n + v.tunnelVariable
-    - s.outDay / s.inDay * v.returnSaving - stored * v.storagePrice * v.days / n;
+    - s.outDay / s.inDay * v.returnSaving * v.outboundFill / 100 - stored * v.storagePrice * v.days / n;
 }
 
 export function createCalculator(root, biz, {onSlide = () => {}, onBiz = () => {}} = {}) {

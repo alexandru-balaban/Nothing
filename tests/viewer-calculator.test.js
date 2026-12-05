@@ -9,7 +9,7 @@ import {createDefaultPlan, optimizeInfrastructure, paybackYears} from '../src/in
 import {DEFAULTS, compute, derive, line, stateFor, breakEvenHours, railPerPallet} from '../src/viewer/calculator.js';
 // The app's setting: 40% of inbound pallets go back out, line open 18 h, no storage income.
 const ROW_KM = 1322893782.8172 / 32e6;   // the app's shell km incl. its outside-corridor penalty
-const APP = {...DEFAULTS, storagePrice: 0, rail: 0, tunnelKm: ROW_KM, hubCapex: 5.1058};
+const APP = {...DEFAULTS, storagePrice: 0, rail: 0, tunnelKm: ROW_KM, hubCapex: 5.1058, urbanPremium: 0, outboundFill: 100};
 const appState = perDay => ({inDay: perDay, outDay: perDay * .4, hours: 18});
 
 const file = name => readFileSync(new URL('../public/data/' + name, import.meta.url));
@@ -76,9 +76,11 @@ test('discounted payback is never shorter than simple payback', () => {
 test('volume is 1,800 pallets an hour each way times the hours the line runs', () => {
   assert.deepEqual(stateFor(DEFAULTS, 8), {inDay: 14400, outDay: 14400, hours: 8});
   const be = breakEvenHours(DEFAULTS);
-  assert.ok(be > .5 && be < 2, `3 km tunnel break-even ${be} h`);
+  assert.ok(be > 1.5 && be < 4, `3 km tunnel break-even ${be} h`);
   const beApp = breakEvenHours(APP);
   assert.ok(beApp > 5 && beApp < 8, `39 km tunnel break-even ${beApp} h`);
-  near(derive(DEFAULTS).tunnelCapex, (32 * 3 * 1.22 + 154) * 1e6, 1, '3 km investment');
+  near(derive(DEFAULTS).tunnelCapex, (32 * 2.5 * 3 * 1.22 + 154) * 1e6, 1, '3 km investment');
+  const p = compute(DEFAULTS, stateFor(DEFAULTS, 4)).payback;
+  assert.ok(p > 13 && p < 17, `payback at 4 h ${p}`);
   near(compute(DEFAULTS, stateFor(DEFAULTS, be)).total, DEFAULTS.direct, .01, 'cost equals truck at break-even');
 });

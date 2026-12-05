@@ -31,7 +31,8 @@ const DEPTH = 34, TRUCKS_TODAY = 40;
 // ---------- renderer, camera, controls ----------
 const stage = document.getElementById('stage');
 const renderer = new T.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
-renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+let pixelRatio = Math.min(1.5, devicePixelRatio);   // full retina is too heavy with bloom; adapts below
+renderer.setPixelRatio(pixelRatio);
 stage.append(renderer.domElement);
 const scene = new T.Scene();
 scene.background = new T.Color('#0e1a24');
@@ -515,6 +516,16 @@ const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new T.Vector2(innerWidth, innerHeight), .55, .45, .55);
 composer.addPass(bloom); composer.addPass(new OutputPass());
+{const set = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => set(Math.round(w / 2), Math.round(h / 2));}   // glow at half resolution
+// Adaptive quality: if frames stay slow, render at a lower resolution (and drop the glow last).
+let slowFrames = 0, quality = 2;
+function adapt(dt) {
+  slowFrames = dt > 1 / 40 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+  if (slowFrames < 90 || quality === 0) return;
+  slowFrames = 0; quality--;
+  if (quality === 1) pixelRatio = 1; else bloom.enabled = false;
+  renderer.setPixelRatio(pixelRatio); composer.setPixelRatio(pixelRatio); resize();
+}
 function resize() {if (calc?.bizOpen) camera.setViewOffset(innerWidth, innerHeight, -innerWidth * .27, 0, innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const m of lineMats) m.resolution.set(innerWidth, innerHeight);}
 addEventListener('resize', resize); resize();
 const m4 = new T.Matrix4(), q = new T.Quaternion(), ONE = new T.Vector3(1, 1, 1), Z = new T.Vector3(0, 0, 1), tmp = new T.Vector3(), tmp2 = new T.Vector3();
@@ -525,6 +536,7 @@ renderer.setAnimationLoop(now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (fly) {const k = Math.min(1, (now - fly.t0) / fly.ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     controls.target.lerpVectors(fly.fromT, fly.toT, e); camera.position.lerpVectors(fly.fromP, fly.toP, e); if (k >= 1) fly = null;}
+  adapt((now - (adapt.last ?? now)) / 1000); adapt.last = now;
   moveByKeys(dt); controls.update(); coverage.update(now);
   if (playing) {minute = Math.min(12 * 60, minute + dt * 6 * speed); if (mode === 'tunnel') tunnelT += dt * speed;}
   $('clock').textContent = clockText(minute);
