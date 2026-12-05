@@ -1,4 +1,4 @@
-import {createDefaultPlan, PARAMETER_INFO, SITE_PARAMETER_INFO} from './infrastructure.js';
+import {createDefaultPlan, PARAMETER_INFO, SITE_PARAMETER_INFO, paybackYears} from './infrastructure.js';
 import {createPlannerMap} from './planner-map.js';
 import './planner.css';
 
@@ -77,6 +77,14 @@ function safeLoad(base,raw){
   return p;
 }
 
+function paybackCell(a){
+  const pb=paybackYears(a),perDay=Math.round(a.annualNetworkEup/(a.operatingDays||300));
+  const vol=perDay.toLocaleString('en-CH')+' pallets/day';
+  if(!pb)return '';
+  const yrs=pb.years,ok=Number.isFinite(yrs);
+  const text=ok?(yrs<10?yrs.toFixed(1):Math.round(yrs))+' <em>years</em>':'Never <em>at this volume</em>';
+  return '<div class="pl-payback '+(ok&&yrs<=30?'good':ok?'slow':'bad')+'" title="Undiscounted: initial investment divided by the yearly surplus when every tunnel pallet is priced at the direct-truck cost and only running costs (no capital charges) are paid."><small>Payback (ROI)</small><strong>'+text+'</strong><span>At '+vol+' through the tunnel</span></div>';
+}
 export function initPlannerUI(container,options={}){
   if(!container)throw new Error('Missing infrastructure planner element');
   container.classList.add('pl-card');
@@ -219,7 +227,7 @@ export function initPlannerUI(container,options={}){
         '<div><small>Delivered cost</small><strong>'+price(a.totalPerEup)+' <em>CHF / pallet</em></strong><span>Direct truck CHF '+price(a.directPerEup)+'</span></div>'+
         '<div><small>Hub floor area</small><strong>'+display(a.areaM2)+' <em>m²</em></strong><span>'+display(a.plotM2)+' m² plot</span></div>'+
         '<div><small>Tunnel length</small><strong>'+Number(a.km).toFixed(1)+' <em>km</em></strong><span>'+Number(a.outsideKm).toFixed(1)+' km outside corridor</span></div>'+
-        '<div><small>Initial investment</small><strong>'+shortCapital(a.totalCapex)+' <em>CHF</em></strong><span>Tunnel and hub construction</span></div>';
+        '<div><small>Initial investment</small><strong>'+shortCapital(a.totalCapex)+' <em>CHF</em></strong><span>Tunnel and hub construction</span></div>'+paybackCell(a);
     }
     const bestBySite=filter==='sites';
     get('table-hint').textContent=bestBySite?'Lowest-cost feasible option per site, or its least-cost excluded option.':'Select a design to see its route and costs.';

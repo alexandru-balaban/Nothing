@@ -278,7 +278,9 @@ export function optimizeInfrastructure(data,scenario,plan,corridors){
           onTimePct:ops.onTimePct,leadMinutes:ops.leadMinutes,tours:ops.tours,roadKm:ops.km,delayMinutes:ops.delayMinutes,
           connectorKm:accessInfo.hub.connectorKm,access:accessInfo,accessSources,accessName:access.anchor.name,replayable:dailyEup>0&&km(pair(plan.origin),pair(site))>=0.05,feasible:reasons.length===0,reasons,
           operatingDays:p.operatingDays,annualSiteEup,annualNetworkEup:p.annualNetworkEup,dailyEup,rentPerM2:site.rentPerM2,
-          tunnelVariablePerEup:p.tunnelVariablePerEup,annualLineCapacity});
+          tunnelVariablePerEup:p.tunnelVariablePerEup,annualLineCapacity,
+          // Yearly capital charges, kept apart so payback can use running costs only.
+          tunnelCapitalPerYear:tunnelCapex*tunnelFactor,hubCapitalPerYear:(buildingCapex+equipmentCapex)*hubFactor+landCapex*p.discountPct/100});
       }
     }
   }
@@ -325,4 +327,17 @@ export function designImpact(data,scenario,row,boundary,exploratory=false) {
   const {direct,tunnel}=evaluateDesign(data,scenario,row,true,exploratory);
   const impact=compareRoadImpact(direct,tunnel,boundary);
   return {direct,tunnel,impact};
+}
+
+// Simple payback: years for the running surplus to repay the initial investment.
+// Every network pallet is priced at the direct-truck cost and costs this design's
+// running cost per pallet (capital charges excluded). Undiscounted.
+export function paybackYears(row,annualNetworkEup=row?.annualNetworkEup){
+  if(!row||!annualNetworkEup||!Number.isFinite(row.tunnelCapitalPerYear))return null;
+  const n=annualNetworkEup,v=row.tunnelVariablePerEup??0;
+  const fixedTunnelRun=row.annualTunnelCost-row.annualNetworkEup*v-row.tunnelCapitalPerYear;
+  const hubRun=(row.annualHubCost-row.hubCapitalPerYear)/Math.max(1,row.annualSiteEup);
+  const runPerEup=row.roadPerEup+row.handlingPerEup+hubRun+fixedTunnelRun/n+v;
+  const surplus=(row.directPerEup-runPerEup)*n;
+  return surplus>0?{years:row.totalCapex/surplus,surplus,runPerEup}:{years:Infinity,surplus,runPerEup};
 }

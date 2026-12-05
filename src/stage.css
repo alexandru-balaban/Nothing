@@ -74,3 +74,7 @@ select:focus:not(:focus-visible){outline:none!important}
 .twin-extent select:hover{border-color:#36d39966!important}
 .shell-retailer select,.decision-location select{background-image:none!important;padding-right:4px!important}
 .activity-panel{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) auto!important}
+.pl-kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+@media(max-width:900px){.pl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.pl-payback.good strong{color:var(--accent)!important}.pl-payback.slow strong{color:#f0b429!important}.pl-payback.bad strong{color:#ff6b57!important}
+.pl-payback{cursor:help}
