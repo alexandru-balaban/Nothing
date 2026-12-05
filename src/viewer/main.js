@@ -423,8 +423,11 @@ document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {speed 
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('xray').onclick = () => setXray(!xray);
 // Pitch camera: each business slide flies the live city to its own view; the scene sits right of the text.
-let fly = null, saved = null;
+let fly = null;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+/** Move the existing camera to a guided viewpoint. */
 function flyTo(target, offset, ms = 1600) {
+  if (reducedMotion.matches) {fly = null; controls.target.copy(target); camera.position.copy(target).add(offset); controls.update(); return;}
   fly = {t0: performance.now(), ms, fromT: controls.target.clone(), fromP: camera.position.clone(), toT: target.clone(), toP: target.clone().add(offset)};
 }
 const hubMid = () => hubPts[0].clone().lerp(hubPts[1], .5);
@@ -451,9 +454,20 @@ $('cover-btn').onclick = () => coverage.toggle();
 const calc = createCalculator($('calc'), $('biz'), {
   onBiz: on => {
     document.body.classList.toggle('pitching', on);
-    if (on) {saved = {mode, xray, t: controls.target.clone(), p: camera.position.clone()};
-      camera.setViewOffset(innerWidth, innerHeight, -innerWidth * .27, 0, innerWidth, innerHeight);}
-    else if (saved) {camera.clearViewOffset(); setXray(saved.xray); if (mode !== saved.mode) setMode(saved.mode); flyTo(saved.t, saved.p.clone().sub(saved.t), 900); saved = null;}
+    for (const el of document.body.children) {
+      if (el.id !== 'biz' && el.id !== 'loading' && el.tagName !== 'SCRIPT') el.inert = on;
+    }
+    keys.clear();
+    for (const act of Object.keys(hold)) hold[act] = false;
+    controls.enabled = !on;
+    if (on) {
+      coverage.toggle(false);
+      controls.enableDamping = false; controls.update();
+      camera.setViewOffset(innerWidth, innerHeight, innerWidth > 700 ? -innerWidth * .27 : 0, 0, innerWidth, innerHeight);
+    } else {
+      if (fly) {controls.target.copy(fly.toT); camera.position.copy(fly.toP); fly = null;}
+      camera.clearViewOffset(); controls.update(); controls.enableDamping = true;
+    }
   },
   onSlide: i => {
     const v = PITCH_VIEWS[i] || PITCH_VIEWS[0];
@@ -461,6 +475,28 @@ const calc = createCalculator($('calc'), $('biz'), {
   },
 });
 $('calc-btn').onclick = () => calc.toggle();
+$('presentation-btn').onclick = () => calc.business(true);
+
+let wheelTotal = 0, wheelTime = 0, wheelAdvanceTime = 0, wheelLocked = false;
+$('biz').addEventListener('wheel', e => {
+  if (!calc.bizOpen || e.ctrlKey || e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  for (let el = e.target; el && el !== $('biz'); el = el.parentElement) {
+    if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return;
+  }
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+  e.preventDefault();
+  const now = performance.now();
+  if (now - wheelTime > 220 && now - wheelAdvanceTime > 650) {wheelTotal = 0; wheelLocked = false;}
+  wheelTime = now;
+  if (wheelLocked) return;
+  const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+  if (Math.sign(delta) !== Math.sign(wheelTotal)) wheelTotal = 0;
+  wheelTotal += delta;
+  if (Math.abs(wheelTotal) < 60) return;
+  wheelLocked = true;
+  wheelAdvanceTime = now;
+  calc.slide(Math.sign(wheelTotal));
+}, {passive: false});
 
 // ---------- camera keys and buttons ----------
 const mid = hubPts[0].clone().lerp(hubPts[1], .5);
@@ -469,7 +505,13 @@ home();
 const keys = new Set();
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if (calc.bizOpen && (k === 'arrowright' || k === 'arrowleft')) {e.preventDefault(); calc.slide(k === 'arrowright' ? 1 : -1); return;}
+  if (e.target.matches('input, textarea, select, [contenteditable="true"]')) return;
+  if (calc.bizOpen) {
+    if (k === 'escape' || k === 'b') {e.preventDefault(); calc.business(false); return;}
+    if (k === 'arrowright' || k === 'pagedown' || (k === ' ' && !e.target.closest('button'))) {e.preventDefault(); if (!e.repeat) calc.slide(1);}
+    else if (k === 'arrowleft' || k === 'pageup') {e.preventDefault(); if (!e.repeat) calc.slide(-1);}
+    return;
+  }
   if (k === ' ') {e.preventDefault(); setPlaying(!playing); return;}
   if (k === 'x') return setXray(!xray);
   if (k === 'm') return calc.toggle();
@@ -526,7 +568,7 @@ function adapt(dt) {
   if (quality === 1) pixelRatio = 1; else bloom.enabled = false;
   renderer.setPixelRatio(pixelRatio); composer.setPixelRatio(pixelRatio); resize();
 }
-function resize() {if (calc?.bizOpen) camera.setViewOffset(innerWidth, innerHeight, -innerWidth * .27, 0, innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const m of lineMats) m.resolution.set(innerWidth, innerHeight);}
+function resize() {if (calc?.bizOpen) camera.setViewOffset(innerWidth, innerHeight, innerWidth > 700 ? -innerWidth * .27 : 0, 0, innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const m of lineMats) m.resolution.set(innerWidth, innerHeight);}
 addEventListener('resize', resize); resize();
 const m4 = new T.Matrix4(), q = new T.Quaternion(), ONE = new T.Vector3(1, 1, 1), Z = new T.Vector3(0, 0, 1), tmp = new T.Vector3(), tmp2 = new T.Vector3();
 const KMH = 40 * 1000 / 60;   // 40 km/h in metres per simulated minute
@@ -537,7 +579,8 @@ renderer.setAnimationLoop(now => {
   if (fly) {const k = Math.min(1, (now - fly.t0) / fly.ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     controls.target.lerpVectors(fly.fromT, fly.toT, e); camera.position.lerpVectors(fly.fromP, fly.toP, e); if (k >= 1) fly = null;}
   adapt((now - (adapt.last ?? now)) / 1000); adapt.last = now;
-  moveByKeys(dt); controls.update(); coverage.update(now);
+  if (!calc.bizOpen) moveByKeys(dt);
+  controls.update(); coverage.update(now);
   if (playing) {minute = Math.min(12 * 60, minute + dt * 6 * speed); if (mode === 'tunnel') tunnelT += dt * speed;}
   $('clock').textContent = clockText(minute);
   const today = mode === 'today';
@@ -608,3 +651,4 @@ renderer.setAnimationLoop(now => {
 window.__viewer = {camera, controls, setMode, setPlaying, trucks, lastMile, entry, nodes: nodeXZ.length, reach: fromEntry.dist.filter(Number.isFinite).length};
 $('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 500);
 setPlaying(true);
+calc.business(true);

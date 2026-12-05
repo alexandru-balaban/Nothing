@@ -105,8 +105,7 @@ export function createCoverage({scene, camera, controls, canvas, terrain, map, s
       <div><span>Supermarkets</span><b data-c="sm"></b></div>
       <div><span>Restaurants, cafés, hotels, schools, hospitals</span><b data-c="poi"></b></div>
       <div><span>Offices, shops &amp; other businesses</span><b data-c="est"></b></div>
-    </div>
-    <p class="cover-note">Supermarkets and places from OpenStreetMap. Pallets per place and all other businesses (from building floor area) are our estimates.</p>`;
+    </div>`;
   document.body.append(panel);
   const c = k => panel.querySelector(`[data-c="${k}"]`), range = panel.querySelector('input');
 

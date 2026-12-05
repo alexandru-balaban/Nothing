@@ -86,13 +86,13 @@
   .calc-vol.small{margin:4px 0} .calc-vol.small b{font-size:26px}
   .calc-cap{font-size:13px;color:var(--dim);margin:2px 0 0}
   /* Business model: two slides in the pitch deck's style, over the live 3D city */
-  .biz{position:fixed;inset:0;z-index:32;user-select:text;pointer-events:none}
+  .biz{position:fixed;inset:0;z-index:32;user-select:text}
   .biz[hidden]{display:none}
   body.pitching .bar,body.pitching .legend,body.pitching .dock,body.pitching .tools,body.pitching .toast,body.pitching .label.tunnel{display:none!important}
   .biz .x,.biz .slide-nav{pointer-events:auto}
   .biz .pitch{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--ps,1));transform-origin:center}
   .biz .slide{position:absolute;inset:0}
-  .biz .slide[hidden]{display:block;visibility:hidden}
+  .biz .slide[hidden]{display:none}
   .biz .scrim{position:absolute;inset:-400px 0 -400px -600px;background:linear-gradient(90deg,rgba(7,11,16,.97) 0%,rgba(7,11,16,.93) 62%,rgba(7,11,16,.6) 72%,rgba(7,11,16,0) 84%);opacity:0;transition:opacity .5s}
   .biz .slide.in .scrim{opacity:1}
   .biz .text{position:absolute;left:112px;top:96px;width:800px;pointer-events:auto}
@@ -172,8 +172,50 @@
   .biz .progress{position:absolute;left:0;right:0;bottom:0;height:3px} .biz .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
   .biz .x{position:absolute;right:24px;top:22px;font:inherit;font-size:20px;color:var(--ink);background:#0b1118cc;border:1px solid var(--rule);border-radius:10px;width:42px;height:42px;cursor:pointer}
   .biz .slide-nav{position:absolute;bottom:22px;right:28px;display:flex;align-items:center;gap:12px}
-  .biz .slide-nav button{font:inherit;font-size:18px;color:var(--ink);background:#0b1118cc;border:1px solid var(--rule);border-radius:10px;width:40px;height:36px;cursor:pointer}
-  .biz .dots{display:flex;gap:6px} .biz .dots i{width:8px;height:8px;border-radius:50%;background:#ffffff40;cursor:pointer} .biz .dots i.on{background:var(--accent)}
+  .biz .slide-nav button{font:inherit;font-size:16px;color:var(--ink);background:#0b1118ee;border:1px solid var(--rule);border-radius:10px;min-width:44px;height:44px;padding:0 12px;cursor:pointer}
+  .biz .slide-nav button:disabled{opacity:.35;cursor:default}
+  .biz .dots{display:flex;gap:2px}
+  .biz .dots button{position:relative;min-width:28px;width:28px;padding:0;border:0;background:transparent}
+  .biz .dots button::after{content:'';position:absolute;left:10px;top:18px;width:8px;height:8px;border-radius:50%;background:#ffffff40}
+  .biz .dots button.on::after{background:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .biz .pfoot{bottom:80px}
+  @media(max-width:700px){
+    .biz .pitch{inset:0 0 86px;transform:none;width:auto;height:auto;overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:80px 24px 24px;background:linear-gradient(90deg,#070b10ed,#070b10b3)}
+    .biz .slide{position:relative}
+    .biz .scrim,.biz .pfoot,.biz .progress{display:none}
+    .biz .text{position:static;width:auto}
+    .biz h2{font-size:clamp(38px,9vw,62px)}
+    .biz .eyebrow{font-size:12px;line-height:1.6;margin-bottom:16px}
+    .biz .tiles,.biz .glass,.biz .jam,.biz .plans,.biz .steps,.biz .who,.biz .asks{width:auto}
+    .biz .tiles,.biz .who,.biz .steps{grid-template-columns:1fr}
+    .biz .tiles b{font-size:38px}
+    .biz .lead{font-size:22px}
+    .biz .flowrow span{font-size:15px;padding:7px 10px}
+    .biz .jamrow{grid-template-columns:1fr 1fr 55px;gap:8px}
+    .biz .jamrow span,.biz .jamrow .same{font-size:13px}
+    .biz .asks span{font-size:18px}
+    .biz .day-row{gap:16px;flex-wrap:wrap}
+    .biz .slide-nav{bottom:18px;left:12px;right:12px;justify-content:center;gap:4px}
+    .biz .dots button{min-width:24px;width:24px}
+    .biz .dots button::after{left:8px}
+    .bar{gap:6px;padding:9px}
+    .bar span{display:none}
+    .dock{max-width:calc(100vw - 16px);overflow:auto;gap:4px}
+    .cover{max-width:calc(100vw - 36px);max-height:calc(100dvh - 100px);overflow:auto}
+    .calc{padding:24px 18px}
+    .calc-head{flex-wrap:wrap}
+    .calc-grid{grid-template-columns:repeat(2,1fr)}
+    .calc-fields{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .biz .cap,.biz .scrim,.biz .progress i{transition:none;transform:none}
+  }
+  @media(max-width:400px){
+    .biz .pitch{bottom:130px}
+    .biz .slide-nav{flex-wrap:wrap}
+    .biz .dots{order:-1;flex-basis:100%;justify-content:center}
+  }
   .cover{position:fixed;left:18px;top:74px;width:380px;z-index:25;padding:18px 20px;border-radius:18px;background:rgba(10,16,22,.9);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);box-shadow:0 24px 60px #0009;user-select:text}
   .cover[hidden]{display:none}
   body.covering .legend{display:none!important}
@@ -203,7 +245,7 @@
 </head>
 <body>
 <div id="stage" aria-label="3D map of Zürich"></div>
-<div class="bar"><b>nothing<i>.</i></b><span>Zürich · city viewer</span><a class="pitch-link" href="/pitch/">▶ Pitch</a></div>
+<div class="bar"><b>nothing<i>.</i></b><span>Zürich · city viewer</span><button class="pitch-link" id="presentation-btn" title="Presentation (B)">▶ Presentation</button></div>
 <div class="tools" aria-label="Camera">
   <button data-act="zin" title="Zoom in (R)" aria-label="Zoom in">+</button>
   <button data-act="zout" title="Zoom out (F)" aria-label="Zoom out">−</button>
@@ -319,8 +361,8 @@
     <div class="pfoot"><span class="badge">NOTHING.</span><span>START HACK ZÜRICH 2026 · CARGO SOUS TERRAIN</span><span class="pnum" data-biz="num"></span></div>
     <div class="progress"><i data-biz="bar"></i></div>
   </div>
-  <button class="x biz-close" aria-label="Close business model" title="Close (B)">×</button>
-  <nav class="slide-nav"><button class="nav-prev" aria-label="Previous slide">←</button><span class="dots"></span><button class="nav-next" aria-label="Next slide">→</button></nav>
+  <button class="x biz-close" aria-label="Skip presentation and explore map" title="Explore map (Escape)">×</button>
+  <nav class="slide-nav" aria-label="Presentation slides"><button class="nav-prev" aria-label="Previous slide">←</button><span class="dots"></span><button class="nav-next" aria-label="Next slide">→</button></nav>
 </div>
 <div class="calc" id="calc" hidden role="dialog" aria-label="Tunnel calculator"></div>
 
