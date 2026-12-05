@@ -7,18 +7,18 @@
 <link rel="icon" href="/mark.svg">
 <style>
   @font-face{font-family:Inter;src:url('/fonts/interface.woff2') format('woff2');font-weight:100 900;font-display:swap}
-  :root{--accent:#36D399;--red:#ff4d3d;--blue:#7fb6ff;--ink:#e8f3ee;--dim:#8fa59a;--panel:#0b1118eb;--rule:#ffffff1f}
+  :root{--accent:#da291c;--red:#f5a04f;--blue:#7fb6ff;--ink:#e8f3ee;--dim:#8fa59a;--panel:#0b1118eb;--rule:#ffffff1f}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#0b1118;color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden;user-select:none}
   #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%;outline:none}
   button{font:inherit;color:inherit;cursor:pointer}
   .bar{position:fixed;top:14px;left:14px;display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--rule)}
   .bar b{font-weight:850;letter-spacing:-.04em;font-size:19px}.bar b i{font-style:normal;color:var(--accent)}
-  .bar .pitch-link{margin-left:4px;padding:5px 10px;border-radius:8px;background:var(--accent);color:#06140e;font-size:12px;font-weight:800;text-decoration:none;letter-spacing:.02em}
+  .bar .pitch-link{margin-left:4px;padding:5px 10px;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;text-decoration:none;letter-spacing:.02em}
   .bar span{font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
   .tools{position:fixed;right:14px;top:14px;display:flex;flex-direction:column;gap:6px}
   .tools button{width:42px;height:42px;border-radius:10px;background:var(--panel);border:1px solid var(--rule);font-weight:700;font-size:15px}
-  .tools button:hover{border-color:#36d39988}
+  .tools button:hover{border-color:#da291c88}
   /* Cities: Skylines-style bottom toolbar */
   .dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:stretch;gap:10px;padding:8px;border-radius:16px;background:var(--panel);border:1px solid var(--rule);box-shadow:0 18px 50px #0009}
   .seg{display:flex;align-items:center;gap:4px;padding:4px;border-radius:11px;background:#ffffff08}
@@ -54,7 +54,7 @@
   .calc-head b{font-size:18px}
   .calc-actions{display:flex;gap:6px}
   .calc button{font:inherit;color:var(--ink);background:#ffffff10;border:1px solid var(--rule);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px}
-  .calc button[aria-pressed=true]{background:var(--accent);color:#06140e;border-color:var(--accent)}
+  .calc button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
   .calc-vol{display:block;margin:14px 0 8px;font-size:13px;color:var(--dim)}
   .calc-vol b{font-size:24px;color:var(--ink)} .calc-vol em{font-style:normal}
   .calc-vol input{width:100%;accent-color:var(--accent);margin-top:6px}
@@ -124,17 +124,17 @@
   .biz .lanes{display:grid;gap:8px;margin-top:18px;padding:10px;border-radius:30px;border:1.5px solid #7fb6ff55;background:#0a141c}
   .biz .lane{position:relative;height:30px;border-radius:16px;background:#ffffff08;overflow:hidden}
   .biz .lane i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--c) 0 10px,transparent 10px 14px);opacity:.85;transition:width .4s}
-  .biz .lane.in{--c:#36D399} .biz .lane.out{--c:#7fb6ff} .biz .lane.out i{left:auto;right:0}
+  .biz .lane.in{--c:#da291c} .biz .lane.out{--c:#7fb6ff} .biz .lane.out i{left:auto;right:0}
   .biz .lane span{position:absolute;inset:0;display:block;line-height:30px;padding:0 14px;font-size:14px;font-weight:600;text-shadow:0 1px 6px #000,0 0 3px #000}
   .biz .lane.out span{text-align:right}
   .biz .lead{font-size:28px;color:#dfe8e3;font-weight:600;margin-top:22px;letter-spacing:-.01em}
   .biz .jam{margin-top:26px;width:700px;background:rgba(16,24,32,.62);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:20px 24px;backdrop-filter:blur(14px)}
   .biz .jamrow{display:grid;grid-template-columns:190px 1fr 70px;align-items:center;gap:14px;margin:8px 0}
-  .biz .jamrow span{font-size:16px;color:#c9d6d0} .biz .jamrow b{font-size:24px;font-weight:850;color:#ff6b57;text-align:right}
+  .biz .jamrow span{font-size:16px;color:#c9d6d0} .biz .jamrow b{font-size:24px;font-weight:850;color:#f5a04f;text-align:right}
   .biz .jamrow.tun span{color:#fff;font-weight:700} .biz .jamrow.tun b{color:var(--accent)}
   .biz .jambar{position:relative;height:14px;border-radius:7px;background:#ffffff0d;overflow:hidden;display:flex}
   .biz .jambar i{display:block;height:100%;background:#7fb6ff;border-radius:7px 0 0 7px}
-  .biz .jambar s{display:block;height:100%;background:repeating-linear-gradient(135deg,#ff4d3d 0 6px,#ff4d3dbb 6px 12px)}
+  .biz .jambar s{display:block;height:100%;background:repeating-linear-gradient(135deg,#ffb347 0 6px,#ffb347bb 6px 12px)}
   .biz .jamrow.tun .jambar i{background:var(--accent);border-radius:7px}
   .biz .jamrow .same{font-size:16px;color:var(--accent);font-weight:650}
   .biz .jam p{font-size:13px;color:#8496a3;margin:12px 0 0}
@@ -145,7 +145,7 @@
   .biz .plans span{font-size:15px;color:#c9d6d0} .biz .plans i{font-style:normal;font-size:15px;font-weight:700;color:var(--accent)}
   .biz .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px;width:800px}
   .biz .steps>div{background:rgba(16,24,32,.62);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px;backdrop-filter:blur(12px)}
-  .biz .steps>div:last-child{border-color:var(--accent);background:rgba(54,211,153,.08)}
+  .biz .steps>div:last-child{border-color:var(--accent);background:rgba(218,41,28,.08)}
   .biz .steps b{display:block;font-size:40px;font-weight:900;color:var(--accent);letter-spacing:-.03em}
   .biz .steps small{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9fb0bd;margin-top:4px}
   .biz .steps strong{display:block;font-size:21px;margin-top:4px} .biz .steps span{display:block;font-size:15px;color:#c9d6d0;margin-top:8px;line-height:1.4}
@@ -154,10 +154,21 @@
   .biz .who strong{display:block;font-size:22px;color:var(--accent)} .biz .who span{display:block;font-size:16px;color:#c9d6d0;margin-top:6px;line-height:1.4}
   .biz .asks{display:grid;gap:12px;margin-top:30px;width:700px}
   .biz .asks>div{display:flex;align-items:center;gap:18px;background:rgba(16,24,32,.62);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 20px}
-  .biz .asks b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#06140e;font-size:20px;font-weight:900;flex:none}
+  .biz .asks b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:20px;font-weight:900;flex:none}
   .biz .asks span{font-size:22px;font-weight:650}
+  .biz .plans>div{grid-template-columns:150px 1fr auto;align-items:center;gap:18px;padding:16px 22px}
+  .biz .plans>div small{margin:0}
+  .biz .road{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:46px;width:820px}
+  .biz .road .rail{position:absolute;left:28px;right:calc(33.3% - 28px);top:27px;height:4px;border-radius:2px;background:rgba(255,255,255,.14)}
+  .biz .road .rail i{position:absolute;inset:0;background:linear-gradient(90deg,var(--accent),rgba(218,41,28,.35));border-radius:2px}
+  .biz .stop{position:relative;padding-right:24px}
+  .biz .stop b{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#0b1118;border:3px solid var(--accent);font-size:24px;font-weight:900;color:#fff}
+  .biz .stop.on b{background:var(--accent);box-shadow:0 0 40px rgba(218,41,28,.55)}
+  .biz .stop small{display:block;margin-top:18px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:800}
+  .biz .stop strong{display:block;font-size:30px;font-weight:850;letter-spacing:-.02em;margin-top:4px}
+  .biz .stop span{display:block;font-size:17px;color:#c9d6d0;margin-top:6px}
   .biz .pfoot{position:absolute;left:112px;bottom:42px;display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.14em;color:#6f8291;font-weight:600}
-  .biz .pfoot .badge{border:1px solid rgba(54,211,153,.5);color:var(--accent);border-radius:6px;padding:4px 8px;letter-spacing:.1em}
+  .biz .pfoot .badge{border:1px solid rgba(218,41,28,.5);color:var(--accent);border-radius:6px;padding:4px 8px;letter-spacing:.1em}
   .biz .progress{position:absolute;left:0;right:0;bottom:0;height:3px} .biz .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
   .biz .x{position:absolute;right:24px;top:22px;font:inherit;font-size:20px;color:var(--ink);background:#0b1118cc;border:1px solid var(--rule);border-radius:10px;width:42px;height:42px;cursor:pointer}
   .biz .slide-nav{position:absolute;bottom:22px;right:28px;display:flex;align-items:center;gap:12px}
@@ -257,13 +268,12 @@
       <div class="text">
         <p class="eyebrow cap" style="--i:0"><span>Official plans</span> · city &amp; canton</p>
         <h2 class="cap" style="--i:1">The city already<br><em>drew our map.</em></h2>
-        <p class="lead cap" style="--i:2">We build on Zürich's own plans, not next to them.</p>
-        <div class="plans cap" style="--i:3">
-          <div><small>City of Zürich · Sept 2025</small><b>«Stadtraum Hauptbahnhof 2050»</b><span>Fewer cars around HB, Bahnhofquai street removed, in stages to 2050.</span><i>→ our city hub at Europaallee</i></div>
-          <div><small>Kanton Zürich · 2025</small><b>Rail freight Schlieren → Vorbahnhof</b><span>The canton reviews rail freight transfer along exactly our corridor.</span><i>→ our rail hub at Vorbahnhof</i></div>
-          <div><small>Already there</small><b>The SBB track field</b><span>The tunnel follows the rail corridor from Vorbahnhof to the station.</span><i>→ our 3 km tunnel</i></div>
+        <div class="plans cap" style="--i:2">
+          <div><small>City · 2025</small><b>«Stadtraum HB 2050»</b><i>→ city hub Europaallee</i></div>
+          <div><small>Canton · 2025</small><b>Rail freight to Vorbahnhof</b><i>→ rail hub Vorbahnhof</i></div>
+          <div><small>SBB · today</small><b>The track field</b><i>→ our 3 km tunnel</i></div>
         </div>
-        <p class="foot cap" style="--i:4">Sources: Stadt Zürich, Weissbuch «Stadtraum HB 2050» (not binding); Kanton Zürich, Güterverkehr und Logistik, Jahresbericht 2025.</p>
+        <p class="foot cap" style="--i:3">Stadt Zürich, Weissbuch «Stadtraum HB 2050» · Kanton Zürich, Güterverkehr und Logistik 2025</p>
       </div>
     </section>
     <section class="slide" hidden>
@@ -271,12 +281,13 @@
       <div class="text">
         <p class="eyebrow cap" style="--i:0"><span>Roll-out</span> · step by step</p>
         <h2 class="cap" style="--i:1">Start small.<br><em>Then scale.</em></h2>
-        <div class="steps cap" style="--i:2">
-          <div><b>01</b><small>Pilot</small><strong>Rail hub Vorbahnhof</strong><span>Trains bring pallets to Vorbahnhof; vans deliver from there.</span></div>
-          <div><b>02</b><small>Expand</small><strong>The 3 km tunnel</strong><span>Vorbahnhof → Europaallee, 1,800 pallets an hour each way; vans from both ends.</span></div>
-          <div><b>03</b><small>Scale</small><strong>Out-flows</strong><span>Recycling, laundry and crates go back out by tunnel and train instead of trucks.</span></div>
+        <div class="road cap" style="--i:2">
+          <div class="rail"><i></i></div>
+          <div class="stop"><b>1</b><small>Now</small><strong>Rail hub</strong><span>Trains in, vans out</span></div>
+          <div class="stop"><b>2</b><small>Next</small><strong>3 km tunnel</strong><span>Vorbahnhof → Europaallee</span></div>
+          <div class="stop on"><b>3</b><small>Then</small><strong>Out-flows</strong><span>Recycling back out</span></div>
         </div>
-        <p class="foot cap" style="--i:3">Each step pays for the next. The tunnel breaks even at about 2.6 hours of full use a day.</p>
+        <p class="foot cap" style="--i:3">Tunnel break-even: 2.6 h of full use a day.</p>
       </div>
     </section>
     <section class="slide" hidden>
@@ -334,9 +345,9 @@
 </div>
 
 <div class="legend">
-  <div><i style="background:#ff4d3d"></i>Rush-hour delay (measured, Kanton Zürich)</div>
-  <div><i style="background:#ff8a5b;height:7px;width:7px;border-radius:2px"></i>Trucks (illustrative)</div>
-  <div><i style="background:#dfe8ee"></i>Rail in · <i style="background:#7fb6ff"></i>3 km tunnel · <i style="background:#36D399"></i>Van routes</div>
+  <div><i style="background:#ffb347"></i>Rush-hour delay (measured, Kanton Zürich)</div>
+  <div><i style="background:#ffb347;height:7px;width:7px;border-radius:2px"></i>Trucks (illustrative)</div>
+  <div><i style="background:#dfe8ee"></i>Rail in · <i style="background:#7fb6ff"></i>3 km tunnel · <i style="background:#da291c"></i>Van routes</div>
   <div style="margin-top:6px"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Q</kbd><kbd>E</kbd> turn <kbd>R</kbd><kbd>F</kbd> zoom <kbd>Space</kbd> play <kbd>X</kbd> x-ray <kbd>M</kbd> calculator <kbd>G</kbd> coverage <kbd>B</kbd> business</div>
   <p>Tunnel route and hub positions are approximate. Delay lines: Kanton Zürich travel times, Sept 2025.</p>
 </div>

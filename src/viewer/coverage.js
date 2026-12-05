@@ -12,7 +12,7 @@
 import * as T from 'three';
 import {DEFAULTS, breakEvenHours, compute, stateFor, int, money} from './calculator.js';
 
-const GREEN = '#36D399';
+const GREEN = '#da291c';   // brand accent
 const STORE_PALLETS = 279.5 / 166;
 const RATES = {restaurant: .3, cafe: .15, hotel: 1, school: .3, hospital: 5};
 const FLOOR_PER_BUSINESS = 450;   // m² of floor area per estimated business (assumption)

@@ -50,7 +50,7 @@ for (let k = 0; k < 90; k++) {
   const go = arc(h, st, 4 + (k % 3) * 2, 14);
   routesC.push(path(go)); shiftsC.push(shift);
 }
-const C = {truck: new THREE.Color('#ff6a4d'), tunnel: new THREE.Color('#36D399'), van: new THREE.Color('#c9f5d9'), bike: new THREE.Color('#64d4e0'), ltruck: new THREE.Color('#f2c46b'), early: new THREE.Color('#f5a04f'), retail: new THREE.Color('#36D399'), ret: new THREE.Color('#5aa2ff'), store: new THREE.Color('#dfe7e3')};
+const C = {truck: new THREE.Color('#ffb347'), tunnel: new THREE.Color('#da291c'), van: new THREE.Color('#ffd9d4'), bike: new THREE.Color('#64d4e0'), ltruck: new THREE.Color('#f2c46b'), early: new THREE.Color('#f5a04f'), retail: new THREE.Color('#da291c'), ret: new THREE.Color('#5aa2ff'), store: new THREE.Color('#dfe7e3')};
 
 export function createParticles(scene, count) {
   const N = count, geo = new THREE.BufferGeometry();
@@ -145,7 +145,7 @@ export function createDotModel(scene, segments, count = 2600) {
     const gx = (i % cols) / (cols - 1) - .5, gy = Math.floor(i / cols) / Math.ceil(count / cols) - .5;
     P.push({target, grid: new THREE.Vector3(gx * 3.4, gy * 2.6 + .6, 1.6), d: Math.hypot(gx, gy), j: rnd()});
   }
-  const green = new THREE.Color('#36D399'), white = new THREE.Color('#e9f6ef'), tmp = new THREE.Vector3(), c = new THREE.Color();
+  const green = new THREE.Color('#da291c'), white = new THREE.Color('#e9f6ef'), tmp = new THREE.Vector3(), c = new THREE.Color();
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   let t0 = null;
   return {

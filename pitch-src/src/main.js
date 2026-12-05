@@ -9,7 +9,7 @@ const STILL = params.has('still');
 const PRESENTER = params.has('presenter');
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPEED = 0.55, MOVE = 2.2 * SPEED, JUMP = 0.6;
-const ACCENT = new THREE.Color('#36D399'), OFF = new THREE.Color('#8c99a6'), BG = '#0b1118';
+const ACCENT = new THREE.Color('#da291c'), OFF = new THREE.Color('#8c99a6'), BG = '#0b1118';
 
 const slides = [...document.querySelectorAll('.slide')];
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('nothing-pitch') : null;
@@ -274,7 +274,7 @@ function frame(now) {
 }
 
 /* ------------------------------------------------------------------ dot-matrix reveals (playbook 23) */
-function makeReveal(canvas, src, {step = 9, tint = [54, 211, 153], dur = 1.9, keepDots = false} = {}) {
+function makeReveal(canvas, src, {step = 9, tint = [218, 41, 28], dur = 1.9, keepDots = false} = {}) {
   const img = new Image(); img.src = src;
   let samples = null, start = null, raf = 0;
   const ready = img.decode().then(() => {

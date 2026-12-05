@@ -15,7 +15,7 @@ import {loadMapFile, makeTerrain, project} from '../scene-terrain.js';
 import {createCalculator} from './calculator.js';
 import {createCoverage} from './coverage.js';
 
-const GREEN = '#36D399', BLUE = '#7fb6ff', RED = '#ff4d3d', ORANGE = '#ff8a5b';
+const GREEN = '#da291c', BLUE = '#7fb6ff', RED = '#ff9f1c', ORANGE = '#ffc061';   // GREEN = brand accent (now red); RED/ORANGE = traffic, now amber
 // Approximate positions. Two hubs at the two ends of the tunnel; vans leave from both.
 const HUBS = [
   {id: 'vb', name: 'Vorbahnhof', tag: 'RAIL HUB', lon: 8.5000, lat: 47.3885},
@@ -315,7 +315,7 @@ for (const c of congestion.corridors) {
   const pts = c.path.map(([lon, lat]) => project(lon, lat)).filter(([x, z]) => inMap(x, z)).map(([x, z]) => ground(x, z, 9));
   if (pts.length < 2) continue;
   const strength = Math.min(1, (ratio - 1) / .45);
-  const col = new T.Color('#ffb03b').lerp(new T.Color(RED), strength);
+  const col = new T.Color('#ffd27a').lerp(new T.Color(RED), strength);
   const l = thickLines(segPositions(pts), col, 3 + 5 * strength, {opacity: .9, order: 6});
   redGroup.add(l); corridorLines.push(l);
 }
