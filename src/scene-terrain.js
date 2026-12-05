@@ -104,9 +104,10 @@ export function makeTerrain(raw, detailedBuildings, opts = {}) {
   const bPos=[],bCol=[],bFaces=[];
   const roof=paint('#60788a'),wall=paint('#314655');
   const build = detailedBuildings || raw.buildings;
-  for(const [height,ring] of build){
+  for(let [height,ring] of build){
     if(ring.length<3) continue;
     const cx=ring.reduce((s,p)=>s+p[0],0)/ring.length, cz=ring.reduce((s,p)=>s+p[1],0)/ring.length;
+    if(opts.towers){const r=Math.abs(Math.sin(cx*.731+cz*1.913)*9631.17)%1; if(height>=11&&r<opts.towers)height*=1.8+r/opts.towers*2.6;}
     const floor=h(cx,cz), top=floor+Math.max(5,height)*1.95+5;
     const shade=.69+ .41*Math.abs(Math.sin(cx*.061+cz*.053));
     const poly=ring.map(p=>new T.Vector2(...p));
@@ -129,18 +130,22 @@ export function makeTerrain(raw, detailedBuildings, opts = {}) {
   const cutCenter={value:new T.Vector2(0,0)},cutRadius={value:-1};
   if(architecture)architecture.material.onBeforeCompile=(shader)=>{
     shader.uniforms.cutCenter=cutCenter;shader.uniforms.cutRadius=cutRadius;
+    shader.uniforms.windowRange={value:opts.windowRange??440};shader.uniforms.windowLit={value:opts.windowLit??.895};
+    shader.uniforms.windowGlow={value:new T.Color(opts.windowGlow??'#000000')};shader.uniforms.windowGlowMix={value:opts.windowGlow?1:0};
     shader.vertexShader='varying vec2 mapXZ; varying vec3 mapXYZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nmapXZ=position.xz;mapXYZ=position;');
-    shader.fragmentShader='varying vec2 mapXZ;varying vec3 mapXYZ;uniform vec2 cutCenter;uniform float cutRadius;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(cutRadius>0. && distance(mapXZ,cutCenter)<cutRadius) discard;').replace('#include <color_fragment>', `#include <color_fragment>
-      if(distance(mapXYZ,cameraPosition)<440.){
+    shader.fragmentShader='varying vec2 mapXZ;varying vec3 mapXYZ;uniform vec2 cutCenter;uniform float cutRadius;uniform float windowRange;uniform float windowLit;uniform vec3 windowGlow;uniform float windowGlowMix;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(cutRadius>0. && distance(mapXZ,cutCenter)<cutRadius) discard;').replace('#include <color_fragment>', `#include <color_fragment>
+      float winFade=1.-smoothstep(windowRange*.7,windowRange,distance(mapXYZ,cameraPosition));
+      if(winFade>0.){
         vec3 surfN=normalize(cross(dFdx(mapXYZ),dFdy(mapXYZ)));
         if(abs(surfN.y)<.15){
           vec2 axis=normalize(vec2(surfN.z,-surfN.x));
           float u=dot(mapXYZ.xz,axis)/3.35, v=mapXYZ.y/3.65;
           vec2 cell=fract(vec2(u,v));
           float pane=step(.20,cell.x)*step(cell.x,.77)*step(.30,cell.y)*step(cell.y,.80);
-          float lit=step(.895,fract(sin(dot(floor(vec2(u,v)),vec2(17.13,31.7)))*463.53));
+          float lit=step(windowLit,fract(sin(dot(floor(vec2(u,v)),vec2(17.13,31.7)))*463.53));
           vec3 glass=mix(vec3(.034,.070,.094),vec3(.21,.19,.15),lit);
-          diffuseColor.rgb=mix(diffuseColor.rgb,glass,pane*.78);
+          glass=mix(glass,windowGlow,lit*windowGlowMix);
+          diffuseColor.rgb=mix(diffuseColor.rgb,glass,pane*.78*winFade);
         }
       }`);
 

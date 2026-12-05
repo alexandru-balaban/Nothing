@@ -8,6 +8,7 @@ import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 import {loadMapFile, makeTerrain, project} from '../scene-terrain.js';
+import {createCalculator} from './calculator.js';
 
 const GREEN = '#36D399', BLUE = '#7fb6ff', RED = '#ff4d3d', ORANGE = '#ff8a5b';
 // Approximate positions. Two separate hubs, as in the «Stadtraum HB 2050» area.
@@ -46,7 +47,7 @@ const PALETTE = {
   low: [{roof: '#9fd6a4', wall: '#4f7d5a'}, {roof: '#e8c48a', wall: '#8a6a3e'}, {roof: '#e89a86', wall: '#8a4d42'},
     {roof: '#b8a6e0', wall: '#5f5288'}, {roof: '#86d4cf', wall: '#3f7672'}, {roof: '#d9d3c4', wall: '#77705f'}],
 };
-const terrain = makeTerrain(map, structures, {palette: PALETTE});
+const terrain = makeTerrain(map, structures, {palette: PALETTE, towers: .07, windowRange: 1800, windowLit: .72, windowGlow: '#ffd27a'});
 scene.add(terrain.group);
 const {x: EX, z: EZ, step: ES, nx: ENX, nz: ENZ} = map.elevation;
 const inMap = (x, z) => x > EX && x < EX + (ENX - 1) * ES && z > EZ && z < EZ + (ENZ - 1) * ES;
@@ -113,6 +114,61 @@ const stores = (Array.isArray(storeData) ? storeData : storeData.stores)
 const hbPoint = (() => {const [x, z] = project(8.5403, 47.3779); return nearestNode(x, z);})();
 const mainNet = dijkstra(hbPoint).dist, connected = i => Number.isFinite(mainNet[i]);
 for (const s of stores) s.node = nearestNode(s.x, s.z, connected);
+
+// ---------- a livelier city: trees in woods and parks, everyday traffic ----------
+// Decoration only: tree positions are random points inside mapped woods and parks.
+let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function inside(x, z, ring) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, zi] = ring[i], [xj, zj] = ring[j];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
+const treeSpots = [];
+for (const [kind, ring] of map.green) {
+  const per = kind === 'wood' ? 900 : kind === 'grass' ? 2600 : 0; if (!per || ring.length < 3) continue;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const [x, z] of ring) {x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);}
+  const tries = Math.min(400, Math.round((x1 - x0) * (z1 - z0) / per));
+  for (let i = 0; i < tries && treeSpots.length < 45000; i++) {
+    const x = x0 + rand() * (x1 - x0), z = z0 + rand() * (z1 - z0);
+    if (inMap(x, z) && inside(x, z, ring)) treeSpots.push([x, z, kind === 'wood']);
+  }
+}
+const treeGeo = new T.IcosahedronGeometry(1, 0); treeGeo.translate(0, 1, 0);
+const trees = new T.InstancedMesh(treeGeo, new T.MeshBasicMaterial({vertexColors: false}), treeSpots.length);
+{
+  const shades = ['#2f7d4f', '#3c9a5c', '#2a6b48', '#4daa63', '#5a9e48'].map(c => new T.Color(c));
+  const m = new T.Matrix4(), sc = new T.Vector3(), pos = new T.Vector3(), rot = new T.Quaternion();
+  treeSpots.forEach(([x, z, wood], i) => {
+    const r = (wood ? 7 : 5) + rand() * 5;
+    sc.set(r, r * (1.3 + rand() * .6), r); pos.set(x, terrain.height(x, z) - 1, z);
+    rot.setFromAxisAngle(new T.Vector3(0, 1, 0), rand() * 6.28);
+    trees.setMatrixAt(i, m.compose(pos, rot, sc));
+    trees.setColorAt(i, shades[Math.floor(rand() * shades.length)].clone().multiplyScalar(.75 + rand() * .4));
+  });
+}
+terrain.group.add(trees);
+
+// Everyday traffic: small cars shuttling along city streets (not the freight model).
+const CAR_ROADS = new Set(['primary', 'secondary', 'tertiary', 'minor', 'trunk']);
+const carPaths = map.roads.filter(([k, p]) => CAR_ROADS.has(k) && p.length > 1 && inMap(...p[0]))
+  .map(([, p]) => measured(p.map(([x, z]) => ground(x, z, 4)))).filter(p => p.len > 120);
+const CARS = Math.min(1400, carPaths.length);
+const carGeo = new T.BoxGeometry(7, 5, 13);
+const cars = new T.InstancedMesh(carGeo, new T.MeshBasicMaterial(), CARS);
+const carState = [];
+{
+  const tints = ['#f4f1e8', '#ffd166', '#9ad7ff', '#ff9e7a', '#c8d0d8'].map(c => new T.Color(c));
+  for (let i = 0; i < CARS; i++) {
+    const path = carPaths[Math.floor(rand() * carPaths.length)];
+    carState.push({path, d: rand() * path.len * 2, v: 25 + rand() * 20});
+    cars.setColorAt(i, tints[Math.floor(rand() * tints.length)]);
+  }
+}
+scene.add(cars);
 
 // ---------- red lines: measured rush-hour delay corridors ----------
 const redGroup = new T.Group(); scene.add(redGroup);
@@ -224,6 +280,8 @@ $('play').onclick = () => setPlaying(!playing);
 document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => {speed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));});
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('xray').onclick = () => setXray(!xray);
+const calc = createCalculator($('calc'));
+$('calc-btn').onclick = () => calc.toggle();
 
 // ---------- camera keys and buttons ----------
 const mid = hubPts[0].clone().lerp(hubPts[1], .5);
@@ -234,6 +292,8 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === ' ') {e.preventDefault(); setPlaying(!playing); return;}
   if (k === 'x') return setXray(!xray);
+  if (k === 'c') return calc.toggle();
+  if (k === 'escape' && calc.isOpen) return calc.open(false);
   if (k === 'h') return home();
   if (k === 't') return setMode('today');
   if (k === 'y') return setMode('tunnel');
@@ -243,7 +303,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
 const Y = new T.Vector3(0, 1, 0);
-const orbit = a => camera.position.copy(controls.target).add(camera.position.clone().sub(controls.target).applyAxisAngle(Y, a));
+const orbit = a => {const off = camera.position.clone().sub(controls.target).applyAxisAngle(Y, a); camera.position.copy(controls.target).add(off);};
 const zoom = f => {const off = camera.position.clone().sub(controls.target); camera.position.copy(controls.target).add(off.setLength(Math.min(controls.maxDistance, Math.max(controls.minDistance, off.length() * f))));};
 const hold = {};
 document.querySelectorAll('.tools button').forEach(b => {
@@ -312,6 +372,16 @@ renderer.setAnimationLoop(now => {
     m4.compose(tmp.setY(tmp.y + 6), q, ONE); vans.setMatrixAt(vanCount++, m4);
   }
   vans.count = vanCount; vans.instanceMatrix.needsUpdate = true;
+
+  // Everyday traffic keeps moving; the freight sim speed applies.
+  for (let i = 0; i < CARS; i++) {
+    const c = carState[i], loop = c.path.len * 2; c.d = (c.d + c.v * dt * speed * (playing ? 1 : 0)) % loop;
+    const along = c.d < c.path.len ? c.d : loop - c.d, back = c.d >= c.path.len;
+    at(c.path, along, tmp); at(c.path, back ? along - 6 : along + 6, tmp2);
+    m4.lookAt(tmp2.setY(tmp.y), tmp, Y); q.setFromRotationMatrix(m4);
+    m4.compose(tmp, q, ONE); cars.setMatrixAt(i, m4);
+  }
+  cars.instanceMatrix.needsUpdate = true;
 
   // Containers in the tunnel (always flowing; seen from above in x-ray).
   let bi = 0; const flow = (now / 1000) * 30 * speed;
