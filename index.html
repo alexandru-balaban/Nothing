@@ -170,6 +170,9 @@
   .biz .stop small{display:block;margin-top:18px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:800}
   .biz .stop strong{display:block;font-size:30px;font-weight:850;letter-spacing:-.02em;margin-top:4px}
   .biz .stop span{display:block;font-size:17px;color:#c9d6d0;margin-top:6px}
+  .biz .tiles.three{grid-template-columns:repeat(3,1fr);width:820px}
+  .biz .tiles.words b{font-size:30px;letter-spacing:-.02em;margin-top:8px}
+  .biz .tiles.words span{font-size:16px}
   .biz .pfoot{position:absolute;left:112px;bottom:42px;display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.14em;color:#6f8291;font-weight:600}
   .biz .pfoot .badge{border:1px solid rgba(218,41,28,.5);color:var(--accent);border-radius:6px;padding:4px 8px;letter-spacing:.1em}
   .biz .progress{position:absolute;left:0;right:0;bottom:0;height:3px} .biz .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
@@ -276,7 +279,6 @@
           <div><small>Payback</small><b data-f="payback"></b><span>discounted <em data-f="disc"></em></span></div>
           <div><small>Every year vs trucks</small><b data-f="yearly"></b><span><em data-f="total"></em> per pallet · truck <em data-f="direct"></em></span></div>
         </div>
-        <p class="foot cap" style="--i:5" data-biz="fine"></p>
       </div>
     </section>
     <section class="slide" hidden>
@@ -293,7 +295,6 @@
           <div><small>Pallets it holds</small><b data-f="slots"></b><span data-f="geom"></span></div>
           <div><small>Storage as a service</small><b data-f="rev"></b><span><em data-f="price"></em> per pallet per night · <em data-f="per"></em> off every pallet</span></div>
         </div>
-        <p class="foot cap" style="--i:4">Storage priced like Swiss logistics space (JLL 2025 median rent, 2 m² per pallet place).<span data-f="free"></span></p>
       </div>
     </section>
     <section class="slide" hidden>
@@ -306,7 +307,6 @@
           <div class="jamrow"><span>Dietikon → Zürich</span><div class="jambar"><i style="width:44%"></i><s style="width:18%"></s></div><b>+41%</b></div>
           <div class="jamrow"><span>Winterthur → Zürich</span><div class="jambar"><i style="width:59%"></i><s style="width:37%"></s></div><b>+63%</b></div>
           <div class="jamrow tun"><span>Our tunnel</span><em class="same">same time, rush hour or not</em><b>±0</b></div>
-          <p>Extra travel time in the morning rush vs off-peak, measured by Kanton Zürich (Dietikon 14 → 20 min, Winterthur 19 → 31 min). The tunnel: 3 km at 36 km/h, 5 min every time.</p>
         </div>
         <div class="tiles cap" style="--i:4">
           <div><small>Heavy truck tours into the city</small><b class="good">−91%</b><span>22 → 2 on the app's simulated day</span></div>
@@ -319,10 +319,10 @@
       <div class="text">
         <p class="eyebrow cap" style="--i:0"><span>Official plans</span> · city &amp; canton</p>
         <h2 class="cap" style="--i:1">The city already<br><em>drew our map.</em></h2>
-        <div class="plans cap" style="--i:2">
-          <div><small>City · 2025</small><b>«Stadtraum HB 2050»</b><i>→ city hub Europaallee</i></div>
-          <div><small>Canton · 2025</small><b>Rail freight to Vorbahnhof</b><i>→ rail hub Vorbahnhof</i></div>
-          <div><small>SBB · today</small><b>The track field</b><i>→ our 3 km tunnel</i></div>
+        <div class="tiles words three cap" style="--i:2">
+          <div><small>City · 2025</small><b>«Stadtraum HB 2050»</b><span>→ city hub Europaallee</span></div>
+          <div><small>Canton · 2025</small><b>Rail freight to Vorbahnhof</b><span>→ rail hub Vorbahnhof</span></div>
+          <div><small>SBB · today</small><b>The track field</b><span>→ our 3 km tunnel</span></div>
         </div>
       </div>
     </section>
@@ -331,11 +331,10 @@
       <div class="text">
         <p class="eyebrow cap" style="--i:0"><span>Roll-out</span> · step by step</p>
         <h2 class="cap" style="--i:1">Start small.<br><em>Then scale.</em></h2>
-        <div class="road cap" style="--i:2">
-          <div class="rail"><i></i></div>
-          <div class="stop"><b>1</b><small>Now</small><strong>Rail hub</strong><span>Trains in, vans out</span></div>
-          <div class="stop"><b>2</b><small>Next</small><strong>3 km tunnel</strong><span>Vorbahnhof → Europaallee</span></div>
-          <div class="stop on"><b>3</b><small>Then</small><strong>Out-flows</strong><span>Recycling back out</span></div>
+        <div class="tiles words three cap" style="--i:2">
+          <div><small>01 · Now</small><b>Rail hub</b><span>Trains in, vans out</span></div>
+          <div><small>02 · Next</small><b>3 km tunnel</b><span>Vorbahnhof → Europaallee</span></div>
+          <div><small>03 · Then</small><b>Out-flows</b><span>Recycling back out</span></div>
         </div>
       </div>
     </section>
@@ -344,11 +343,11 @@
       <div class="text">
         <p class="eyebrow cap" style="--i:0"><span>Everyone wins</span> · who gets what</p>
         <h2 class="cap" style="--i:1">Four customers.<br><em>One line.</em></h2>
-        <div class="who cap" style="--i:2">
-          <div><strong>Shops &amp; hotels</strong><span>Cheaper than the truck, on time, no loading bay fights.</span></div>
-          <div><strong>Recyclers &amp; laundries</strong><span>A ride out of the city in containers that would go back empty.</span></div>
-          <div><strong>The city</strong><span>The goods side of its car-free station area.</span></div>
-          <div><strong>Residents</strong><span>Fewer trucks, quieter mornings, streets for people.</span></div>
+        <div class="tiles words cap" style="--i:2">
+          <div><small>Pay per pallet</small><b>Shops &amp; hotels</b><span>Cheaper than the truck, on time</span></div>
+          <div><small>Pay for the ride out</small><b>Recyclers &amp; laundries</b><span>Containers that would go back empty</span></div>
+          <div><small>Gets its plan</small><b>The city</b><span>Goods for the car-free station area</span></div>
+          <div><small>Get their streets</small><b>Residents</b><span>Fewer trucks, quieter mornings</span></div>
         </div>
       </div>
     </section>
@@ -357,10 +356,10 @@
       <div class="text">
         <p class="eyebrow cap" style="--i:0"><span>Our ask</span> · next step</p>
         <h2 class="cap" style="--i:1">Let's build<br><em>the 3 km.</em></h2>
-        <div class="asks cap" style="--i:2">
-          <div><b>1</b><span>Space for the rail hub at Vorbahnhof</span></div>
-          <div><b>2</b><span>Night train slots into Vorbahnhof</span></div>
-          <div><b>3</b><span>Three anchor customers: a retailer, a hotel, a recycler</span></div>
+        <div class="tiles words three cap" style="--i:2">
+          <div><small>Ask 01</small><b>Hub space</b><span>At Vorbahnhof</span></div>
+          <div><small>Ask 02</small><b>Train slots</b><span>At night, into Vorbahnhof</span></div>
+          <div><small>Ask 03</small><b>3 anchor customers</b><span>Retailer, hotel, recycler</span></div>
         </div>
         <p class="lead cap" style="--i:3">Nothing on the streets. <em>Everything delivered.</em></p>
       </div>
