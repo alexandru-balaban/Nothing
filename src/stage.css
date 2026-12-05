@@ -52,3 +52,17 @@ dialog .button.secondary{background:#0b1118!important}
 #decision-overview .decision-grid>article{height:100%;display:flex;flex-direction:column}
 #decision-overview .decision-impact>[data-part="traffic-data"]{flex:1;display:flex;flex-direction:column}
 #decision-overview .decision-impact .decision-trips{margin-top:auto}
+/* traffic card: before/after bars */
+.tbars-legend{display:flex;gap:16px;margin:14px 0 6px;font-size:12px;color:var(--dim)}
+.tbars-legend span{display:inline-flex;align-items:center;gap:6px}
+.tbars-legend i,.tbar-row i{display:inline-block;border-radius:3px}
+.tbars-legend i{width:10px;height:10px}
+.tbars-legend .truck,.tbar-row .truck{background:#ff8a5b}
+.tbars-legend .tunnel,.tbar-row .tunnel{background:var(--accent)}
+.tbars{display:grid;gap:14px;margin:8px 0 16px}
+.tbar-head{display:flex;justify-content:space-between;font-size:13px;color:#cfe0d7;margin-bottom:5px}
+.tbar-head b{font-weight:800}.tbar-head b.good{color:var(--accent)}.tbar-head b.bad{color:#ff6b57}
+.tbar-row{display:flex;align-items:center;gap:8px;height:16px;margin-top:3px}
+.tbar-row i{height:10px;min-width:2px}
+.tbar-row em{font-style:normal;font-size:12px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+#decision-overview .decision-impact h2{font-size:clamp(22px,2.2vw,30px)!important}

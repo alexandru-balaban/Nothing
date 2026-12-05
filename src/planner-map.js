@@ -10,6 +10,19 @@ function unproject([x,y]){
   return [360*x/earthPixels-180,Math.atan(Math.sinh(Math.PI*(1-2*y/earthPixels)))*180/Math.PI].map(v=>Number(v.toFixed(6)));
 }
 
+// Only the places that matter for the story; the basemap's own labels are blurred away.
+export const PLACES=[['ZÜRICH',8.541,47.378,15],['Dietikon',8.401,47.404,11],['Baden',8.306,47.474,11],['Lenzburg',8.175,47.389,11],['Zürichsee',8.62,47.29,11,'italic']];
+export function placeNames(ctx,view,w,h){
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const [name,lon,lat,size,style] of PLACES){
+    const [x,y]=view([lon,lat]);if(x<-40||y<-20||x>w+40||y>h+20)continue;
+    ctx.font=(style||'')+' '+(size>12?'800':'650')+' '+size+'px Inter, sans-serif';
+    ctx.fillStyle=style?'#5f8fa8':size>12?'#cfe0d7':'#8fa59a';
+    if(size>12){ctx.letterSpacing='3px';}
+    ctx.fillText(name,x,y);ctx.letterSpacing='0px';
+  }
+  ctx.restore();
+}
 export function createPlannerMap(host, onClick, onSite){
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-label','Regional map of tunnel alignment alternatives and hub sites. The editor also accepts longitude and latitude.');
@@ -47,8 +60,9 @@ export function createPlannerMap(host, onClick, onSite){
     ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1118';ctx.fillRect(0,0,w,h);
     if(base&&image){
       const x=(base.x-center[0])*scale+w/2,y=(base.y-center[1])*scale+h/2;
-      ctx.filter='invert(1) hue-rotate(180deg) saturate(.4) brightness(.62) contrast(.92)';ctx.globalAlpha=.85;ctx.drawImage(image,x,y,base.width*scale,base.height*scale);ctx.globalAlpha=1;ctx.filter='none';
+      ctx.filter='blur(4px) invert(1) hue-rotate(180deg) saturate(.4) brightness(.42) contrast(.9)';ctx.globalAlpha=.9;ctx.drawImage(image,x,y,base.width*scale,base.height*scale);ctx.globalAlpha=1;ctx.filter='none';
     }
+    placeNames(ctx,view,w,h);
     if(regions?.features){
       for(const f of regions.features){
         if(f.properties.kind!=='Planungskorridor'&&f.properties.kind!=='Planungsperimeter (PP) Hub')continue;

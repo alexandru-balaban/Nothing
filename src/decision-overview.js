@@ -92,14 +92,11 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
         </details>
       </article>
       <article class="decision-impact" data-part="traffic" hidden aria-labelledby="decision-traffic-title">
-        <div class="decision-impact-head"><div><p class="decision-label">Per day, all grocery deliveries</p><h2 id="decision-traffic-title">Road traffic</h2></div><button type="button" class="decision-action" data-part="compare">Compare</button></div>
+        <div class="decision-impact-head"><div><p class="decision-label">Road traffic · one day of grocery deliveries</p><h2 id="decision-traffic-title" data-part="traffic-headline">Road traffic</h2></div><button type="button" class="decision-action" data-part="compare">Compare</button></div>
         <p class="decision-traffic-status" data-part="traffic-status"></p>
         <div data-part="traffic-data" hidden>
-          <dl class="decision-traffic-grid">
-            <div data-part="motor-box"><dt>Driving, total</dt><dd data-part="motor-delta"></dd></div>
-            <div data-part="city-box"><dt>Driving in Zürich</dt><dd data-part="city-delta"></dd></div>
-            <div data-part="delay-box"><dt>Stuck in traffic</dt><dd data-part="delay-delta"></dd></div>
-          </dl>
+          <div class="tbars-legend"><span><i class="truck"></i>Trucks today</span><span><i class="tunnel"></i>With our tunnel</span></div>
+          <div class="tbars" data-part="tbars"></div>
           <p class="decision-trips" data-part="trips"></p>
         </div>
       </article>
@@ -327,18 +324,20 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
       part('traffic-status').textContent=status==='error'?(message||'Could not calculate the traffic comparison for this design.'):'Routing the same deliveries by direct truck and through this hub…';return;
     }
     const {direct,tunnel}=impact;
-    function setChange(prefix,before,after,unit,fmt){
-      const saved=before-after;
-      const precision=unit==='km'?1:.1;
-      const amount=saved!==0&&Math.abs(saved)<precision?'<'+precision:fmt.format(Math.abs(saved));
-      const dd=part(prefix+'-delta');
-      dd.textContent=amount==='0'?'±0 '+unit:(saved>0?'−':'+')+amount+' '+unit;
-      dd.className=saved>0?'good':saved<0?'bad':'';
-      part(prefix+'-box').title=fmt.format(before)+' '+unit+' by direct truck · '+fmt.format(after)+' '+unit+' with the tunnel';
-    }
-    setChange('motor',direct.motorKm,tunnel.motorKm,'km',count);
-    setChange('city',direct.cityMotorKm,tunnel.cityMotorKm,'km',count);
-    setChange('delay',direct.congestionMinutes/60,tunnel.congestionMinutes/60,'h',decimal);
+    const rows=[
+      ['Km driven, all roads',direct.motorKm,tunnel.motorKm,'km',count],
+      ['Km driven inside Zürich',direct.cityMotorKm,tunnel.cityMotorKm,'km',count],
+      ['Hours stuck in traffic',direct.congestionMinutes/60,tunnel.congestionMinutes/60,'h',decimal],
+    ];
+    part('tbars').innerHTML=rows.map(([label,before,after,unit,fmt])=>{
+      const max=Math.max(before,after,1e-9),pct=after/(before||1e-9)*100-100;
+      const better=after<before,change=Math.abs(pct)<.5?'same':(pct>0?'+':'−')+Math.round(Math.abs(pct))+'%';
+      return '<div class="tbar"><div class="tbar-head"><span>'+label+'</span><b class="'+(better?'good':after>before?'bad':'')+'">'+change+'</b></div>'+
+        '<div class="tbar-row"><i class="truck" style="width:'+(before/max*100).toFixed(1)+'%"></i><em>'+fmt.format(before)+' '+unit+'</em></div>'+
+        '<div class="tbar-row"><i class="tunnel" style="width:'+(after/max*100).toFixed(1)+'%"></i><em>'+fmt.format(after)+' '+unit+'</em></div></div>';
+    }).join('');
+    const saved=direct.motorKm-tunnel.motorKm;
+    part('traffic-headline').textContent=saved>0?count.format(saved)+' km less driving a day':count.format(-saved)+' km more driving a day';
     part('trips').innerHTML='<b>'+count.format(direct.truckTours)+' trucks</b> → <b>'+count.format(tunnel.truckTours)+' trucks</b> · '+count.format(tunnel.vanTours)+' vans · '+count.format(tunnel.bikeTours)+' cargo bikes';
   }
   selector.onchange=()=>{

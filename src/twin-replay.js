@@ -1,3 +1,4 @@
+import {placeNames} from './planner-map.js';
 import {passengerTrainsAt} from './rail.js';
 import {sampleTraffic} from './traffic.js';
 import {estimateTrafficResponse,gateTolerance} from './traffic-response.js';
@@ -188,11 +189,12 @@ export function createTwinReplay(container,{onSeek}={}) {
     const city=extent.value==='city'&&cityAtlas;
     const backdrop=city||atlas;
     if(backdrop){
-      c.filter=city?'grayscale(.6) brightness(.42) contrast(1.15)':'invert(1) hue-rotate(180deg) saturate(.4) brightness(.62) contrast(.92)';
+      c.filter=city?'grayscale(.6) brightness(.42) contrast(1.15)':'blur(4px) invert(1) hue-rotate(180deg) saturate(.4) brightness(.42) contrast(.9)';
       c.globalAlpha=city ? .9 : .85;
       c.drawImage(backdrop.image,backdrop.x*v.scale+v.x,backdrop.y*v.scale+v.y,backdrop.width*v.scale,backdrop.height*v.scale);
       c.globalAlpha=1;c.filter='none';
     }
+    if(!city)placeNames(c,ll=>{const q=project(ll);return [q[0]*v.scale+v.x,q[1]*v.scale+v.y];},w,h);
     for(const track of trackLines)drawLine(c,track.path,v,'#8fa59a22',.7);
     drawLine(c,cityBorder,v,'#8fa59a66',1,true);
     for(const road of corridors) {
