@@ -221,7 +221,7 @@ export function createCalculator(root, biz, {onSlide = () => {}, onBiz = () => {
     f(s1, 'yearly').textContent = (now.yearly >= 0 ? '+' : '') + money(now.yearly); f(s1, 'yearly').className = now.yearly >= 0 ? 'good' : 'bad';
     f(s1, 'total').textContent = chf(now.total); f(s1, 'direct').textContent = chf(values.direct);
     const beh = breakEvenHours(values);
-    biz.querySelector('[data-biz=fine]').textContent = `Tunnel running ${state.hours} h a day at ${int(values.ratePerHour)} pallets an hour each way: ${int(state.inDay)} in + ${int(state.outDay)} out. Break-even at ${beh ? beh.toFixed(1) + ' h' : 'never'}. Out-flows besides recycling are ideas.`;
+    const fine = biz.querySelector('[data-biz=fine]'); if (fine) fine.textContent = `Tunnel running ${state.hours} h a day at ${int(values.ratePerHour)} pallets an hour each way: ${int(state.inDay)} in + ${int(state.outDay)} out. Break-even at ${beh ? beh.toFixed(1) + ' h' : 'never'}. Out-flows besides recycling are ideas.`;
     // slide 2: the stopped tunnel as a warehouse (always the new-tunnel line)
     const v = values, r = compute(v, state), L = line(v, state.hours), s2 = slides[1];
     f(s2, 'run').textContent = (state.hours % 1 ? state.hours.toFixed(1) : state.hours) + ' h';
@@ -231,7 +231,7 @@ export function createCalculator(root, biz, {onSlide = () => {}, onBiz = () => {
     f(s2, 'geom').textContent = `${v.tunnelKm} km × 2 ÷ a carrier every ${Math.round(L.spacing)} m`;
     f(s2, 'tin').textContent = int(Math.min(L.slots, state.inDay));
     f(s2, 'tout').textContent = int(Math.min(L.slots, state.outDay));
-    const free = Math.max(0, L.slots * 2 - r.stored); f(s2, 'free').textContent = free ? ` ${int(free)} places still free to rent out.` : '';
+
     f(s2, 'rev').textContent = r.storageYear ? money(r.storageYear) : 'CHF 0';
     f(s2, 'price').textContent = chf(v.storagePrice);
     f(s2, 'per').textContent = chf(r.storage);
