@@ -94,12 +94,12 @@
   .biz .slide[hidden]{display:block;visibility:hidden}
   .biz .scrim{position:absolute;inset:-400px 0 -400px -600px;background:linear-gradient(90deg,rgba(7,11,16,.97) 0%,rgba(7,11,16,.93) 62%,rgba(7,11,16,.6) 72%,rgba(7,11,16,0) 84%);opacity:0;transition:opacity .5s}
   .biz .slide.in .scrim{opacity:1}
-  .biz .text{position:absolute;left:112px;top:110px;width:760px;pointer-events:auto}
+  .biz .text{position:absolute;left:112px;top:96px;width:800px;pointer-events:auto}
   .biz .cap{opacity:0;transform:translateY(14px);transition:opacity .5s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*60ms + 160ms)}
   .biz .slide.in .cap{opacity:1;transform:none}
   .biz .eyebrow{font-size:17px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9fb0bd;margin:0 0 22px}
   .biz .eyebrow span{color:var(--accent)}
-  .biz h2{text-transform:uppercase;font-weight:900;letter-spacing:-.035em;line-height:.94;font-size:84px;margin:0}
+  .biz h2{text-transform:uppercase;font-weight:900;letter-spacing:-.035em;line-height:.94;font-size:76px;margin:0}
   .biz h2 em{font-style:normal;color:var(--accent)}
   .biz .flowrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
   .biz .flowrow+.flowrow{margin-top:12px}
@@ -126,6 +126,17 @@
   .biz .lane.in{--c:#36D399} .biz .lane.out{--c:#7fb6ff} .biz .lane.out i{left:auto;right:0}
   .biz .lane span{position:absolute;inset:0;display:block;line-height:30px;padding:0 14px;font-size:14px;font-weight:600;text-shadow:0 1px 6px #000,0 0 3px #000}
   .biz .lane.out span{text-align:right}
+  .biz .lead{font-size:28px;color:#dfe8e3;font-weight:600;margin-top:22px;letter-spacing:-.01em}
+  .biz .jam{margin-top:26px;width:700px;background:rgba(16,24,32,.62);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:20px 24px;backdrop-filter:blur(14px)}
+  .biz .jamrow{display:grid;grid-template-columns:190px 1fr 70px;align-items:center;gap:14px;margin:8px 0}
+  .biz .jamrow span{font-size:16px;color:#c9d6d0} .biz .jamrow b{font-size:24px;font-weight:850;color:#ff6b57;text-align:right}
+  .biz .jamrow.tun span{color:#fff;font-weight:700} .biz .jamrow.tun b{color:var(--accent)}
+  .biz .jambar{position:relative;height:14px;border-radius:7px;background:#ffffff0d;overflow:hidden;display:flex}
+  .biz .jambar i{display:block;height:100%;background:#7fb6ff;border-radius:7px 0 0 7px}
+  .biz .jambar s{display:block;height:100%;background:repeating-linear-gradient(135deg,#ff4d3d 0 6px,#ff4d3dbb 6px 12px)}
+  .biz .jamrow.tun .jambar i{background:var(--accent);border-radius:7px}
+  .biz .jamrow .same{font-size:16px;color:var(--accent);font-weight:650}
+  .biz .jam p{font-size:13px;color:#8496a3;margin:12px 0 0}
   .biz .pfoot{position:absolute;left:112px;bottom:42px;display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.14em;color:#6f8291;font-weight:600}
   .biz .pfoot .badge{border:1px solid rgba(54,211,153,.5);color:var(--accent);border-radius:6px;padding:4px 8px;letter-spacing:.1em}
   .biz .progress{position:absolute;left:0;right:0;bottom:0;height:3px} .biz .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
@@ -181,11 +192,29 @@
         <p class="foot cap" style="--i:4">Storage priced like Swiss logistics space (JLL 2025 median rent, 2 m² per pallet place).<span data-f="free"></span></p>
       </div>
     </section>
+    <section class="slide" hidden>
+      <div class="scrim"></div>
+      <div class="text">
+        <p class="eyebrow cap" style="--i:0"><span>Main advantage</span> · under the traffic</p>
+        <h2 class="cap" style="--i:1">No traffic jams.<br><em>Ever.</em></h2>
+        <p class="lead cap" style="--i:2">We free up the streets and deliver on time.</p>
+        <div class="jam cap" style="--i:3">
+          <div class="jamrow"><span>Dietikon → Zürich</span><div class="jambar"><i style="width:44%"></i><s style="width:18%"></s></div><b>+41%</b></div>
+          <div class="jamrow"><span>Winterthur → Zürich</span><div class="jambar"><i style="width:59%"></i><s style="width:37%"></s></div><b>+63%</b></div>
+          <div class="jamrow tun"><span>Our tunnel</span><em class="same">same time, rush hour or not</em><b>±0</b></div>
+          <p>Extra travel time in the morning rush vs off-peak, measured by Kanton Zürich (Dietikon 14 → 20 min, Winterthur 19 → 31 min). The tunnel: 39 km at 36 km/h, 65 min every time.</p>
+        </div>
+        <div class="tiles cap" style="--i:4">
+          <div><small>Heavy truck tours into the city</small><b class="good">−91%</b><span>22 → 2 on the app's simulated day</span></div>
+          <div><small>Motor-vehicle km</small><b class="good">−68%</b><span>2,493 → 806 km a day, the rest by small vans and bikes</span></div>
+        </div>
+      </div>
+    </section>
     <div class="pfoot"><span class="badge">NOTHING.</span><span>START HACK ZÜRICH 2026 · CARGO SOUS TERRAIN</span><span class="pnum" data-biz="num"></span></div>
     <div class="progress"><i data-biz="bar"></i></div>
   </div>
   <button class="x biz-close" aria-label="Close business model" title="Close (B)">×</button>
-  <nav class="slide-nav"><button class="nav-prev" aria-label="Previous slide">←</button><span class="dots"><i class="on"></i><i></i></span><button class="nav-next" aria-label="Next slide">→</button></nav>
+  <nav class="slide-nav"><button class="nav-prev" aria-label="Previous slide">←</button><span class="dots"></span><button class="nav-next" aria-label="Next slide">→</button></nav>
 </div>
 <div class="calc" id="calc" hidden role="dialog" aria-label="Tunnel calculator"></div>
 

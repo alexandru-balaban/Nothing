@@ -422,6 +422,7 @@ function flyTo(target, offset, ms = 1600) {
 const PITCH_VIEWS = [
   () => flyTo(hubPts[0].clone().lerp(hubPts[1], .5), new T.Vector3(-1500, 1500, 2100)),
   () => flyTo(point(8.512, 47.386), new T.Vector3(-1900, 2300, 3300)),
+  () => flyTo(point(8.47, 47.395), new T.Vector3(-3800, 6200, 8200)),
 ];
 const calc = createCalculator($('calc'), $('biz'), {
   onBiz: on => {
@@ -431,8 +432,8 @@ const calc = createCalculator($('calc'), $('biz'), {
     else if (saved) {camera.clearViewOffset(); setXray(saved.xray); if (mode !== saved.mode) setMode(saved.mode); flyTo(saved.t, saved.p.clone().sub(saved.t), 900); saved = null;}
   },
   onSlide: i => {
-    if (i === 0) {if (mode !== 'today') setMode('today'); setXray(false);}
-    else {if (mode !== 'tunnel') setMode('tunnel'); setXray(true);}
+    if (i === 1) {if (mode !== 'tunnel') setMode('tunnel'); setXray(true);}
+    else {if (mode !== 'today') setMode('today'); setXray(false);}
     PITCH_VIEWS[i]();
   },
 });

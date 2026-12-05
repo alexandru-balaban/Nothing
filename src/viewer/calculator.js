@@ -170,6 +170,7 @@ export function createCalculator(root, biz, {onSlide = () => {}, onBiz = () => {
     if (!biz.hidden) onSlide(slide);};
   const scalePitch = () => biz.querySelector('.pitch').style.setProperty('--ps', Math.min(innerWidth / 1600, innerHeight / 900));
   addEventListener('resize', scalePitch);
+  biz.querySelector('.dots').innerHTML = slides.map(() => '<i></i>').join('');
   biz.querySelectorAll('.dots i').forEach((d, k) => d.onclick = () => showSlide(k));
   biz.querySelector('.nav-prev').onclick = () => showSlide(slide - 1);
   biz.querySelector('.nav-next').onclick = () => showSlide(slide + 1);
