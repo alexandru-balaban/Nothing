@@ -1,0 +1,527 @@
+{
+  "version": 1,
+  "researchedAt": "2026-12-05",
+  "unit": "EUP/operating-day",
+  "scope": "The 19 spatially associated GWR records with GAREA >= 5000 m² in building-types.json. Smaller buildings are not estimated.",
+  "interpretation": {
+    "association": "GWR point-in-footprint association, not verified geometry linkage, ownership, tenancy of the whole building, or a delivery entrance.",
+    "area": "GAREA is registered building ground area, not warehouse, sales, occupied, or usable floor area. It is not multiplied by GASTW to infer logistics space.",
+    "scenario": "All numerical EUP ranges are uncalibrated planning scenarios, not observed or statistically estimated building traffic. Low/base/high are chosen scenarios, not confidence intervals.",
+    "unknown": "Null means unknown, not zero. No generic industrial-area freight rate is applied.",
+    "direction": "Inbound and outbound describe flows at the facility boundary. Do not add both directions as independent customer demand or add an upstream supply and its downstream delivery twice.",
+    "period": "Values refer to an operating day, not a seven-day calendar average. No annualisation is implied.",
+    "eligibility": "Pallet-equivalent mass does not verify actual palletisation, cargo dimensions, weight, cold-chain, dangerous-goods or CST eligibility. No CST capture share is estimated.",
+    "coverage": "Some scenarios cover named tenants only, not every activity in the building. Missing outbound does not mean no outbound freight."
+  },
+  "addressLookup": {
+    "sourceCategory": "PUBLIC_DATA",
+    "urlTemplate": "https://api3.geo.admin.ch/rest/services/api/MapServer/find?layer=ch.bfs.gebaeude_wohnungs_register&searchField=egid&searchText={egid}&returnGeometry=false",
+    "accessed": "2026-12-05",
+    "vintage": "GWR export 2026-12-03",
+    "transformation": "Requested each of the 19 EGIDs. Retained only response attributes with exact egid equality and ggdenr=261; the find endpoint also returns unrelated substring matches. Deduplicated entrance addresses.",
+    "fields": ["egid", "strname_deinr", "garea", "gastw", "gbez"]
+  },
+  "sources": [
+    {
+      "id": "zurich-gwr",
+      "url": "https://data.stadt-zuerich.ch/dataset/bau_gwr_gebaeude_best_od5501/download/BAU550OD5501.csv",
+      "title": "Stadt Zürich Gebäude- und Wohnungsregister",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": "2026-12-04",
+      "scope": "Registered building attributes; existing local public CSV cache.",
+      "evidence": "GBEZ identifies Messe Zürich and Tramdepot Irchel. Other selected GBEZ values are blank. Selection and areas inherited unchanged from building-types.json.",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "engros-throughput",
+      "url": "https://zuercher-engrosmarkt.ch/news/news-archiv/fruehlingsgarten-2026-im-zuercher-engrosmarkt.html",
+      "title": "Frühlingsgarten 2026 im Zürcher Engrosmarkt",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "vintage": "2026 event report",
+      "scope": "Whole Zürcher Engrosmarkt; approximate operator-reported daily food throughput, not an audited daily series and not capacity.",
+      "evidence": "Die Markthalle versorgt bis zu 3 Millionen Menschen und täglich werden rund 800 Tonnen Lebensmittel umgeschlagen.",
+      "quantity": {"value": 800, "unit": "tonnes/operating-day", "kind": "reported-throughput", "uncertainty": "Approximately; day-to-day and seasonal variation not published."}
+    },
+    {
+      "id": "engros-operator",
+      "url": "https://www.zuercher-engrosmarkt.ch",
+      "title": "Zürcher Engrosmarkt",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "scope": "Operator identity, address and operating pattern.",
+      "evidence": "Aargauerstrasse 1, 8048 Zürich; fruit, vegetables, frozen and dairy products; around 40 importers/wholesalers and two dozen domestic producers. Trucks supply the market on six nights per week."
+    },
+    {
+      "id": "neumarkt-tenants",
+      "url": "https://www.neumarktaltstetten.ch/geschaefte",
+      "title": "Center Neumarkt Altstetten – Geschäfte",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "scope": "Published current tenant directory, not sales areas or delivery quantities.",
+      "evidence": "Altstetterstrasse 145. Migros supermarket on EG + OG and Denner on OG; both open Monday–Saturday 08:00–20:00. Additional restaurants, bakery, pharmacy, fashion, books, shoes and services."
+    },
+    {
+      "id": "carmelo",
+      "url": "https://www.carmelo-shop.ch",
+      "title": "Carmelo's Fleischshop",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "scope": "One named shop at Herdernstrasse 61, not the whole slaughterhouse complex.",
+      "evidence": "Meat and grocery retail, partnership with Angst AG Zürich; fresh, vacuum-packed and frozen products. Monday–Saturday opening. No delivery or pallet counts published."
+    },
+    {
+      "id": "upper-floor",
+      "url": "https://www.upperfloor.ch/kontakt",
+      "title": "Studio Upper Floor – Kontakt",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "scope": "One photography studio at the registered address.",
+      "evidence": "Studio Upper Floor, c/o Jonas Kuhn / Max Roth, Binzmühlestrasse 210. Does not establish warehouse occupancy or building-wide goods traffic."
+    },
+    {
+      "id": "halle622",
+      "url": "https://www.halle622.ch/622/de/anfahrt.html",
+      "title": "Halle 622 – Anfahrt",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "scope": "Event venue identity and delivery address.",
+      "evidence": "Halle 622; delivery and postal address Binzmühlestrasse 85. Visitor address Therese-Giehse-Strasse 10. No freight quantities published."
+    },
+    {
+      "id": "brockito",
+      "url": "https://aoz.ch/de/aoz-shop/brockito-brockenhaus-raeumungen-transporte",
+      "title": "AOZ Brockito – Brockenhaus, Räumungen, Transporte",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "scope": "Named activity at one of this EGID's entrances.",
+      "evidence": "Robert-Maillart-Strasse 12. Secondhand household goods, clothing, books, records; clearances, removals and furniture delivery. Mon–Fri 09:00–18:00, Sat 09:00–17:00. No pallet counts or reproducible furniture-to-EUP conversion."
+    },
+    {
+      "id": "jelmoli-closure",
+      "url": "https://sps.swiss/en/group/investors/company-reports/2025",
+      "title": "Swiss Prime Site – Reporting 2025",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "vintage": "2025 annual reporting",
+      "scope": "Department-store closure and building repositioning.",
+      "evidence": "Department-store operations closed at the end of February 2025. Transformation to mixed work, shopping, gastronomy and leisure uses. Historical department-store demand is not current building traffic."
+    },
+    {
+      "id": "vbz-depots",
+      "url": "https://www.stadt-zuerich.ch/vbz/de/die-vbz/depots-und-garagen.html",
+      "title": "VBZ – Depots und Garagen",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "scope": "Depot Irchel and Garage Hardau operating descriptions, not pallet throughput.",
+      "evidence": "Irchel stores and maintains up to 34 trams. Hardau/Herdern buses include maintenance and charging; approximately 180 vehicles and 105 charging stations are site figures. Vehicle capacity is not freight demand."
+    },
+    {
+      "id": "moos",
+      "url": "https://www.stadt-zuerich.ch/de/politik-und-verwaltung/politik-und-recht/stadtratsbeschluesse/2019/Okt/StZH_STRB_2019_0911.html",
+      "title": "Stadt Zürich – STRB 0911/2019, Seewasserwerk Moos",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": "2019-10-23",
+      "scope": "Waterworks buildings at Albisstrasse 167, 173 and Zwängiweg 1m.",
+      "evidence": "Official waterworks identification and heritage protection. Water production is not palletised freight; no maintenance/chemical pallet flows supplied."
+    },
+    {
+      "id": "rheinmetall",
+      "url": "https://www.rheinmetall.com/en/contact/119/1000",
+      "title": "Rheinmetall Air Defence AG – Contact",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "scope": "Company and contact address, not building-wide output.",
+      "evidence": "Rheinmetall Air Defence AG, Birchstrasse 155, 8050 Zurich. No freight quantities or cargo-compatibility evidence."
+    },
+    {
+      "id": "everllence",
+      "url": "https://www.everllence.com/company/production-locations/zurich",
+      "title": "Everllence – Development, production Zurich",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "scope": "Zurich production site, not allocation to a single EGID.",
+      "evidence": "900 employees develop, design, produce, sell and service high-tech compression systems. Main contact Hardstrasse 319. MAN Energy Solutions renamed Everllence in 2025. Employees are not converted to pallets."
+    },
+    {
+      "id": "hard303",
+      "url": "https://www.unicornkids.com/projekte/aerztezentrum-zuerich",
+      "title": "UnicornKids – Ärztezentrum Zürich",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "vintage": "Project completed 2025",
+      "scope": "Address-specific project by the designer; supports association with MAN's machine hall, not ownership verification.",
+      "evidence": "Hardstrasse 303; MAN Energy Solutions staff medical practice beside the large machine hall used for high-tech compression-system activities."
+    },
+    {
+      "id": "hitachi",
+      "url": "https://www.hitachienergy.com/news-and-events/events-and-webinars/2024/09/hitachi-energy-gcb-customer-day",
+      "title": "Hitachi Energy GCB Customer Days",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": "2024-09-24",
+      "scope": "Zurich factory and nearby Toro campus. Does not independently link an EGID.",
+      "evidence": "Factory tour describes generator circuit-breaker production. Event location Toro 1, Brown-Boveri-Strasse 5. No pallet volumes."
+    },
+    {
+      "id": "abb-plan",
+      "url": "https://new.abb.com/docs/librariesprovider27/situationsplaene/plaene-neu/lay_abb_plan_zh_oerlikon_a4_de_v2_170714.pdf?sfvrsn=9bdaa012_2",
+      "title": "ABB – Map Zürich-Oerlikon",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "accessMethod": "Web search indexed PDF text",
+      "date": "2017-07-14",
+      "scope": "Historical campus location plan, not verified current tenancy.",
+      "evidence": "Toro 2 high-voltage production building at Eduard-Imhof-Strasse 4. Historical identification only; not proof of current allocation to Hitachi."
+    },
+    {
+      "id": "werkstadt",
+      "url": "https://ad.zh.ch/sbb-werkstadt-zuerich",
+      "title": "Kanton Zürich – SBB Werkstadt Zürich",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": "2023-08-26",
+      "scope": "Whole former railway-workshop site.",
+      "evidence": "Site undergoing mixed urban production, craft, services and cultural conversion. Railway industry remains on part of the site only. No building-level current pallet traffic."
+    },
+    {
+      "id": "sbb-inventory",
+      "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/planen-bauen/bauvorschriften/bauen-an-besonderer-lage/bauen-und-denkmalpflege/inventarbl%C3%A4tter/05_Inventar_Zuerich_Band-I_Gleisfeld-SBB.pdf",
+      "title": "Kanton Zürich – Inventar Zürich, Band I, Gleisfeld SBB",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "accessMethod": "Web search indexed PDF text",
+      "date": null,
+      "scope": "Historic building function.",
+      "evidence": "Hohlstrasse 426: Hauptwerkstätten Wagenwerkstätte II. Historic function is not current freight demand."
+    },
+    {
+      "id": "messe",
+      "url": "https://www.messe-zurich.com",
+      "title": "Messe Zürich",
+      "sourceCategory": "PUBLIC_DATA",
+      "accessed": "2026-12-05",
+      "date": null,
+      "scope": "Venue operations, not daily freight.",
+      "evidence": "Seven halls plus conference rooms, operating trade fairs and events. Hall inventory and event attendance are not pallet traffic."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "produce-payload",
+      "sourceCategory": "ASSUMPTION",
+      "unit": "kg/EUP",
+      "value": {"low": 800, "base": 600, "high": 400},
+      "rationale": "Chosen effective net produce payload for converting a selected mass flow into EUP. Low-demand case uses the heavier load. Not an operator measurement or a vehicle/pallet weight limit; actual packaging, stack height and mix require validation."
+    },
+    {
+      "id": "produce-convertible-share",
+      "sourceCategory": "ASSUMPTION",
+      "unit": "fraction",
+      "value": {"low": 0.25, "base": 0.5, "high": 0.75},
+      "rationale": "Chosen fraction of reported market mass represented by a pallet-compatible replenishment scenario. Not observed palletisation, market share, city destination share or CST adoption."
+    },
+    {
+      "id": "market-steady-state",
+      "sourceCategory": "ASSUMPTION",
+      "unit": "outbound/inbound mass ratio",
+      "value": {"low": 1, "base": 1, "high": 1},
+      "rationale": "Treat reported handled mass as one-pass product throughput on an operating day and equalise selected inbound and outbound mass. Source does not publish separate measured inbound/outbound counts. Ignore net inventory change and spoilage only for this scenario."
+    },
+    {
+      "id": "grocery-batches",
+      "sourceCategory": "ASSUMPTION",
+      "unit": "replenishment batches/tenant/operating-day",
+      "value": {"low": 1, "base": 1, "high": 1},
+      "rationale": "One chosen daily replenishment batch for each identified supermarket. A batch is not necessarily one truck stop."
+    },
+    {
+      "id": "grocery-batch-size",
+      "sourceCategory": "ASSUMPTION",
+      "unit": "EUP/batch",
+      "value": {"low": 4, "base": 8, "high": 12},
+      "rationale": "Chosen planning loads, not a Swiss benchmark or a measured Migros/Denner rate. Equal load profiles simplify differently sized tenants. Mixed cages, loose cases and pallets need an actual load survey."
+    },
+    {
+      "id": "butcher-batches",
+      "sourceCategory": "ASSUMPTION",
+      "unit": "replenishment batches/tenant/operating-day",
+      "value": {"low": 1, "base": 1, "high": 1},
+      "rationale": "One chosen replenishment batch for the identified meat shop only. Excludes livestock, other tenants and slaughterhouse production."
+    },
+    {
+      "id": "butcher-batch-size",
+      "sourceCategory": "ASSUMPTION",
+      "unit": "EUP/batch",
+      "value": {"low": 0.25, "base": 1, "high": 2},
+      "rationale": "Chosen small-shop scenario loads, not observed traffic or a calibrated sector rate. Fractional EUP is a planning load equivalent; meat on hooks, crates and chilled/frozen cargo require a real conversion and segregation plan."
+    }
+  ],
+  "profiles": [
+    {
+      "id": "reported-market-mass",
+      "sourceCategory": "DERIVED",
+      "confidence": "low",
+      "equations": {
+        "inbound": "reported_tonnes_per_operating_day * 1000 * produce_convertible_share / produce_payload_kg_per_eup",
+        "outbound": "inbound * market_steady_state_ratio"
+      },
+      "assumptionIds": ["produce-payload", "produce-convertible-share", "market-steady-state"],
+      "limits": "Mass-conversion scenario anchored to reported site throughput. Not physical pallet observations. Full-market scope, not Zürich-city-only demand."
+    },
+    {
+      "id": "named-grocery-replenishment",
+      "sourceCategory": "ASSUMPTION",
+      "confidence": "low",
+      "equations": {"inbound": "identified_grocery_tenants * grocery_batches_per_tenant_per_operating_day * grocery_batch_size_eup", "outbound": null},
+      "assumptionIds": ["grocery-batches", "grocery-batch-size"],
+      "limits": "Two named supermarkets only; excludes other tenants and customer purchases. No returns/empties estimate."
+    },
+    {
+      "id": "named-butcher-replenishment",
+      "sourceCategory": "ASSUMPTION",
+      "confidence": "low",
+      "equations": {"inbound": "identified_butcher_tenants * butcher_batches_per_tenant_per_operating_day * butcher_batch_size_eup", "outbound": null},
+      "assumptionIds": ["butcher-batches", "butcher-batch-size"],
+      "limits": "One named shop only; not the entire industrial building. Temperature and actual packaging eligibility remain unverified."
+    }
+  ],
+  "buildings": [
+    {
+      "egid": 302015343, "index": 93, "name": "Binzmühlestrasse 210 – mixed commercial tenants",
+      "addresses": ["Binzmühlestrasse 210"], "gareaM2": 7915,
+      "activity": "Photography studio confirmed at address; whole-building occupancy unknown.",
+      "rationale": "Photography studio confirmed, but whole-building use and pallet freight are unknown. Registered warehouse class is not evidence of logistics demand.",
+      "sources": [{"label": "Studio Upper Floor – address", "url": "https://www.upperfloor.ch/kontakt"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "medium",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "upper-floor"],
+      "notes": ["GKLAS warehouse does not establish an active distribution warehouse. Tenant presence is not evidence for the whole building."]
+    },
+    {
+      "egid": 302005080, "index": 351, "name": "Escher-Wyss / Everllence machine-hall complex",
+      "addresses": ["Hardstrasse 303", "Hardstrasse 315"], "gareaM2": 24628,
+      "activity": "High-tech compression systems manufacturing; mixed ancillary uses.",
+      "rationale": "Compression-system production is supported by site and address-specific evidence. Site employees and oversized machinery do not provide a defensible EUP/day conversion.",
+      "sources": [{"label": "Everllence Zurich production", "url": "https://www.everllence.com/company/production-locations/zurich"}, {"label": "Hardstrasse 303 project", "url": "https://www.unicornkids.com/projekte/aerztezentrum-zuerich"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "medium",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "everllence", "hard303"],
+      "notes": ["900 employees are site-wide, not this EGID's headcount. Large industrial equipment cannot be assumed to fit EUP or CST containers. No arbitrary employee-to-pallet rate."]
+    },
+    {
+      "egid": 302006277, "index": 427, "name": "VBZ Tramdepot Irchel",
+      "addresses": ["Irchelstrasse 38a"], "gareaM2": 6025,
+      "activity": "Tram storage and maintenance.",
+      "rationale": "Tram depot, not a distribution warehouse. Tram capacity is not pallet freight; spare-parts and consumables flows remain unknown.",
+      "sources": [{"label": "VBZ – Depots und Garagen", "url": "https://www.stadt-zuerich.ch/vbz/de/die-vbz/depots-und-garagen.html"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "high",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "vbz-depots"],
+      "notes": ["GBEZ explicitly identifies Tramdepot Irchel. Capacity for 34 trams is not freight throughput; spares and consumables demand unknown."]
+    },
+    {
+      "egid": 302022693, "index": 553, "name": "VBZ Busgarage Hardau",
+      "addresses": ["Bullingerstrasse 89a"], "gareaM2": 16159,
+      "activity": "Bus storage, charging and maintenance.",
+      "rationale": "Bus garage. No defensible conversion from bus fleet, charging stations or floor area to pallets/day.",
+      "sources": [{"label": "VBZ – Depots und Garagen", "url": "https://www.stadt-zuerich.ch/vbz/de/die-vbz/depots-und-garagen.html"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "medium",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "vbz-depots"],
+      "notes": ["Site operating figures are not allocated to this EGID. No pallet demand inferred from fleet size or garage area."]
+    },
+    {
+      "egid": 2369038, "index": 626, "name": "Messe Zürich",
+      "addresses": ["Wallisellenstrasse 49", "Siewerdtstrasse 60"], "gareaM2": 14375,
+      "activity": "Trade fairs, congresses and events.",
+      "rationale": "Event-dependent freight. Seven halls and attendance figures do not establish average daily EUP; event load manifests are needed.",
+      "sources": [{"label": "Messe Zürich – operator", "url": "https://www.messe-zurich.com"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "high",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "messe"],
+      "notes": ["GBEZ explicitly identifies Messe Zürich. Freight is event-dependent; hall count and maximum attendance do not yield daily EUP. Build-up/breakdown schedules and load manifests needed."]
+    },
+    {
+      "egid": 2372923, "index": 3353, "name": "Jelmoli building – redevelopment",
+      "addresses": ["Sihlstrasse 6", "Uraniastrasse 25", "Sihlstrasse 4", "Seidengasse 1"], "gareaM2": 6498,
+      "activity": "Former department store; mixed-use redevelopment.",
+      "rationale": "Department-store operations closed February 2025. Current construction or residual tenant freight remains unknown, not zero.",
+      "sources": [{"label": "Swiss Prime Site – 2025 reporting", "url": "https://sps.swiss/en/group/investors/company-reports/2025"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "high",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "jelmoli-closure"],
+      "notes": ["Department store closed February 2025. No active-store replenishment estimate. Construction deliveries or remaining tenant traffic are not assumed zero."]
+    },
+    {
+      "egid": 302016097, "index": 4393, "name": "Halle 622",
+      "addresses": ["Binzmühlestrasse 85"], "gareaM2": 8736,
+      "activity": "Event venue in former industrial hall.",
+      "rationale": "Halle 622 event venue. Industrial class does not imply factory throughput. Stage equipment and catering require event-specific load manifests.",
+      "sources": [{"label": "Halle 622 – delivery address", "url": "https://www.halle622.ch/622/de/anfahrt.html"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "high",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "halle622"],
+      "notes": ["Industrial GKLAS is not a daily factory freight rate. Stage equipment and catering loads require event-specific manifests."]
+    },
+    {
+      "egid": 302016637, "index": 5222, "name": "Toro 2 – historical ABB high-voltage production",
+      "addresses": ["Eduard-Imhof-Strasse 4"], "gareaM2": 11810,
+      "activity": "Historical high-voltage production building; current building-specific allocation unverified.",
+      "rationale": "Historical ABB plan identifies production at this address. Current tenant allocation, compatible cargo and pallet flows are not verified.",
+      "sources": [{"label": "ABB – historical campus plan (2017)", "url": "https://new.abb.com/docs/librariesprovider27/situationsplaene/plaene-neu/lay_abb_plan_zh_oerlikon_a4_de_v2_170714.pdf?sfvrsn=9bdaa012_2"}, {"label": "Hitachi – Zurich factory description", "url": "https://www.hitachienergy.com/news-and-events/events-and-webinars/2024/09/hitachi-energy-gcb-customer-day"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "medium",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "abb-plan", "hitachi"],
+      "notes": ["2017 plan identifies Toro 2. Hitachi source confirms Zurich production but not this EGID's current tenant or throughput. No generic factory-area rate."]
+    },
+    {
+      "egid": 2366389, "index": 8438, "name": "Schlachthof complex – Carmelo's Fleischshop",
+      "addresses": ["Herdernstrasse 61", "Baslerstrasse 10", "Hardgutstrasse 9a"], "gareaM2": 10609,
+      "activity": "Meat retail confirmed at address; larger slaughterhouse/food complex.",
+      "rationale": "Uncalibrated Carmelo shop-only scenario: one replenishment batch/day containing 0.25/1/2 EUP. Neither frequency nor quantity is measured. All other building operations remain unknown.",
+      "sources": [{"label": "Carmelo's Fleischshop – activity and address", "url": "https://www.carmelo-shop.ch"}],
+      "status": "scenario", "confidence": "low", "identityConfidence": "medium",
+      "coverage": "One named shop only; other operations unknown.",
+      "coverageKind": "partial_tenants",
+      "inbound": {"unit": "EUP", "method": "deliveries", "quantityKind": "scenario", "sourceCategory": "ASSUMPTION", "operatingDaysPerWeek": 6, "deliveriesPerWeek": {"low": 6, "base": 6, "high": 6}, "palletsPerDelivery": {"low": 0.25, "base": 1, "high": 2}, "assumptionIds": ["butcher-batches", "butcher-batch-size"], "deliveryMeaning": "A replenishment batch, not necessarily a dedicated vehicle stop."}, "outbound": null,
+      "profileId": "named-butcher-replenishment",
+      "inputs": {"identified_butcher_tenants": {"value": 1, "unit": "tenant", "sourceCategory": "PUBLIC_DATA", "sourceId": "carmelo"}},
+      "sourceIds": ["zurich-gwr", "carmelo"],
+      "notes": ["Scenario inputs are chosen, not measured. Do not scale to the 10,609 m² building or infer slaughter output. Chilled/frozen and actual crate conversion remain unverified."]
+    },
+    {
+      "egid": 302045657, "index": 12680, "name": "Seewasserwerk Moos – Albisstrasse 173",
+      "addresses": ["Albisstrasse 173"], "gareaM2": 6375,
+      "activity": "Water treatment infrastructure.",
+      "rationale": "Waterworks; piped water is not EUP demand. Maintenance, spare-parts and chemical deliveries are unknown.",
+      "sources": [{"label": "Stadt Zürich – Seewasserwerk Moos", "url": "https://www.stadt-zuerich.ch/de/politik-und-verwaltung/politik-und-recht/stadtratsbeschluesse/2019/Okt/StZH_STRB_2019_0911.html"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "high",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "moos"],
+      "notes": ["Water is piped, not palletised. Chemicals, spares and maintenance freight unknown; industrial class does not imply warehouse use."]
+    },
+    {
+      "egid": 302045655, "index": 12695, "name": "Seewasserwerk Moos – Albisstrasse 167",
+      "addresses": ["Albisstrasse 167"], "gareaM2": 6379,
+      "activity": "Water treatment infrastructure.",
+      "rationale": "Waterworks; piped-water output and filter-building footprint cannot be converted to pallet freight.",
+      "sources": [{"label": "Stadt Zürich – Seewasserwerk Moos", "url": "https://www.stadt-zuerich.ch/de/politik-und-verwaltung/politik-und-recht/stadtratsbeschluesse/2019/Okt/StZH_STRB_2019_0911.html"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "high",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "moos"],
+      "notes": ["No pallet estimate inferred from filter-building footprint or piped-water output."]
+    },
+    {
+      "egid": 302004373, "index": 14708, "name": "Werkstadt Zürich – former Wagenwerkstätte II",
+      "addresses": ["Hohlstrasse 426"], "gareaM2": 6406,
+      "activity": "Historic railway workshop on a transforming mixed-production site; current tenants unverified for this building.",
+      "rationale": "Former Wagenwerkstätte II on a site undergoing mixed-use conversion. Historic function and whole-site area do not establish present building freight.",
+      "sources": [{"label": "Kanton Zürich – Werkstadt transformation", "url": "https://ad.zh.ch/sbb-werkstadt-zuerich"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "medium",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "werkstadt", "sbb-inventory"],
+      "notes": ["Historic workshop function is not present freight throughput. Whole-site figures cannot be allocated by footprint."]
+    },
+    {
+      "egid": 302045656, "index": 20299, "name": "Seewasserwerk Moos – Zwängiweg 1m",
+      "addresses": ["Zwängiweg 1m"], "gareaM2": 6376,
+      "activity": "Water treatment infrastructure.",
+      "rationale": "Waterworks; maintenance and chemicals freight unknown. No pallet demand inferred from industrial class.",
+      "sources": [{"label": "Stadt Zürich – Seewasserwerk Moos", "url": "https://www.stadt-zuerich.ch/de/politik-und-verwaltung/politik-und-recht/stadtratsbeschluesse/2019/Okt/StZH_STRB_2019_0911.html"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "high",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "moos"],
+      "notes": ["No freight conversion for piped water. Maintenance and chemical deliveries require operator data."]
+    },
+    {
+      "egid": 302048883, "index": 30131, "name": "Herdernstrasse 65/67",
+      "addresses": ["Herdernstrasse 67", "Herdernstrasse 65"], "gareaM2": 6112,
+      "activity": "Registered industrial building; current activity not established.",
+      "rationale": "Only registered address and industrial class established. Adjacent slaughterhouse activity is not evidence of this building's operator or demand.",
+      "sources": [{"label": "Federal GWR – exact EGID address lookup", "url": "https://api3.geo.admin.ch/rest/services/api/MapServer/find?layer=ch.bfs.gebaeude_wohnungs_register&searchField=egid&searchText=302048883&returnGeometry=false"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "unknown",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr"],
+      "notes": ["Nearby slaughterhouse does not prove this building's operator, activity or allocation. No estimate."]
+    },
+    {
+      "egid": 302016550, "index": 36501, "name": "Robert-Maillart-Strasse complex – AOZ Brockito",
+      "addresses": ["Eduard-Imhof-Strasse 8", "Robert-Maillart-Strasse 16", "Robert-Maillart-Strasse 18", "Robert-Maillart-Strasse 12", "Robert-Maillart-Strasse 14"], "gareaM2": 11430,
+      "activity": "Secondhand retail, furniture delivery, clearances and removals confirmed at one entrance.",
+      "rationale": "AOZ Brockito secondhand shop and furniture transports confirmed at one entrance. Bulky furniture and mixed tenants have no defensible EUP conversion or daily count.",
+      "sources": [{"label": "AOZ – Brockito operations and address", "url": "https://aoz.ch/de/aoz-shop/brockito-brockenhaus-raeumungen-transporte"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "medium",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "brockito"],
+      "notes": ["Bulky furniture is not automatically Europallet freight. Other entrances/tenants and packaging/volume conversion unknown."]
+    },
+    {
+      "egid": 2368913, "index": 36558, "name": "Rheinmetall Air Defence – Birchstrasse 155",
+      "addresses": ["Birchstrasse 155"], "gareaM2": 7546,
+      "activity": "Air-defence engineering/manufacturing site association.",
+      "rationale": "Rheinmetall contact address confirmed. Building allocation, freight quantities, security restrictions and EUP compatibility remain unknown.",
+      "sources": [{"label": "Rheinmetall Air Defence – address", "url": "https://www.rheinmetall.com/en/contact/119/1000"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "medium",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr", "rheinmetall"],
+      "notes": ["Contact address is not proof of building-wide production allocation. Freight counts, security constraints and cargo eligibility unknown; no generic employee/factory rate."]
+    },
+    {
+      "egid": 302016433, "index": 36562, "name": "Binzmühlestrasse 153",
+      "addresses": ["Binzmühlestrasse 153"], "gareaM2": 7214,
+      "activity": "Registered industrial building; current activity not established.",
+      "rationale": "Only registered address and industrial class established. Nearby operators are not assigned to this building without evidence.",
+      "sources": [{"label": "Federal GWR – exact EGID address lookup", "url": "https://api3.geo.admin.ch/rest/services/api/MapServer/find?layer=ch.bfs.gebaeude_wohnungs_register&searchField=egid&searchText=302016433&returnGeometry=false"}],
+      "status": "unknown", "confidence": "unknown", "identityConfidence": "unknown",
+      "inbound": null, "outbound": null,
+      "profileId": null, "inputs": {}, "sourceIds": ["zurich-gwr"],
+      "notes": ["Do not associate adjacent Rheinmetall or ABB/Hitachi activities without building-specific evidence."]
+    },
+    {
+      "egid": 9040594, "index": 41653, "name": "Zürcher Engrosmarkt",
+      "addresses": ["Aargauerstrasse 1a", "Pfingstweidstrasse 105", "Aargauerstrasse 1b"], "gareaM2": 8818,
+      "activity": "Fresh-food wholesale market.",
+      "rationale": "Operator reports approximately 800 tonnes/day, not pallet counts or capacity. Scenario = 800,000 kg × chosen compatible share (25/50/75%) ÷ chosen payload (800/600/400 kg/EUP). Inbound/outbound equality is an assumed steady state, not two observed flows. Full-market scope, not city-only or CST demand.",
+      "sources": [{"label": "Operator – reported 800 tonnes/day (2026)", "url": "https://zuercher-engrosmarkt.ch/news/news-archiv/fruehlingsgarten-2026-im-zuercher-engrosmarkt.html"}, {"label": "Operator – address and six-night supply pattern", "url": "https://www.zuercher-engrosmarkt.ch"}],
+      "status": "scenario", "confidence": "low", "identityConfidence": "high",
+      "coverage": "Selected assumed pallet-compatible share of whole-market reported mass; not city-only or CST demand.",
+      "coverageKind": "selected_mass_share",
+      "inbound": {"unit": "EUP", "method": "mass_per_day", "quantityKind": "scenario", "sourceCategory": "DERIVED", "tonnesPerOperatingDay": 800, "compatibleShare": {"low": 0.25, "base": 0.5, "high": 0.75}, "payloadKgPerEup": {"low": 800, "base": 600, "high": 400}, "flowRatio": 1, "equation": "tonnesPerOperatingDay * 1000 * compatibleShare / payloadKgPerEup * flowRatio", "assumptionIds": ["produce-payload", "produce-convertible-share", "market-steady-state"]},
+      "outbound": {"unit": "EUP", "method": "mass_per_day", "quantityKind": "scenario", "sourceCategory": "DERIVED", "tonnesPerOperatingDay": 800, "compatibleShare": {"low": 0.25, "base": 0.5, "high": 0.75}, "payloadKgPerEup": {"low": 800, "base": 600, "high": 400}, "flowRatio": 1, "equation": "tonnesPerOperatingDay * 1000 * compatibleShare / payloadKgPerEup * flowRatio", "assumptionIds": ["produce-payload", "produce-convertible-share", "market-steady-state"]},
+      "profileId": "reported-market-mass",
+      "inputs": {"reported_tonnes_per_operating_day": {"value": 800, "unit": "tonnes/operating-day", "sourceCategory": "PUBLIC_DATA", "sourceId": "engros-throughput"}},
+      "sourceIds": ["zurich-gwr", "engros-throughput", "engros-operator"],
+      "notes": ["800 tonnes/day is approximate reported handled mass, not capacity. Chosen mass-to-EUP assumptions dominate uncertainty. Equality of inbound/outbound is a steady-state scenario, not two measured flows. Do not count both as independent delivery demand."]
+    },
+    {
+      "egid": 163473, "index": 42102, "name": "Neumarkt Altstetten",
+      "addresses": ["Altstetterstrasse 145"], "gareaM2": 7099,
+      "activity": "Shopping centre with Migros and Denner supermarkets, gastronomy and specialist shops.",
+      "rationale": "Uncalibrated two-supermarket scenario: 2 tenants × 1 batch/day × 4/8/12 EUP/batch = 8/16/24 EUP/day. Only tenant identity and six opening days/week are evidenced. Batch sizes and frequency are chosen, not measured. Other tenants and outbound remain unknown.",
+      "sources": [{"label": "Neumarkt – current supermarket and tenant directory", "url": "https://www.neumarktaltstetten.ch/geschaefte"}],
+      "status": "scenario", "confidence": "low", "identityConfidence": "high",
+      "coverage": "Migros and Denner replenishment scenario only; other tenants unknown.",
+      "coverageKind": "partial_tenants",
+      "inbound": {"unit": "EUP", "method": "deliveries", "quantityKind": "scenario", "sourceCategory": "ASSUMPTION", "operatingDaysPerWeek": 6, "deliveriesPerWeek": {"low": 12, "base": 12, "high": 12}, "palletsPerDelivery": {"low": 4, "base": 8, "high": 12}, "equation": "2 identified supermarkets * 6 operating days/week * 1 batch/day * batchEup / 6", "assumptionIds": ["grocery-batches", "grocery-batch-size"], "deliveryMeaning": "A tenant replenishment batch, not necessarily a dedicated vehicle stop."}, "outbound": null,
+      "profileId": "named-grocery-replenishment",
+      "inputs": {"identified_grocery_tenants": {"value": 2, "unit": "tenants", "sourceCategory": "PUBLIC_DATA", "sourceId": "neumarkt-tenants"}},
+      "sourceIds": ["zurich-gwr", "neumarkt-tenants"],
+      "notes": ["Only tenant identity and opening days are public evidence. Batch frequency and EUP/batch are explicit uncalibrated choices. This is not an estimate of total centre freight. Returns, empties and nonfood tenants remain unknown."]
+    }
+  ]
+}
