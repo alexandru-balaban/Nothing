@@ -10,6 +10,7 @@ import {createRailMarkers} from './rail-markers.js';
 import {createTransport} from './scene-traffic.js';
 import {makeInsights} from './scene-insights.js';
 import {createPlanOverlay} from './scene-plan.js';
+import {createRadiusTool} from './scene-radius.js';
 import {passengerTrainsAt as scheduledTrains} from './rail.js';
 
 const pointsBuffer = (array) => new T.Float32BufferAttribute(array,3);
@@ -78,6 +79,7 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
   const insights=makeInsights({element,overlay,canvas,height,extent:map.elevation,camera,onSelectPOI});world.add(insights.group);
   insights.visibility(layers,mode);
   const planner=createPlanOverlay({canvas,overlay,element,camera,terrain,extent:map.elevation});world.add(planner.group);
+  const radiusTool=createRadiusTool({element,canvas,camera,controls,terrain,planner});world.add(radiusTool.group);
   if(getComputedStyle(element).position==='static')element.style.position='relative';
   function selectRail(id){
     if(onRailSelect)onRailSelect(id);
@@ -315,7 +317,7 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
   }
   function setMode(val){
     if(!['city','follow','tunnel','traffic','rail','rail-overview'].includes(val))return;
-    mode=val;status.first=true;controls.enabled=mode!=='tunnel';backdropDirty=true;insights.visibility(layers,mode);planner.setMode(mode);
+    mode=val;status.first=true;controls.enabled=mode!=='tunnel';backdropDirty=true;insights.visibility(layers,mode);planner.setMode(mode);radiusTool.setMode(mode);
     trainMarkers.hide();world.fog=mode==='rail-overview'?null:cityFog;basemap.fog=world.fog;
     if(mode==='city'||mode==='rail-overview'){basemap.add(terrain.group);world.background=null;}
     else{world.add(terrain.group);world.background=sky;}
@@ -404,7 +406,7 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
       }
       controls.update();
       const ck=camera.position.toArray().concat(controls.target.toArray()).map(x=>Math.round(x*100)).join(',');
-      const pulsing=mode==='city'&&planner.hasHub();if(pulsing)planner.animate(ms);
+      const pulsing=mode==='city'&&planner.hasHub();if(pulsing){planner.animate(ms);radiusTool.update();}
       markers.visible=layers.hubs&&mode==='city'&&!planner.hasHub();
       if(changed||redrawTransport||lastCamera!==ck||pulsing||ms-elapsed>500){
         if(mode==='city'||mode==='rail-overview'){
@@ -438,13 +440,13 @@ export async function createScene(element,{data,onSelectHub,onSelectPOI,onRailSe
     setPlanOverlay(config){planner.setPlanOverlay(config);lastResult=null;},
     setPickMode(callback){trainMarkers.setPicking(!!callback);planner.setPickMode(callback);insights.setPicking(!!callback);for(const l of labels)if(l.hub)l.el.style.pointerEvents=callback?'none':'auto';},
     setCongestionData(d,p){insights.setCongestionData(d,p);lastResult=null;},
-    setDemandPoints(d){insights.setDemandPoints(d);lastResult=null;},
+    setDemandPoints(d){insights.setDemandPoints(d);radiusTool.setDemand(d);lastResult=null;},
     setRetailerFilter(v){insights.setRetailerFilter(v);lastResult=null;},
     setAmbientTime(minute){if(Number.isFinite(minute)){ambientMinute=minute;ambientDirty=true;}},setTime(v){t=clip(v,0,1);},setMode,setLayers,
     setFocusVehicle(type){focus=type==='bicycle'?'bike':type;status.first=true;prevT=-1;drawFleet();},
     zoom(factor){if(!(factor>0))return;if(mode==='tunnel'){tunnelCamera.fov=clip(tunnelCamera.fov/factor,25,65);tunnelCamera.updateProjectionMatrix();prevT=-1;return;}
       const offset=camera.position.clone().sub(controls.target);offset.setLength(clip(offset.length()/factor,controls.minDistance,controls.maxDistance));camera.position.copy(controls.target).add(offset);controls.update();},
     reset(){setMode('city');},
-    dispose(){killed=true;cancelAnimationFrame(raf);observer.disconnect();controls.dispose();fleetInstances.dispose();for(const m of [...routeMaterials.values(),...callMaterials.values()])m.dispose();trainMarkers.dispose();insights.dispose();planner.dispose();atlasMesh?.material.map.dispose();baseTarget.dispose();quad.geometry.dispose();quad.material.dispose();for(const scene of [world,basemap,trench.scene])scene.traverse(o=>{o.geometry?.dispose();if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();});sprite.dispose();renderer.dispose();overlay.remove();canvas.remove();}
+    dispose(){killed=true;cancelAnimationFrame(raf);observer.disconnect();controls.dispose();fleetInstances.dispose();for(const m of [...routeMaterials.values(),...callMaterials.values()])m.dispose();trainMarkers.dispose();insights.dispose();planner.dispose();radiusTool.dispose();atlasMesh?.material.map.dispose();baseTarget.dispose();quad.geometry.dispose();quad.material.dispose();for(const scene of [world,basemap,trench.scene])scene.traverse(o=>{o.geometry?.dispose();if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();});sprite.dispose();renderer.dispose();overlay.remove();canvas.remove();}
   };
 }

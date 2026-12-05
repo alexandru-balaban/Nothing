@@ -108,3 +108,21 @@ select:focus:not(:focus-visible){outline:none!important}
 .decision-inspect{z-index:20!important;background:#0f1720!important;opacity:1!important;backdrop-filter:none}
 .decision-map-tools{z-index:21}
 .decision-inspect{bottom:auto!important;max-height:calc(100% - 68px)!important}
+/* demand radius tool on the 3D map */
+.radius-toggle{position:absolute;top:15px;right:64px;z-index:6;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:9px;background:#0b1118e6;border:1px solid #ffffff26;color:#e8f3ee;font:700 13px Inter,sans-serif;cursor:pointer}
+.radius-toggle svg{width:17px;height:17px;color:#36D399}
+.radius-toggle[aria-pressed="true"]{background:#36D399;color:#06231a;border-color:#36D399}
+.radius-toggle[aria-pressed="true"] svg{color:#06231a}
+.radius-panel{position:absolute;top:60px;right:64px;z-index:6;width:250px;padding:14px 16px;border-radius:12px;background:#0b1118f2;border:1px solid #36d39966;box-shadow:0 14px 40px #000a;color:#e8f3ee}
+.radius-head{display:flex;justify-content:space-between;align-items:center}
+.radius-head b{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#36D399}
+.radius-close{width:24px;height:24px;border-radius:50%;color:#8fa59a;font-size:18px;line-height:1}
+.radius-close:hover{background:#ffffff14}
+.radius-total{display:flex;align-items:baseline;gap:8px;margin:8px 0 2px}
+.radius-total strong{font-size:38px;font-weight:850;letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums}
+.radius-total span{font-size:12px;color:#8fa59a}
+.radius-sub{margin:0 0 12px;font-size:12px;color:#a9c6b8;line-height:1.4}
+.radius-slider{display:block;font-size:12px;color:#8fa59a}
+.radius-slider span{display:flex;justify-content:space-between;margin-bottom:6px}.radius-slider b{color:#fff}
+.radius-slider input{width:100%;accent-color:#36D399}
+.radius-hint{margin:10px 0 0;font-size:11px;color:#6f857a}
