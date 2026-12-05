@@ -419,10 +419,16 @@ let fly = null, saved = null;
 function flyTo(target, offset, ms = 1600) {
   fly = {t0: performance.now(), ms, fromT: controls.target.clone(), fromP: camera.position.clone(), toT: target.clone(), toP: target.clone().add(offset)};
 }
+const hubMid = () => hubPts[0].clone().lerp(hubPts[1], .5);
+// One entry per business slide: simulation mode, x-ray, and where the camera flies.
 const PITCH_VIEWS = [
-  () => flyTo(hubPts[0].clone().lerp(hubPts[1], .5), new T.Vector3(-1500, 1500, 2100)),
-  () => flyTo(point(8.512, 47.386), new T.Vector3(-1900, 2300, 3300)),
-  () => flyTo(point(8.47, 47.395), new T.Vector3(-3800, 6200, 8200)),
+  {mode: 'today', xray: false, go: () => flyTo(hubMid(), new T.Vector3(-1500, 1500, 2100))},
+  {mode: 'tunnel', xray: true, go: () => flyTo(point(8.512, 47.386), new T.Vector3(-1900, 2300, 3300))},
+  {mode: 'today', xray: false, go: () => flyTo(point(8.47, 47.395), new T.Vector3(-3800, 6200, 8200))},
+  {mode: 'tunnel', xray: true, go: () => flyTo(hubMid(), new T.Vector3(-700, 900, 1100))},
+  {mode: 'tunnel', xray: false, go: () => flyTo(point(8.45, 47.398), new T.Vector3(-5200, 7600, 10500))},
+  {mode: 'tunnel', xray: false, go: () => flyTo(hubMid(), new T.Vector3(-2600, 2200, 3000))},
+  {mode: 'tunnel', xray: true, go: () => flyTo(hubMid(), new T.Vector3(-1100, 700, 1400))},
 ];
 const calc = createCalculator($('calc'), $('biz'), {
   onBiz: on => {
@@ -432,9 +438,8 @@ const calc = createCalculator($('calc'), $('biz'), {
     else if (saved) {camera.clearViewOffset(); setXray(saved.xray); if (mode !== saved.mode) setMode(saved.mode); flyTo(saved.t, saved.p.clone().sub(saved.t), 900); saved = null;}
   },
   onSlide: i => {
-    if (i === 1) {if (mode !== 'tunnel') setMode('tunnel'); setXray(true);}
-    else {if (mode !== 'today') setMode('today'); setXray(false);}
-    PITCH_VIEWS[i]();
+    const v = PITCH_VIEWS[i] || PITCH_VIEWS[0];
+    if (mode !== v.mode) setMode(v.mode); setXray(v.xray); v.go();
   },
 });
 $('calc-btn').onclick = () => calc.toggle();

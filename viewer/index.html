@@ -137,6 +137,24 @@
   .biz .jamrow.tun .jambar i{background:var(--accent);border-radius:7px}
   .biz .jamrow .same{font-size:16px;color:var(--accent);font-weight:650}
   .biz .jam p{font-size:13px;color:#8496a3;margin:12px 0 0}
+  .biz .plans{display:grid;gap:12px;margin-top:24px;width:760px}
+  .biz .plans>div{display:grid;grid-template-columns:1fr;gap:3px;background:rgba(16,24,32,.62);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 20px;backdrop-filter:blur(12px)}
+  .biz .plans small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9fb0bd}
+  .biz .plans b{font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .biz .plans span{font-size:15px;color:#c9d6d0} .biz .plans i{font-style:normal;font-size:15px;font-weight:700;color:var(--accent)}
+  .biz .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px;width:800px}
+  .biz .steps>div{background:rgba(16,24,32,.62);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px;backdrop-filter:blur(12px)}
+  .biz .steps>div:last-child{border-color:var(--accent);background:rgba(54,211,153,.08)}
+  .biz .steps b{display:block;font-size:40px;font-weight:900;color:var(--accent);letter-spacing:-.03em}
+  .biz .steps small{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9fb0bd;margin-top:4px}
+  .biz .steps strong{display:block;font-size:21px;margin-top:4px} .biz .steps span{display:block;font-size:15px;color:#c9d6d0;margin-top:8px;line-height:1.4}
+  .biz .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px;width:760px}
+  .biz .who>div{background:rgba(16,24,32,.62);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 20px;backdrop-filter:blur(12px)}
+  .biz .who strong{display:block;font-size:22px;color:var(--accent)} .biz .who span{display:block;font-size:16px;color:#c9d6d0;margin-top:6px;line-height:1.4}
+  .biz .asks{display:grid;gap:12px;margin-top:30px;width:700px}
+  .biz .asks>div{display:flex;align-items:center;gap:18px;background:rgba(16,24,32,.62);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 20px}
+  .biz .asks b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#06140e;font-size:20px;font-weight:900;flex:none}
+  .biz .asks span{font-size:22px;font-weight:650}
   .biz .pfoot{position:absolute;left:112px;bottom:42px;display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.14em;color:#6f8291;font-weight:600}
   .biz .pfoot .badge{border:1px solid rgba(54,211,153,.5);color:var(--accent);border-radius:6px;padding:4px 8px;letter-spacing:.1em}
   .biz .progress{position:absolute;left:0;right:0;bottom:0;height:3px} .biz .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
@@ -208,6 +226,59 @@
           <div><small>Heavy truck tours into the city</small><b class="good">−91%</b><span>22 → 2 on the app's simulated day</span></div>
           <div><small>Motor-vehicle km</small><b class="good">−68%</b><span>2,493 → 806 km a day, the rest by small vans and bikes</span></div>
         </div>
+      </div>
+    </section>
+    <section class="slide" hidden>
+      <div class="scrim"></div>
+      <div class="text">
+        <p class="eyebrow cap" style="--i:0"><span>Official plans</span> · city &amp; canton</p>
+        <h2 class="cap" style="--i:1">The city already<br><em>drew our map.</em></h2>
+        <p class="lead cap" style="--i:2">We build on Zürich's own plans, not next to them.</p>
+        <div class="plans cap" style="--i:3">
+          <div><small>City of Zürich · Sept 2025</small><b>«Stadtraum Hauptbahnhof 2050»</b><span>Fewer cars around HB, Bahnhofquai street removed, in stages to 2050.</span><i>→ our hubs at HB and Europaallee</i></div>
+          <div><small>Kanton Zürich · 2025</small><b>Rail freight Schlieren → Vorbahnhof</b><span>The canton reviews rail freight transfer along exactly our corridor.</span><i>→ our line in from the Limmattal</i></div>
+          <div><small>Already there</small><b>Shopville &amp; the station underground</b><span>Levels below HB that already connect to the trains.</span><i>→ where goods come up</i></div>
+        </div>
+        <p class="foot cap" style="--i:4">Sources: Stadt Zürich, Weissbuch «Stadtraum HB 2050» (not binding); Kanton Zürich, Güterverkehr und Logistik, Jahresbericht 2025.</p>
+      </div>
+    </section>
+    <section class="slide" hidden>
+      <div class="scrim"></div>
+      <div class="text">
+        <p class="eyebrow cap" style="--i:0"><span>Roll-out</span> · step by step</p>
+        <h2 class="cap" style="--i:1">Start small.<br><em>Then scale.</em></h2>
+        <div class="steps cap" style="--i:2">
+          <div><b>01</b><small>Pilot</small><strong>Hub Hauptbahnhof</strong><span>Night deliveries on today's rail into the station; vans and cargo bikes for the last metres.</span></div>
+          <div><b>02</b><small>Expand</small><strong>Hub Europaallee</strong><span>Second hub, outbound recycling and laundry on the return trip.</span></div>
+          <div><b>03</b><small>Scale</small><strong>The tunnel</strong><span>Once volume passes break-even, the line in from the Limmattal takes over, 1,800 pallets an hour each way.</span></div>
+        </div>
+        <p class="foot cap" style="--i:3">Each step pays for the next. Step 3 only when the calculator says the tunnel beats the truck.</p>
+      </div>
+    </section>
+    <section class="slide" hidden>
+      <div class="scrim"></div>
+      <div class="text">
+        <p class="eyebrow cap" style="--i:0"><span>Everyone wins</span> · who gets what</p>
+        <h2 class="cap" style="--i:1">Four customers.<br><em>One line.</em></h2>
+        <div class="who cap" style="--i:2">
+          <div><strong>Shops &amp; hotels</strong><span>Cheaper than the truck, on time, no loading bay fights.</span></div>
+          <div><strong>Recyclers &amp; laundries</strong><span>A ride out of the city in containers that would go back empty.</span></div>
+          <div><strong>The city</strong><span>The goods side of its car-free station area.</span></div>
+          <div><strong>Residents</strong><span>Fewer trucks, quieter mornings, streets for people.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" hidden>
+      <div class="scrim"></div>
+      <div class="text">
+        <p class="eyebrow cap" style="--i:0"><span>Our ask</span> · next step</p>
+        <h2 class="cap" style="--i:1">Let's test it<br><em>under HB.</em></h2>
+        <div class="asks cap" style="--i:2">
+          <div><b>1</b><span>A pilot space in the station underground</span></div>
+          <div><b>2</b><span>Night slots on the line from the Limmattal</span></div>
+          <div><b>3</b><span>Three anchor customers: a retailer, a hotel, a recycler</span></div>
+        </div>
+        <p class="lead cap" style="--i:3">Nothing on the streets. <em>Everything delivered.</em></p>
       </div>
     </section>
     <div class="pfoot"><span class="badge">NOTHING.</span><span>START HACK ZÜRICH 2026 · CARGO SOUS TERRAIN</span><span class="pnum" data-biz="num"></span></div>
