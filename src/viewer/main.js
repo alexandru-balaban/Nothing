@@ -424,6 +424,7 @@ home();
 const keys = new Set();
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
+  if (calc.bizOpen && (k === 'arrowright' || k === 'arrowleft')) {e.preventDefault(); calc.slide(k === 'arrowright' ? 1 : -1); return;}
   if (k === ' ') {e.preventDefault(); setPlaying(!playing); return;}
   if (k === 'x') return setXray(!xray);
   if (k === 'm') return calc.toggle();
