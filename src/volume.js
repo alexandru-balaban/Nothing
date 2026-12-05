@@ -1,5 +1,5 @@
 // Shared tunnel volume (pallets/day): set by the Overview slider, read by the Hub page.
-let perDay=null,returns=false;
+let perDay=null,returns=true;
 const listeners=new Set();
 export const getVolume=()=>({perDay,returns});
 export function setVolume(next){

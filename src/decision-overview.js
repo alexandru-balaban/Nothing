@@ -20,7 +20,8 @@ function tunnelAt(r,perDay){const v=r.tunnelVariablePerEup??0;return tunnelFixed
 // Saved: the truck run out of the city (CST data-pack rates, 18 t diesel, ~50 km each way, 16 pallets) minus two extra handling moves.
 export const RETURN_FLOW={share:.4,roadPerPallet:25.63,handling:14};
 export const returnCredit=()=>RETURN_FLOW.share*Math.max(0,RETURN_FLOW.roadPerPallet-RETURN_FLOW.handling);
-let returnsOn=false;
+// Return flow (PET & cardboard back through the tunnel) is part of our proposition, always on.
+let returnsOn=true;
 export function atVolume(r,perDay){
   if(!r||!perDay)return r;
   const t=tunnelAt(r,perDay),credit=returnsOn?returnCredit():0;
@@ -60,7 +61,6 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
         <div class="decision-volume-value"><strong data-part="vol"></strong><span>pallets / day<br>through the tunnel</span></div>
         <input type="range" class="decision-slider" data-part="slider" min="0" max="1000" step="1" aria-labelledby="decision-volume-title">
         <p class="decision-capacity" data-part="capacity"></p>
-        <label class="decision-returns" data-part="returns-label"><input type="checkbox" data-part="returns"> Count return flow (PET &amp; cardboard)</label>
         <div class="decision-prices">
           <div><small>With tunnel</small><b data-part="p-hub"></b><em>CHF / pallet</em></div>
           <div><small>Direct truck</small><b data-part="p-road"></b><em>CHF / pallet</em></div>
@@ -201,7 +201,7 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
     part('capacity').textContent=lineDay?decimal.format(perDay/lineDay*100)+'% of line capacity':decimal.format(perDay/60000*100)+'% of system capacity';
     part('p-hub').textContent=cents.format(r.totalPerEup);
     part('p-road').textContent=cents.format(r.directPerEup);
-    part('returns-label').title=returnsOn?'(−'+currency(r.returnCredit)+' per pallet · '+count.format(Math.round(row.dailyEup*RETURN_FLOW.share))+' return pallets/day, ~'+count.format(Math.round(row.dailyEup*RETURN_FLOW.share/16))+' truck trips out of the city saved · hypothesis)':'(hypothesis, off)';
+    if(part('returns-label'))part('returns-label').title=returnsOn?'(−'+currency(r.returnCredit)+' per pallet · '+count.format(Math.round(row.dailyEup*RETURN_FLOW.share))+' return pallets/day, ~'+count.format(Math.round(row.dailyEup*RETURN_FLOW.share/16))+' truck trips out of the city saved · hypothesis)':'(hypothesis, off)';
     const gap=r.directPerEup-r.totalPerEup,v=part('verdict');
     v.className='decision-verdict '+(gap>=0?'ok':'bad');
     v.textContent=gap>=0?'The tunnel chain is '+currency(gap)+' per pallet cheaper than the truck.':'The truck is '+currency(-gap)+' per pallet cheaper. The tunnel costs '+currency(r.tunnelPerEup)+' of that.';
@@ -356,7 +356,6 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
   part('edit').onclick=()=>{setPicking(false);onDesigns?.(row);};
   part('review').onclick=()=>onDesigns?.(row);
   part('compare').onclick=()=>{if(row&&row.replayable!==false)onTraffic?.(row);};
-  part('returns').onchange=e=>{returnsOn=e.target.checked;setVolume({returns:returnsOn});renderVolume();renderEconomics();if(inspected)inspect(inspected);else renderMap(row);};
   part('slider').oninput=e=>{perDay=Math.round(dayFromSlider(+e.target.value)/50)*50;setVolume({perDay});renderVolume();renderEconomics();if(inspected)inspect(inspected);else renderMap(row);};
   update(null);
   return {
