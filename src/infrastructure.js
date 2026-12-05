@@ -332,12 +332,12 @@ export function designImpact(data,scenario,row,boundary,exploratory=false) {
 // Simple payback: years for the running surplus to repay the initial investment.
 // Every network pallet is priced at the direct-truck cost and costs this design's
 // running cost per pallet (capital charges excluded). Undiscounted.
-export function paybackYears(row,annualNetworkEup=row?.annualNetworkEup){
+export function paybackYears(row,annualNetworkEup=row?.annualNetworkEup,credit=0){
   if(!row||!annualNetworkEup||!Number.isFinite(row.tunnelCapitalPerYear))return null;
   const n=annualNetworkEup,v=row.tunnelVariablePerEup??0;
   const fixedTunnelRun=row.annualTunnelCost-row.annualNetworkEup*v-row.tunnelCapitalPerYear;
   const hubRun=(row.annualHubCost-row.hubCapitalPerYear)/Math.max(1,row.annualSiteEup);
-  const runPerEup=row.roadPerEup+row.handlingPerEup+hubRun+fixedTunnelRun/n+v;
+  const runPerEup=row.roadPerEup+row.handlingPerEup+hubRun+fixedTunnelRun/n+v-credit;
   const surplus=(row.directPerEup-runPerEup)*n;
   return surplus>0?{years:row.totalCapex/surplus,surplus,runPerEup}:{years:Infinity,surplus,runPerEup};
 }

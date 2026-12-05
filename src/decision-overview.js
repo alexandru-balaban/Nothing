@@ -1,5 +1,6 @@
 import {createPlannerMap} from './planner-map.js';
 import './decision-overview.css';
+import {setVolume} from './volume.js';
 
 const cents=new Intl.NumberFormat('en-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const count=new Intl.NumberFormat('en-CH',{maximumFractionDigits:0});
@@ -270,7 +271,7 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
     part('exclusion').hidden=row.feasible;
     part('exclusion').textContent=row.feasible?'':'Exploratory estimate · '+row.reasons.join('. ')+'. This design is excluded from the recommendation.';
     part('message').hidden=true;part('content').hidden=false;part('content2').hidden=false;part('traffic').hidden=false;
-    if(perDay===null)perDay=Math.round(row.annualNetworkEup/days(row));
+    if(perDay===null){perDay=Math.round(row.annualNetworkEup/days(row));setVolume({perDay});}
     container.querySelector('#decision-site').textContent=row.siteName;
     part('distance').textContent=row.km.toFixed(1)+' km';
     part('area').textContent=count.format(row.areaM2)+' m²';
@@ -355,8 +356,8 @@ export function createDecisionOverview(container,{onDesigns,onSelection,onTraffi
   part('edit').onclick=()=>{setPicking(false);onDesigns?.(row);};
   part('review').onclick=()=>onDesigns?.(row);
   part('compare').onclick=()=>{if(row&&row.replayable!==false)onTraffic?.(row);};
-  part('returns').onchange=e=>{returnsOn=e.target.checked;renderVolume();renderEconomics();if(inspected)inspect(inspected);else renderMap(row);};
-  part('slider').oninput=e=>{perDay=Math.round(dayFromSlider(+e.target.value)/50)*50;renderVolume();renderEconomics();if(inspected)inspect(inspected);else renderMap(row);};
+  part('returns').onchange=e=>{returnsOn=e.target.checked;setVolume({returns:returnsOn});renderVolume();renderEconomics();if(inspected)inspect(inspected);else renderMap(row);};
+  part('slider').oninput=e=>{perDay=Math.round(dayFromSlider(+e.target.value)/50)*50;setVolume({perDay});renderVolume();renderEconomics();if(inspected)inspect(inspected);else renderMap(row);};
   update(null);
   return {
     update,updateSelection,updateImpact,preferSite,

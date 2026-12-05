@@ -1,5 +1,7 @@
 import {createDefaultPlan, PARAMETER_INFO, SITE_PARAMETER_INFO, paybackYears} from './infrastructure.js';
 import {createPlannerMap} from './planner-map.js';
+import {getVolume,onVolume} from './volume.js';
+import {atVolume} from './decision-overview.js';
 import './planner.css';
 
 const localKey='subterra.infrastructure.v1';
@@ -78,11 +80,11 @@ function safeLoad(base,raw){
 }
 
 function paybackCell(a){
-  const pb=paybackYears(a),perDay=Math.round(a.annualNetworkEup/(a.operatingDays||300));
+  const pb=paybackYears(a,a.annualNetworkEup,a.returnCredit||0),perDay=Math.round(a.annualNetworkEup/(a.operatingDays||300));
   const vol=perDay.toLocaleString('en-CH')+' pallets/day';
   if(!pb)return '';
   const yrs=pb.years,ok=Number.isFinite(yrs);
-  const text=ok?(yrs<10?yrs.toFixed(1):Math.round(yrs))+' <em>years</em>':'Never <em>at this volume</em>';
+  const text=!ok?'Never <em>at this volume</em>':yrs>100?'100+ <em>years</em>':(yrs<10?yrs.toFixed(1):Math.round(yrs))+' <em>years</em>';
   return '<div class="pl-payback '+(ok&&yrs<=30?'good':ok?'slow':'bad')+'" title="Undiscounted: initial investment divided by the yearly surplus when every tunnel pallet is priced at the direct-truck cost and only running costs (no capital charges) are paid."><small>Payback (ROI)</small><strong>'+text+'</strong><span>At '+vol+' through the tunnel</span></div>';
 }
 export function initPlannerUI(container,options={}){
@@ -222,7 +224,7 @@ export function initPlannerUI(container,options={}){
     apply.textContent=applyPending?'Opening replay…':selected&&!selected.feasible?'Replay excluded design':'Replay this design';
     const kpis=get('kpis');kpis.hidden=!selected;
     if(selected){
-      const a=selected;
+      const a=atVolume(selected,getVolume().perDay);
       kpis.innerHTML=
         '<div><small>Delivered cost</small><strong>'+price(a.totalPerEup)+' <em>CHF / pallet</em></strong><span>Direct truck CHF '+price(a.directPerEup)+'</span></div>'+
         '<div><small>Hub floor area</small><strong>'+display(a.areaM2)+' <em>m²</em></strong><span>'+display(a.plotM2)+' m² plot</span></div>'+
@@ -236,7 +238,7 @@ export function initPlannerUI(container,options={}){
     body.innerHTML=rows.length?'<table><thead><tr><th>Site and route</th><th>Floor m²</th><th>CHF / pallet</th></tr></thead><tbody>'+rows.map(a=>{
       const active=a.id===selected?.id;
       const identity=a.siteName+' · '+a.routeName+' · '+display(a.areaM2)+' m²';
-      return '<tr class="'+(active?'pl-selected':'')+'" data-row="'+esc(a.id)+'"><td><button type="button" data-alt="'+esc(a.id)+'" aria-label="'+esc(identity)+'" aria-pressed="'+active+'">'+esc(a.siteName)+'</button><small>'+esc(a.routeName)+(a.feasible?'':' · excluded')+'</small></td><td>'+display(a.areaM2)+'</td><td>'+price(a.totalPerEup)+'</td></tr>';
+      return '<tr class="'+(active?'pl-selected':'')+'" data-row="'+esc(a.id)+'"><td><button type="button" data-alt="'+esc(a.id)+'" aria-label="'+esc(identity)+'" aria-pressed="'+active+'">'+esc(a.siteName)+'</button><small>'+esc(a.routeName)+(a.feasible?'':' · excluded')+'</small></td><td>'+display(a.areaM2)+'</td><td>'+price(atVolume(a,getVolume().perDay).totalPerEup)+'</td></tr>';
     }).join('')+'</tbody></table>':'<p class="pl-hint">'+(results?'No designs match this filter.':'Loading the comparison…')+'</p>';
     const detail=get('detail');if(!selected){detail.innerHTML='';return;}
     const breakdownOpen=!!detail.querySelector('details[open]');
@@ -284,6 +286,7 @@ export function initPlannerUI(container,options={}){
     }
   }
   function render(){editor();summary();overlay();}
+  onVolume(()=>{try{summary();}catch{/* plan still loading */}});
   function openEditor(open){
     editing=open;mode='pan';editor();overlay();
     if(editing){reveal(get('editor'));get('site-fields').querySelector('select')?.focus({preventScroll:true});}
