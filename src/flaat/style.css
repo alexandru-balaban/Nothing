@@ -33,7 +33,7 @@ canvas:active {
 }
 
 canvas:focus-visible {
-    outline: 2px solid #36d399;
+    outline: 2px solid #da291c;
     outline-offset: -2px;
 }
 
@@ -59,7 +59,7 @@ button {
 
 button:hover,
 button:focus-visible {
-    border-color: #36d399;
+    border-color: #da291c;
 }
 
 aside {
@@ -128,7 +128,7 @@ select {
 
 input:focus-visible,
 select:focus-visible {
-    outline: 2px solid #36d399;
+    outline: 2px solid #da291c;
 }
 
 input[type="number"]:invalid {
@@ -159,7 +159,7 @@ a {
 }
 
 a:focus-visible {
-    outline: 2px solid #36d399;
+    outline: 2px solid #da291c;
     outline-offset: 2px;
 }
 
