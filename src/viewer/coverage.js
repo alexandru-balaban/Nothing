@@ -1,4 +1,4 @@
-// "Area covered": the city goes grey and still, a circle opens around the two hubs, and every
+// "Area covered": the city goes grey and still, a circle opens around the Europaallee hub, and every
 // business inside it is counted into pallets per day. Drag the circle's edge or use the slider.
 //
 // Demand per day, three parts:
@@ -95,7 +95,7 @@ export function createCoverage({scene, camera, controls, canvas, terrain, map, s
   panel.className = 'cover'; panel.hidden = true;
   panel.innerHTML = `
     <div class="cover-head"><small>AREA COVERED</small><button class="cover-x" aria-label="Close area covered" title="Close (G)">×</button></div>
-    <label class="cover-r"><span>Radius <b data-c="km"></b> around the hubs</span><input type="range" min="300" max="9000" step="50" aria-label="Radius around the hubs in metres"></label>
+    <label class="cover-r"><span>Radius <b data-c="km"></b> around Europaallee</span><input type="range" min="300" max="9000" step="50" aria-label="Radius around Europaallee in metres"></label>
     <div class="cover-big"><div><b data-c="biz"></b><span>businesses</span></div><div><b data-c="pal"></b><span>pallets a day</span></div></div>
     <div class="cover-share"><span><b data-c="share"></b> of Zürich's demand</span></div>
     <div class="cover-meter"><i data-c="fill"></i><s data-c="be"></s></div>

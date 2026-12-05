@@ -440,10 +440,10 @@ const PITCH_VIEWS = [
 // Area covered: grey city, a circle around the hubs, businesses and pallets counted inside.
 let wasPlaying = true;
 const coverage = createCoverage({scene, camera, controls, canvas: renderer.domElement, terrain, map, stores, pois: demandContext.pois || [], project,
-  center: hubPts[0].clone().lerp(hubPts[1], .5),
+  center: hubPts[1].clone(),   // centred on the Europaallee city hub
   onToggle: on => {
     document.body.classList.toggle('covering', on);
-    if (on) {wasPlaying = playing; setPlaying(false); setXray(false); flyTo(hubPts[0].clone().lerp(hubPts[1], .5), new T.Vector3(-3200, 9500, 6200));}
+    if (on) {wasPlaying = playing; setPlaying(false); setXray(false); flyTo(hubPts[1].clone(), new T.Vector3(-3200, 9500, 6200));}
     else setPlaying(wasPlaying);
   }});
 $('cover-btn').onclick = () => coverage.toggle();
