@@ -66,3 +66,10 @@ dialog .button.secondary{background:#0b1118!important}
 .tbar-row i{height:10px;min-width:2px}
 .tbar-row em{font-style:normal;font-size:12px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
 #decision-overview .decision-impact h2{font-size:clamp(22px,2.2vw,30px)!important}
+/* selects: one dark style, green focus ring instead of the browser's blue/white */
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238fa59a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;padding-right:30px!important}
+select:focus,select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important;box-shadow:none!important}
+select:focus:not(:focus-visible){outline:none!important}
+.twin-extent select{min-height:38px;border-radius:9px!important;font-weight:650;cursor:pointer}
+.twin-extent select:hover{border-color:#36d39966!important}
+.shell-retailer select,.decision-location select{background-image:none!important;padding-right:4px!important}

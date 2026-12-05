@@ -61,7 +61,7 @@ export function createTwinReplay(container,{onSeek}={}) {
     <div class="twin-status" role="status">Calculating both delivery scenarios…</div>
     <div class="twin-content" hidden>
       <header class="twin-heading"><div><p class="twin-eyebrow">Same orders · same day</p><h2>Trucks vs. tunnel</h2><p class="twin-scope"></p></div>
-        <label class="twin-extent"><span>Map</span><select><option value="city">Zürich</option><option value="route">Whole route</option></select></label>
+        <label class="twin-extent"><span>Map</span><select><option value="route">Whole route</option><option value="city">Zürich</option></select></label>
       </header>
       <div class="twin-grid">${worlds.map((key,i)=>`<article class="twin-world twin-${key}">
         <header><div><p class="twin-eyebrow">${i?'With the tunnel':'Today'}</p><h3>${i?'Our hub':'Direct trucks'}</h3></div><div class="twin-live"><b class="twin-now-n">0</b><span class="twin-now">on the road</span></div></header>
@@ -139,7 +139,7 @@ export function createTwinReplay(container,{onSeek}={}) {
       for(const label of container.querySelectorAll('.twin-map-state'))label.textContent='Base map unavailable';
     }
   }
-  loadMap();loadCityMap();
+  loadMap();
   async function loadCityMap(){
     if(cityRequested)return;
     cityRequested=true;
