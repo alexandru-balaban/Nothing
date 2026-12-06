@@ -548,7 +548,23 @@ function home() {
 }
 home();
 const keys = new Set();
+// Full screen: buttons in the top bar and the presentation, or Shift+F.
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+function toggleFullscreen() {
+  const el = document.documentElement;
+  if (fsElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
+}
+document.querySelectorAll('[data-fullscreen]').forEach(b => b.addEventListener('click', toggleFullscreen));
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => {
+  const on = !!fsElement();
+  document.querySelectorAll('[data-fullscreen]').forEach(b => {
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    if (b.classList.contains('fs-btn')) b.textContent = on ? '⛶ Exit full screen' : '⛶ Full screen';
+  });
+});
 addEventListener('keydown', e => {
+  if (e.key === 'F' && e.shiftKey && !e.target.matches?.('input, textarea')) {e.preventDefault(); toggleFullscreen(); return;}
   const k = e.key.toLowerCase();
   if (e.target.matches('input, textarea, select, [contenteditable="true"]')) return;
   if (calc.bizOpen) {

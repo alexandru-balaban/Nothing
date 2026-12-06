@@ -15,6 +15,8 @@
   .bar{position:fixed;top:14px;left:14px;display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--rule)}
   .bar b{font-weight:850;letter-spacing:-.04em;font-size:19px}.bar b i{font-style:normal;color:var(--accent)}
   .bar .pitch-link{margin-left:4px;padding:5px 10px;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;text-decoration:none;letter-spacing:.02em}
+  .bar .fs-btn{margin-left:2px;padding:5px 10px;border-radius:8px;background:#ffffff14;border:1px solid var(--rule);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .bar .fs-btn:hover{background:#ffffff24}
   .bar span{font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
   .tools{position:fixed;right:14px;top:14px;display:grid;grid-template-columns:repeat(2,54px);gap:6px;max-height:calc(100dvh - 110px);overflow:auto}
   .tools button{width:54px;height:42px;border-radius:10px;background:var(--panel);border:1px solid var(--rule);font-weight:700;font-size:13px}
@@ -252,7 +254,7 @@
 </head>
 <body>
 <div id="stage" aria-label="3D map of Zürich"></div>
-<div class="bar"><b>nothing<i>.</i></b><span>Zürich · city viewer</span><button class="pitch-link" id="presentation-btn" title="Presentation (B)">▶ Presentation</button></div>
+<div class="bar"><b>nothing<i>.</i></b><span>Zürich · city viewer</span><button class="pitch-link" id="presentation-btn" title="Presentation (B)">▶ Presentation</button><button class="fs-btn" data-fullscreen title="Full screen (Shift+F)" aria-label="Full screen" aria-pressed="false">⛶ Full screen</button></div>
 <div class="tools" aria-label="Camera">
   <button id="mouse-pan" aria-label="Pan with left mouse drag" aria-pressed="true" title="Left-drag to pan; middle- or right-drag to rotate; scroll to zoom">Pan</button>
   <button id="mouse-rotate" aria-label="Rotate with left mouse drag" aria-pressed="false" title="Drag to rotate; scroll to zoom">Rotate</button>
@@ -368,7 +370,7 @@
     <div class="progress"><i data-biz="bar"></i></div>
   </div>
   <button class="x biz-close" aria-label="Skip presentation and explore map" title="Explore map (Escape)">×</button>
-  <nav class="slide-nav" aria-label="Presentation slides"><button class="nav-prev" aria-label="Previous slide">←</button><span class="dots"></span><button class="nav-next" aria-label="Next slide">→</button></nav>
+  <nav class="slide-nav" aria-label="Presentation slides"><button class="nav-prev" aria-label="Previous slide">←</button><span class="dots"></span><button class="nav-next" aria-label="Next slide">→</button><button data-fullscreen title="Full screen (Shift+F)" aria-label="Full screen" aria-pressed="false">⛶</button></nav>
 </div>
 <div class="calc" id="calc" hidden role="dialog" aria-label="Tunnel calculator"></div>
 
